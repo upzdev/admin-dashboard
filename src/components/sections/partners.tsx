@@ -1,0 +1,162 @@
+"use client"
+
+import { useTranslations } from 'next-intl'
+import { motion } from 'framer-motion'
+import Image from 'next/image'
+import Link from 'next/link'
+import { useInView } from 'react-intersection-observer'
+import { cn } from '@/lib/utils'
+import { useTheme } from 'next-themes'
+import { useLocale } from '@/hooks/use-locale'
+
+export function Partners() {
+  const t = useTranslations('partners')
+  const { theme } = useTheme()
+  const locale = useLocale()
+  const isRTL = locale === 'ar'
+  const [ref, inView] = useInView({
+    threshold: 0.3,
+    triggerOnce: true,
+  })
+
+  const partnerLogos = [
+    { name: 'Amazon', light: 'slider_icon_01', dark: 'slider_icon_01_dark' },
+    { name: 'Sera', light: 'slider_icon_02', dark: 'slider_icon_02' },
+    { name: 'QNB', light: 'slider_icon_03', dark: 'slider_icon_03_dark' },
+    { name: 'SNB', light: 'slider_icon_04', dark: 'slider_icon_04_dark' },
+  ]
+
+  const logoTrack = [...partnerLogos, ...partnerLogos, ...partnerLogos, ...partnerLogos]
+
+  return (
+    <section 
+      id="partners" 
+      className="py-20 md:py-32 bg-gray-50 dark:bg-upz-dark-800"
+    >
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="text-center mb-12">
+          <p className="text-2xl font-medium text-upz-dark-600 dark:text-white mb-2">
+            {t('subtitle')}
+          </p>
+          <h2 className="text-4xl md:text-5xl font-bold text-upz-dark-600 dark:text-white">
+            {t('title')} <span className="text-upz-purple-500">{t('titleHighlight')}</span>
+          </h2>
+        </div>
+
+        <motion.div
+          ref={ref}
+          initial={{ opacity: 0, y: 20 }}
+          animate={inView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.8 }}
+          className="flex flex-col lg:flex-row gap-8 items-start"
+        >
+          {/* Left: Image with overlays */}
+          <div className="flex-1 lg:max-w-2xl">
+            <div className="relative">
+              <Image
+                src="/images/bussiness_01.webp"
+                alt="Business Partnership"
+                width={800}
+                height={600}
+                className="rounded-2xl w-full"
+              />
+
+              {/* Purple overlay card */}
+              <div className={cn(
+                "absolute top-4 bg-primary-light text-white rounded-xl overflow-hidden p-4 max-w-[200px]",
+                isRTL ? "right-4" : "left-4"
+              )}>
+                <Image
+                  src="/images/partner-brands-01.webp"
+                  alt="Partner Brands"
+                  width={100}
+                  height={80}
+                  className={cn("mb-2 left-[-20px] top-[-20px] relative", isRTL && "transform scale-x-[-1]")}
+                />
+                <p className="text-[40px] font-semibold -mt-3">10,000+</p>
+                <p className="text-sm">{t('partnerBrands')}</p>
+              </div>
+
+              {/* Dark overlay card */}
+              <div className={cn(
+                "absolute bottom-4 overlay-card-dark text-white rounded-2xl p-6",
+                isRTL ? "left-4" : "right-4"
+              )}>
+                <Image
+                  src="/images/partner-brands-02.webp"
+                  alt="Revenue Growth"
+                  width={60}
+                  height={60}
+                  className="mb-2"
+                />
+                <p className="text-[40px] font-bold">54M+</p>
+                <p className="text-sm font-normal">{t('revenueGrowth')}</p>
+              </div>
+
+              {/* Join as partner button */}
+              <Link
+                href="#join"
+                className={cn(
+                  "absolute bottom-[10px] left-0 right-0 w-1/2",
+                  "bg-cover bg-no-repeat text-white font-semibold",
+                  "px-8 py-5 rounded-b-2xl text-center",
+                  "transition-opacity hover:opacity-90",
+                  isRTL && "transform scale-x-[-1]"
+                )}
+                style={{
+                  backgroundImage: 'url(/images/join_as_partner.webp)',
+                  backgroundSize: '100% 100%',
+                }}
+              >
+                <span className={cn("h-[48px] relative top-[-6px]", isRTL && "transform scale-x-[-1] inline-block")}>
+                  {t('joinAsPartner')} →
+                </span>
+              </Link>
+            </div>
+          </div>
+
+          {/* Right: Scrolling logos */}
+          <div className="flex-1 lg:max-w-md overflow-hidden h-[540px]">
+            <div className="flex h-full">
+              {/* First column - scrolling up */}
+              <div className="flex flex-col animate-scroll-up">
+                {logoTrack.map((logo, index) => (
+                  <div
+                    key={`up-${index}`}
+                    className="rounded-2xl p-8 m-4 flex-shrink-0 relative h-[200px] w-[200px] bg-transparent dark:bg-upz-dark-100"
+                  >
+                    <Image
+                      src={`/images/${theme === 'dark' && logo.dark ? logo.dark : logo.light}.webp`}
+                      alt={logo.name}
+                      fill
+                      sizes='100vw'
+                      className="w-full h-full object-cover object-center"
+                    />
+                  </div>
+                ))}
+              </div>
+
+              {/* Second column - scrolling down */}
+              <div className="flex flex-col animate-scroll-down">
+                {logoTrack.map((logo, index) => (
+                  <div
+                    key={`down-${index}`}
+                    className="relative h-[200px] w-[200px] rounded-2xl p-8 m-4 flex-shrink-0 bg-transparent dark:bg-upz-dark-100"
+                  >
+                    <Image
+                      src={`/images/${theme === 'dark' && logo.dark ? logo.dark : logo.light}.webp`}
+                      alt={logo.name}
+                      fill
+                      sizes='100vw'
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </motion.div>
+      </div>
+    </section>
+  )
+}
