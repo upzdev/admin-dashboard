@@ -1,0 +1,118 @@
+{
+  "header": {
+    "howItWorks": "How It Works",
+    "features": "Features",
+    "ourPartners": "Our Partners",
+    "joinWithUs": "Join With Us",
+    "menu": "Menu"
+  },
+  "hero": {
+    "title": "Your Everyday Spending,",
+    "titleHighlight": "Packed with Perks",
+    "subtitle": "UPZ transforms your daily routine into a rewarding experience, no matter where you shop or dine."
+  },
+  "howItWorks": {
+    "subtitle": "How It Works",
+    "title": "Getting",
+    "titleHighlight": "Started Is Easy",
+    "steps": [
+      {
+        "title": "Download",
+        "titleHighlight": "the app"
+      },
+      {
+        "title": "Visit",
+        "titleHighlight": "Partner Brands"
+      },
+      {
+        "title": "Scan and",
+        "titleHighlight": "Pay"
+      },
+      {
+        "title": "Earn",
+        "titleHighlight": "Cashback & Rewards"
+      }
+    ]
+  },
+  "features": {
+    "subtitle": "Key Features",
+    "title": "Features",
+    "titleHighlight": "You Will Get",
+    "imageCaption": "It's Easy to Earn...",
+    "items": [
+      "Instant cashback",
+      "Rewards on multiple visits",
+      "Explore brands & offers",
+      "Wallet and points",
+      "QR scan payment"
+    ]
+  },
+  "partners": {
+    "subtitle": "Our Partners",
+    "title": "Join &",
+    "titleHighlight": "Grow Your Business",
+    "partnerBrands": "Partner Brands",
+    "revenueGrowth": "Revenue Growth",
+    "joinAsPartner": "Join As A Partner"
+  },
+  "carousel": {
+    "subtitle": "Interfaces",
+    "title": "Explore",
+    "titleHighlight": "Our Application",
+    "slides": [
+      {
+        "title": "Home Screen",
+        "description": "Feature will explain here. Feature will explain here. Feature will explain here."
+      },
+      {
+        "title": "Rewards Dashboard",
+        "description": "Track rewards, points and progress. All at one place for easy access."
+      },
+      {
+        "title": "Brand Offers",
+        "description": "Discover personalized offers from your favorite brands."
+      },
+      {
+        "title": "Payment Screen",
+        "description": "Quick and secure payments with QR code scanning."
+      }
+    ]
+  },
+  "contact": {
+    "subtitle": "Join With Us",
+    "title": "Become A",
+    "titleHighlight": "Partner Brand",
+    "form": {
+      "brandName": "Brand Name",
+      "brandNamePlaceholder": "Enter your brand name",
+      "name": "Name",
+      "namePlaceholder": "Enter your name",
+      "phone": "Phone",
+      "phonePlaceholder": "Enter your phone number",
+      "email": "Email",
+      "emailPlaceholder": "Enter email address",
+      "businessType": "Business Type",
+      "businessTypePlaceholder": "Select your business type",
+      "businessTypes": {
+        "retail": "Retail",
+        "food": "Food & Beverage",
+        "services": "Services"
+      },
+      "message": "Message",
+      "messagePlaceholder": "Write your message",
+      "submit": "Submit",
+      "submitting": "Submitting...",
+      "success": "Thank you! We'll contact you soon.",
+      "error": "Something went wrong. Please try again."
+    }
+  },
+  "footer": {
+    "email": "upzapp@example.com",
+    "phone": "+123-5678-7890",
+    "loginToDashboard": "Log in to Dashboard",
+    "connectWithUs": "Connect with us",
+    "copyright": "© 2025 UPZ. All Rights Reserved.",
+    "termsConditions": "Terms & Conditions",
+    "privacyPolicies": "Privacy Policies"
+  }
+}

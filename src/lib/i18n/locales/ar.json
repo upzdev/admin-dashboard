@@ -1,0 +1,118 @@
+{
+  "header": {
+    "howItWorks": "كيف تعمل",
+    "features": "الميزات",
+    "ourPartners": "شركاؤنا",
+    "joinWithUs": "انضم إلينا",
+    "menu": "القائمة"
+  },
+  "hero": {
+    "title": "إنفاقك اليومي،",
+    "titleHighlight": "مليء بالامتيازات الآن",
+    "subtitle": "تحوّل UPZ روتينك اليومي إلى تجربة مجزية، بغض النظر عن مكان تسوقك أو تناولك الطعام."
+  },
+  "howItWorks": {
+    "subtitle": "كيف تعمل",
+    "title": "ابدأ معنا",
+    "titleHighlight": "بسهولة و سلاسة",
+    "steps": [
+      {
+        "title": "تنزيل",
+        "titleHighlight": "التطبيق"
+      },
+      {
+        "title": "قم بزيارة العلامات التجارية",
+        "titleHighlight": "الشريكة"
+      },
+      {
+        "title": "المسح الضوئي",
+        "titleHighlight": "والدفع"
+      },
+      {
+        "title": "اربح استرداد",
+        "titleHighlight": "نقدي ومكافآت"
+      }
+    ]
+  },
+  "features": {
+    "subtitle": "الميزات الرئيسية",
+    "title": "الميزات",
+    "titleHighlight": "التي ستحصل عليها",
+    "imageCaption": "من السهل كسب المال...",
+    "items": [
+      "استرداد نقدي فوري",
+      "المكافآت على الزيارات المتعددة",
+      "استكشف العلامات التجارية والعروض",
+      "المحفظة والنقاط",
+      "الدفع بالمسح الضوئي QR"
+    ]
+  },
+  "partners": {
+    "subtitle": "شركاؤنا",
+    "title": "انضم",
+    "titleHighlight": "ونمِّ أعمالك",
+    "partnerBrands": "العلامات التجارية الشريكة",
+    "revenueGrowth": "نمو الإيرادات",
+    "joinAsPartner": "انضم إلينا كشريك"
+  },
+  "carousel": {
+    "subtitle": "الواجهات",
+    "title": "استكشف",
+    "titleHighlight": "تطبيقنا",
+    "slides": [
+      {
+        "title": "الشاشة الرئيسية",
+        "description": "ستوضح الميزة هنا. ستشرح الميزة هنا. ستشرح الميزة هنا."
+      },
+      {
+        "title": "لوحة المكافآت",
+        "description": "تتبع المكافآت والنقاط والتقدم. كل شيء في مكان واحد لسهولة الوصول."
+      },
+      {
+        "title": "عروض العلامات التجارية",
+        "description": "اكتشف العروض المخصصة من علاماتك التجارية المفضلة."
+      },
+      {
+        "title": "شاشة الدفع",
+        "description": "مدفوعات سريعة وآمنة مع مسح رمز QR."
+      }
+    ]
+  },
+  "contact": {
+    "subtitle": "انضم إلينا",
+    "title": "كن علامة",
+    "titleHighlight": "تجارية شريكة",
+    "form": {
+      "brandName": "اسم العلامة التجارية",
+      "brandNamePlaceholder": "أدخل اسم علامتك التجارية",
+      "name": "الاسم",
+      "namePlaceholder": "أدخل اسمك",
+      "phone": "الهاتف",
+      "phonePlaceholder": "أدخل رقم هاتفك",
+      "email": "البريد الإلكتروني",
+      "emailPlaceholder": "أدخل عنوان البريد الإلكتروني",
+      "businessType": "نوع العمل",
+      "businessTypePlaceholder": "اختر نوع نشاطك التجاري",
+      "businessTypes": {
+        "retail": "البيع بالتجزئة",
+        "food": "الأطعمة والمشروبات",
+        "services": "الخدمات"
+      },
+      "message": "الرسالة",
+      "messagePlaceholder": "اكتب رسالتك",
+      "submit": "إرسال",
+      "submitting": "جاري الإرسال...",
+      "success": "شكراً لك! سنتواصل معك قريباً.",
+      "error": "حدث خطأ ما. يرجى المحاولة مرة أخرى."
+    }
+  },
+  "footer": {
+    "email": "upzapp@example.com",
+    "phone": "+123-5678-7890",
+    "loginToDashboard": "تسجيل الدخول إلى Dashboard",
+    "connectWithUs": "تواصل معنا",
+    "copyright": "© 2025 UPZ. جميع الحقوق محفوظة.",
+    "termsConditions": "الشروط والأحكام",
+    "privacyPolicies": "سياسات الخصوصية"
+  }
+}
