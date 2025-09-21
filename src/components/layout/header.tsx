@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { useTranslations } from 'next-intl'
@@ -38,6 +38,12 @@ export function Header({ locale }: HeaderProps) {
   const pathname = usePathname()
   const router = useRouter()
   const isRTL = locale === 'ar'
+  
+  const [mounted, setMounted] = useState(false)
+
+  useEffect(() => {
+    setMounted(true)
+  }, [])
 
   const navLinks = [
     { href: '#how', label: t('howItWorks') },
@@ -56,11 +62,14 @@ export function Header({ locale }: HeaderProps) {
     setTheme(theme === 'dark' ? 'light' : 'dark')
   }
 
+  // Use mounted state to avoid hydration mismatches
+  const isDark = mounted && theme === 'dark'
+
   return (
     <header
       className={cn(
         'sticky top-0 z-50 w-full',
-        theme === 'dark' ? 'bg-upz-dark-700' : 'bg-white'
+        'bg-white dark:bg-upz-dark-700' // Use CSS classes instead of JS conditions
       )}
     >
       <div className="lg:max-w-[80%] max-w-[90%] 3xl:max-w-[70%] mx-auto md:px-4 py-3">
@@ -68,14 +77,19 @@ export function Header({ locale }: HeaderProps) {
           {/* Logo */}
           <div className="w-1/4 lg:w-auto">
             <Link href={`/${locale}`} className="flex items-center">
-              <Image
-                src={theme === 'dark' ? '/images/logo_dark.webp' : '/images/logo.webp'}
-                alt="UPZ Logo"
-                width={80}
-                height={40}
-                priority
-                className="h-10 w-auto max-md:object-contain"
-              />
+              {!mounted ? (
+                // Placeholder during SSR/initial render
+                <div className="h-10 w-20 bg-gray-200 animate-pulse rounded" />
+              ) : (
+                <Image
+                  src={isDark ? '/images/logo_dark.webp' : '/images/logo.webp'}
+                  alt="UPZ Logo"
+                  width={80}
+                  height={40}
+                  priority
+                  className="h-10 w-auto max-md:object-contain"
+                />
+              )}
             </Link>
           </div>
 
@@ -88,7 +102,7 @@ export function Header({ locale }: HeaderProps) {
                   href={link.href}
                   className={cn(
                     "text-base font-medium transition-colors hover:text-primary",
-                    theme === 'dark' ? 'text-white' : 'text-[#1f1f1f]'
+                    "text-[#1f1f1f] dark:text-white" // Use CSS classes
                   )}
                 >
                   {link.label}
@@ -107,7 +121,7 @@ export function Header({ locale }: HeaderProps) {
                     variant="ghost" 
                     className={cn(
                       "flex items-center gap-2 hover:bg-transparent p-0 h-auto",
-                      theme === 'dark' && 'text-white'
+                      "dark:text-white"
                     )}
                   >
                     <Image
@@ -136,27 +150,37 @@ export function Header({ locale }: HeaderProps) {
               "flex items-center gap-1",
               isRTL && "flex-row-reverse"
             )}>
-              <Image
-                src={theme === 'dark' ? '/images/sun-light.svg' : '/images/sun-dark.svg'}
-                alt="Light mode"
-                width={20}
-                height={20}
-                className="w-5 h-5"
-              />
-              <div className={cn("mx-1", isRTL && "max-md:[&>button]:scale-x-[-1]")}>
-                <Switch
-                  checked={theme === 'dark'}
-                  onCheckedChange={handleThemeToggle}
-                  className="data-[state=checked]:bg-primary"
-                />
-              </div>
-              <Image
-                src={theme === 'dark' ? '/images/moon-light.svg' : '/images/moon-dark.svg'}
-                alt="Dark mode"
-                width={20}
-                height={20}
-                className="w-5 h-5"
-              />
+              {!mounted ? (
+                <div className="flex items-center gap-1">
+                  <div className="w-5 h-5 bg-gray-200 animate-pulse rounded" />
+                  <Switch className="data-[state=checked]:bg-primary" disabled />
+                  <div className="w-5 h-5 bg-gray-200 animate-pulse rounded" />
+                </div>
+              ) : (
+                <>
+                  <Image
+                    src={isDark ? '/images/sun-light.svg' : '/images/sun-dark.svg'}
+                    alt="Light mode"
+                    width={20}
+                    height={20}
+                    className="w-5 h-5"
+                  />
+                  <div className={cn("mx-1", isRTL && "max-md:[&>button]:scale-x-[-1]")}>
+                    <Switch
+                      checked={isDark}
+                      onCheckedChange={handleThemeToggle}
+                      className="data-[state=checked]:bg-primary"
+                    />
+                  </div>
+                  <Image
+                    src={isDark ? '/images/moon-light.svg' : '/images/moon-dark.svg'}
+                    alt="Dark mode"
+                    width={20}
+                    height={20}
+                    className="w-5 h-5"
+                  />
+                </>
+              )}
             </div>
           </div>
 
@@ -170,7 +194,7 @@ export function Header({ locale }: HeaderProps) {
                 <Button variant="ghost" size="icon" className="h-10 w-10">
                   <Menu className={cn(
                     "h-8 w-8",
-                    theme === 'dark' ? 'text-white' : 'text-black'
+                    "text-black dark:text-white"
                   )} />
                 </Button>
               </SheetTrigger>
@@ -178,7 +202,7 @@ export function Header({ locale }: HeaderProps) {
                 side={isRTL ? 'left' : 'right'} 
                 className={cn(
                   "w-full sm:w-full p-0",
-                  theme === 'dark' && 'mobile-menu-dark',
+                  "dark:mobile-menu-dark",
                   isRTL && "rtl"
                 )}
                 aria-describedby="mobile-menu-description"
@@ -187,11 +211,11 @@ export function Header({ locale }: HeaderProps) {
                   {/* Mobile Menu Header */}
                   <div className={cn(
                     "flex items-center justify-between p-6 border-b",
-                    theme === 'dark' ? 'border-gray-700' : 'border-gray-200'
+                    "border-gray-200 dark:border-gray-700"
                   )}>
                     <SheetTitle className={cn(
                       "text-lg font-semibold",
-                      theme === 'dark' && 'text-white'
+                      "dark:text-white"
                     )}>{t('menu')}</SheetTitle>
                   </div>
                   <SheetDescription id="mobile-menu-description" className="sr-only">
@@ -207,7 +231,7 @@ export function Header({ locale }: HeaderProps) {
                           href={link.href}
                           className={cn(
                             "text-lg font-medium transition-colors hover:text-primary py-2",
-                            theme === 'dark' ? 'text-white' : 'text-[#1f1f1f]',
+                            "text-[#1f1f1f] dark:text-white",
                             isRTL && "text-right"
                           )}
                           onClick={() => setIsOpen(false)}
@@ -221,7 +245,7 @@ export function Header({ locale }: HeaderProps) {
                   {/* Mobile Menu Footer */}
                   <div className={cn(
                     "border-t p-6",
-                    theme === 'dark' ? 'border-gray-700' : 'border-gray-200'
+                    "border-gray-200 dark:border-gray-700"
                   )}>
                     <div className={cn(
                       "flex items-center justify-between gap-4",
@@ -234,7 +258,7 @@ export function Header({ locale }: HeaderProps) {
                             variant="ghost" 
                             className={cn(
                               "flex items-center gap-2 p-2 h-auto",
-                              theme === 'dark' && 'text-white',
+                              "dark:text-white",
                               isRTL && "flex-row-reverse"
                             )}
                           >
@@ -266,27 +290,37 @@ export function Header({ locale }: HeaderProps) {
                         "flex items-center gap-2",
                         isRTL && "flex-row-reverse"
                       )}>
-                        <Image
-                          src={theme === 'dark' ? '/images/sun-light.svg' : '/images/sun-dark.svg'}
-                          alt="Light mode"
-                          width={20}
-                          height={20}
-                          className="w-5 h-5"
-                        />
-                        <div className={cn(isRTL && "[&>button]:scale-x-[-1]")}>
-                          <Switch
-                            checked={theme === 'dark'}
-                            onCheckedChange={handleThemeToggle}
-                            className={cn("data-[state=checked]:bg-primary")}
-                          />
-                        </div>
-                        <Image
-                          src={theme === 'dark' ? '/images/moon-light.svg' : '/images/moon-dark.svg'}
-                          alt="Dark mode"
-                          width={20}
-                          height={20}
-                          className="w-5 h-5"
-                        />
+                        {!mounted ? (
+                          <>
+                            <div className="w-5 h-5 bg-gray-200 animate-pulse rounded" />
+                            <Switch className="data-[state=checked]:bg-primary" disabled />
+                            <div className="w-5 h-5 bg-gray-200 animate-pulse rounded" />
+                          </>
+                        ) : (
+                          <>
+                            <Image
+                              src={isDark ? '/images/sun-light.svg' : '/images/sun-dark.svg'}
+                              alt="Light mode"
+                              width={20}
+                              height={20}
+                              className="w-5 h-5"
+                            />
+                            <div className={cn(isRTL && "[&>button]:scale-x-[-1]")}>
+                              <Switch
+                                checked={isDark}
+                                onCheckedChange={handleThemeToggle}
+                                className={cn("data-[state=checked]:bg-primary")}
+                              />
+                            </div>
+                            <Image
+                              src={isDark ? '/images/moon-light.svg' : '/images/moon-dark.svg'}
+                              alt="Dark mode"
+                              width={20}
+                              height={20}
+                              className="w-5 h-5"
+                            />
+                          </>
+                        )}
                       </div>
                     </div>
                   </div>

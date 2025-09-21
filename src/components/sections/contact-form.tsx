@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useTranslations } from 'next-intl'
 import { motion } from 'framer-motion'
 import { useInView } from 'react-intersection-observer'
@@ -53,6 +53,8 @@ export function ContactForm() {
     threshold: 0.3,
     triggerOnce: true,
   })
+  const mounted = useRef(false);
+
 
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
@@ -68,6 +70,9 @@ export function ContactForm() {
 
   // Fetch business types
   useEffect(() => {
+
+    mounted.current = true
+
     const fetchBusinessTypes = async () => {
       try {
         const response = await getBusinessTypes()
@@ -75,7 +80,6 @@ export function ContactForm() {
         if (response.success && response.data) {
           setBusinessTypes(response.data)
         } else {
-          // Fallback to default business types
           setBusinessTypes([])
         }
       } catch (error) {
@@ -85,7 +89,14 @@ export function ContactForm() {
       }
     }
 
-    fetchBusinessTypes()
+    if(mounted.current) {
+      fetchBusinessTypes()
+    }
+
+
+    return () => {
+      mounted.current = false;
+    };
   }, [])
 
   const onSubmit = async (data: FormData) => {

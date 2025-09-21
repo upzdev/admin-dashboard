@@ -8,16 +8,22 @@ import { useInView } from 'react-intersection-observer'
 import { cn } from '@/lib/utils'
 import { useTheme } from 'next-themes'
 import { useLocale } from '@/hooks/use-locale'
+import { useEffect, useState } from 'react'
 
 export function Partners() {
   const t = useTranslations('partners')
-  const { theme } = useTheme()
+  const { theme, systemTheme } = useTheme()
+  const [mounted, setMounted] = useState(false)
   const locale = useLocale()
   const isRTL = locale === 'ar'
   const [ref, inView] = useInView({
     threshold: 0.3,
     triggerOnce: true,
   })
+
+  useEffect(() => {
+    setMounted(true)
+  }, [])
 
   const partnerLogos = [
     { name: 'Amazon', light: 'slider_icon_01', dark: 'slider_icon_01_dark' },
@@ -27,6 +33,16 @@ export function Partners() {
   ]
 
   const logoTrack = [...partnerLogos, ...partnerLogos, ...partnerLogos, ...partnerLogos]
+
+  const getLogoSrc = (logo: { light: string; dark?: string }) => {
+    if (!mounted) {
+      return `/images/${logo.light}.webp`
+    }
+    
+    const currentTheme = theme === 'system' ? systemTheme : theme
+    const shouldUseDark = currentTheme === 'dark' && logo.dark
+    return `/images/${shouldUseDark ? logo.dark : logo.light}.webp`
+  }
 
   return (
     <section 
@@ -126,11 +142,12 @@ export function Partners() {
                     className="rounded-2xl p-4 lg:p-8 m-4 flex-shrink-0 relative h-[140px] w-[140px] lg:h-[200px] lg:w-[200px] bg-transparent dark:bg-upz-dark-100"
                   >
                     <Image
-                      src={`/images/${theme === 'dark' && logo.dark ? logo.dark : logo.light}.webp`}
+                      src={getLogoSrc(logo)}
                       alt={logo.name}
                       fill
-                      sizes='100vw'
+                      sizes="100vw"
                       className="w-full h-full object-cover object-center"
+                      priority={false}
                     />
                   </div>
                 ))}
@@ -144,11 +161,12 @@ export function Partners() {
                     className="relative lg:h-[200px] lg:w-[200px] h-[140px] w-[140px] rounded-2xl p-4 lg:p-8 m-4 flex-shrink-0 bg-transparent dark:bg-upz-dark-100"
                   >
                     <Image
-                      src={`/images/${theme === 'dark' && logo.dark ? logo.dark : logo.light}.webp`}
+                      src={getLogoSrc(logo)}
                       alt={logo.name}
                       fill
-                      sizes='100vw'
+                      sizes="100vw"
                       className="w-full h-full object-cover"
+                      priority={false}
                     />
                   </div>
                 ))}
