@@ -6,14 +6,21 @@ import Image from 'next/image'
 import { useInView } from 'react-intersection-observer'
 import { cn } from '@/lib/utils'
 import { useTheme } from 'next-themes'
+import { useEffect, useState } from 'react'
 
 export function HowItWorks() {
   const t = useTranslations('howItWorks')
-  const { theme } = useTheme()
+  const { theme, systemTheme } = useTheme()
+  const [mounted, setMounted] = useState(false)
+  
   const [ref, inView] = useInView({
     threshold: 0.3,
     triggerOnce: true,
   })
+
+  useEffect(() => {
+    setMounted(true)
+  }, [])
 
   const steps = t.raw('steps') as Array<{
     title: string
@@ -21,7 +28,12 @@ export function HowItWorks() {
   }>
 
   const getStepImage = (index: number) => {
-    const suffix = theme === 'dark' ? '_dark' : ''
+    if (!mounted) {
+      return `/images/how_it_works_0${index + 1}.webp`
+    }
+    
+    const currentTheme = theme === 'system' ? systemTheme : theme
+    const suffix = currentTheme === 'dark' ? '_dark' : ''
     return `/images/how_it_works_0${index + 1}${suffix}.webp`
   }
 
@@ -33,7 +45,7 @@ export function HowItWorks() {
         "bg-upz-purple-50 dark:bg-upz-dark-600"
       )}
     >
-      <div className="3xl:max-w-[70%] max-w-[90%]  md:max-w-[80%] mx-auto">
+      <div className="3xl:max-w-[70%] max-w-[90%] md:max-w-[80%] mx-auto">
         <motion.div
           ref={ref}
           initial={{ opacity: 0, y: 20 }}
@@ -68,12 +80,13 @@ export function HowItWorks() {
                 <span className="text-upz-purple-500">{step.titleHighlight}</span>
               </h3>
               <div className="relative h-[180px] w-full">
-                  <Image
+                <Image
                   src={getStepImage(index)}
                   alt={`${step.title} ${step.titleHighlight}`}
                   fill
-                  sizes='100vw'
+                  sizes="100vw"
                   className="object-contain"
+                  priority={false}
                 />
               </div>
             </motion.div>
