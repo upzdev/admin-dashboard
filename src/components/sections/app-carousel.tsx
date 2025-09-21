@@ -43,7 +43,7 @@ export function AppCarousel() {
     <section className="py-20 md:py-32 bg-upz-purple-50 dark:bg-upz-dark-300 relative overflow-hidden">
       {/* Background decoration */}
       <div 
-        className="absolute bottom-[20px] left-[11%] w-[300px] h-[300px] z-10"
+        className={cn("absolute bottom-[20px] w-[300px] h-[300px] z-10", isRTL ? "xl:right-[50%]" : "left-[11%]")}
         style={{
           background: 'url(/images/explore-bg.webp) no-repeat',
           backgroundSize: 'contain',

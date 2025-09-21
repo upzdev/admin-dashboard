@@ -31,7 +31,7 @@ export function Partners() {
   return (
     <section 
       id="partners" 
-      className="py-20 md:py-32 bg-gray-50 dark:bg-upz-dark-800"
+      className="py-20 max-md:pb-0 md:py-32 bg-gray-50 dark:bg-upz-dark-800"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-12">
@@ -73,13 +73,13 @@ export function Partners() {
                   height={80}
                   className={cn("mb-2 left-[-20px] top-[-20px] relative", isRTL && "transform scale-x-[-1]")}
                 />
-                <p className="text-[40px] font-semibold -mt-3">10,000+</p>
+                <p className="lg:text-[40px] text-[28px] font-semibold -mt-3">10,000+</p>
                 <p className="text-sm">{t('partnerBrands')}</p>
               </div>
 
               {/* Dark overlay card */}
               <div className={cn(
-                "absolute bottom-4 overlay-card-dark text-white rounded-2xl p-6",
+                "absolute bottom-4 overlay-card-dark text-white rounded-2xl p-4 lg:p-6",
                 isRTL ? "left-4" : "right-4"
               )}>
                 <Image
@@ -89,7 +89,7 @@ export function Partners() {
                   height={60}
                   className="mb-2"
                 />
-                <p className="text-[40px] font-bold">54M+</p>
+                <p className="lg:text-[40px] text-[25px] font-bold">54M+</p>
                 <p className="text-sm font-normal">{t('revenueGrowth')}</p>
               </div>
 
@@ -97,9 +97,9 @@ export function Partners() {
               <Link
                 href="#join"
                 className={cn(
-                  "absolute bottom-[10px] left-0 right-0 w-1/2",
+                  "absolute bottom-[10px] left-0 right-0 w-[60%] lg:w-1/2",
                   "bg-cover bg-no-repeat text-white font-semibold",
-                  "px-8 py-5 rounded-b-2xl text-center",
+                  "px-8 lg:py-5 py-2 max-md:pt-3 rounded-b-2xl text-center",
                   "transition-opacity hover:opacity-90",
                   isRTL && "transform scale-x-[-1]"
                 )}
@@ -116,14 +116,14 @@ export function Partners() {
           </div>
 
           {/* Right: Scrolling logos */}
-          <div className="flex-1 lg:max-w-md overflow-hidden h-[540px]">
-            <div className="flex h-full">
+          <div className="flex-1 lg:max-w-md overflow-hidden h-[200px] lg:h-[540px]">
+            <div className="flex max-md:h-[400px] h-full">
               {/* First column - scrolling up */}
               <div className="flex flex-col animate-scroll-up">
                 {logoTrack.map((logo, index) => (
                   <div
                     key={`up-${index}`}
-                    className="rounded-2xl p-8 m-4 flex-shrink-0 relative h-[200px] w-[200px] bg-transparent dark:bg-upz-dark-100"
+                    className="rounded-2xl p-4 lg:p-8 m-4 flex-shrink-0 relative h-[140px] w-[140px] lg:h-[200px] lg:w-[200px] bg-transparent dark:bg-upz-dark-100"
                   >
                     <Image
                       src={`/images/${theme === 'dark' && logo.dark ? logo.dark : logo.light}.webp`}
@@ -141,7 +141,7 @@ export function Partners() {
                 {logoTrack.map((logo, index) => (
                   <div
                     key={`down-${index}`}
-                    className="relative h-[200px] w-[200px] rounded-2xl p-8 m-4 flex-shrink-0 bg-transparent dark:bg-upz-dark-100"
+                    className="relative lg:h-[200px] lg:w-[200px] h-[140px] w-[140px] rounded-2xl p-4 lg:p-8 m-4 flex-shrink-0 bg-transparent dark:bg-upz-dark-100"
                   >
                     <Image
                       src={`/images/${theme === 'dark' && logo.dark ? logo.dark : logo.light}.webp`}

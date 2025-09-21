@@ -49,8 +49,6 @@ export default async function LocaleLayout({ children, params }: Props) {
   const { locale } = await params;
   
   if (!hasLocale(routing.locales, locale)) {
-    console.log(locale)
-    console.log(routing.locales)
     notFound();
   }
 
@@ -60,7 +58,7 @@ export default async function LocaleLayout({ children, params }: Props) {
   // const messages = await getMessages()
 
   return (
-    <html lang={locale} dir={locale === 'ar' ? 'rtl' : 'ltr'}>
+    <html lang={locale} dir={locale === 'ar' ? 'rtl' : 'ltr'} suppressHydrationWarning>
       <body className={`${montserrat.variable} antialiased`}>
         <ThemeProvider
           attribute="class"

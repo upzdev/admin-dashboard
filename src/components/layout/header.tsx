@@ -10,7 +10,13 @@ import { Menu, ChevronDown } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useScroll } from '@/hooks/use-scroll'
 import { Button } from '@/components/ui/button'
-import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet'
+import { 
+  Sheet, 
+  SheetContent, 
+  SheetTrigger,
+  SheetTitle,
+  SheetDescription 
+} from '@/components/ui/sheet'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -31,6 +37,7 @@ export function Header({ locale }: HeaderProps) {
   const [isOpen, setIsOpen] = useState(false)
   const pathname = usePathname()
   const router = useRouter()
+  const isRTL = locale === 'ar'
 
   const navLinks = [
     { href: '#how', label: t('howItWorks') },
@@ -56,7 +63,7 @@ export function Header({ locale }: HeaderProps) {
         theme === 'dark' ? 'bg-upz-dark-700' : 'bg-white'
       )}
     >
-      <div className="lg:max-w-[80%] max-w-[90%] 3xl:max-w-[70%] mx-auto px-4 py-3">
+      <div className="lg:max-w-[80%] max-w-[90%] 3xl:max-w-[70%] mx-auto md:px-4 py-3">
         <div className="flex items-center">
           {/* Logo */}
           <div className="w-1/4 lg:w-auto">
@@ -67,7 +74,7 @@ export function Header({ locale }: HeaderProps) {
                 width={80}
                 height={40}
                 priority
-                className="h-10 w-auto"
+                className="h-10 w-auto max-md:object-contain"
               />
             </Link>
           </div>
@@ -125,7 +132,10 @@ export function Header({ locale }: HeaderProps) {
             </div>
 
             {/* Theme Toggle */}
-            <div className="flex items-center gap-1">
+            <div className={cn(
+              "flex items-center gap-1",
+              isRTL && "flex-row-reverse"
+            )}>
               <Image
                 src={theme === 'dark' ? '/images/sun-light.svg' : '/images/sun-dark.svg'}
                 alt="Light mode"
@@ -133,11 +143,13 @@ export function Header({ locale }: HeaderProps) {
                 height={20}
                 className="w-5 h-5"
               />
-              <Switch
-                checked={theme === 'dark'}
-                onCheckedChange={handleThemeToggle}
-                className="mx-1 data-[state=checked]:bg-primary"
-              />
+              <div className={cn("mx-1", isRTL && "max-md:[&>button]:scale-x-[-1]")}>
+                <Switch
+                  checked={theme === 'dark'}
+                  onCheckedChange={handleThemeToggle}
+                  className="data-[state=checked]:bg-primary"
+                />
+              </div>
               <Image
                 src={theme === 'dark' ? '/images/moon-light.svg' : '/images/moon-dark.svg'}
                 alt="Dark mode"
@@ -149,7 +161,10 @@ export function Header({ locale }: HeaderProps) {
           </div>
 
           {/* Mobile Menu */}
-          <div className="lg:hidden ml-auto">
+          <div className={cn(
+            "lg:hidden",
+            isRTL ? "mr-auto" : "ml-auto"
+          )}>
             <Sheet open={isOpen} onOpenChange={setIsOpen}>
               <SheetTrigger asChild>
                 <Button variant="ghost" size="icon" className="h-10 w-10">
@@ -160,93 +175,119 @@ export function Header({ locale }: HeaderProps) {
                 </Button>
               </SheetTrigger>
               <SheetContent 
-                side={locale === 'ar' ? 'left' : 'right'} 
+                side={isRTL ? 'left' : 'right'} 
                 className={cn(
-                  "w-[300px] sm:w-[400px]",
-                  theme === 'dark' && 'mobile-menu-dark'
+                  "w-full sm:w-full p-0",
+                  theme === 'dark' && 'mobile-menu-dark',
+                  isRTL && "rtl"
                 )}
+                aria-describedby="mobile-menu-description"
               >
-                <div className="flex flex-col gap-6">
-                  <div className="flex items-center justify-between">
-                    <h2 className={cn(
+                <div className="flex flex-col h-full">
+                  {/* Mobile Menu Header */}
+                  <div className={cn(
+                    "flex items-center justify-between p-6 border-b",
+                    theme === 'dark' ? 'border-gray-700' : 'border-gray-200'
+                  )}>
+                    <SheetTitle className={cn(
                       "text-lg font-semibold",
                       theme === 'dark' && 'text-white'
-                    )}>{t('menu')}</h2>
+                    )}>{t('menu')}</SheetTitle>
                   </div>
+                  <SheetDescription id="mobile-menu-description" className="sr-only">
+                    Navigation menu for mobile devices
+                  </SheetDescription>
                   
-                  <nav className="flex flex-col gap-3">
-                    {navLinks.map((link) => (
-                      <Link
-                        key={link.href}
-                        href={link.href}
-                        className={cn(
-                          "text-base font-medium transition-colors hover:text-primary",
-                          theme === 'dark' ? 'text-white' : 'text-[#1f1f1f]'
-                        )}
-                        onClick={() => setIsOpen(false)}
-                      >
-                        {link.label}
-                      </Link>
-                    ))}
-                  </nav>
-
-                  <hr className={cn(
-                    "border-t",
-                    theme === 'dark' ? 'border-white' : 'border-gray-200'
-                  )} />
-
-                  <div className="flex justify-between items-center w-full">
-                    {/* Mobile Language Switcher */}
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button 
-                          variant="ghost" 
+                  {/* Mobile Menu Content */}
+                  <div className="flex-1 overflow-y-auto px-6 py-4">
+                    <nav className="flex flex-col gap-4">
+                      {navLinks.map((link) => (
+                        <Link
+                          key={link.href}
+                          href={link.href}
                           className={cn(
-                            "flex items-center gap-2 p-0 h-auto",
-                            theme === 'dark' && 'text-white'
+                            "text-lg font-medium transition-colors hover:text-primary py-2",
+                            theme === 'dark' ? 'text-white' : 'text-[#1f1f1f]',
+                            isRTL && "text-right"
                           )}
+                          onClick={() => setIsOpen(false)}
                         >
-                          <Image
-                            src={locale === 'ar' ? '/images/language-icon-ar.webp' : '/images/language-icon.webp'}
-                            width={24}
-                            height={24}
-                            alt={locale.toUpperCase()}
-                          />
-                          <span>{locale.toUpperCase()}</span>
-                          <ChevronDown className="h-3 w-3" />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent>
-                        <DropdownMenuItem onClick={() => handleLanguageChange('en')}>
-                          English
-                        </DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => handleLanguageChange('ar')}>
-                          العربية
-                        </DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
+                          {link.label}
+                        </Link>
+                      ))}
+                    </nav>
+                  </div>
 
-                    {/* Mobile Theme Toggle */}
-                    <div className="flex items-center gap-2 p-2">
-                      <Image
-                        src={theme === 'dark' ? '/images/sun-light.svg' : '/images/sun-dark.svg'}
-                        alt="Light mode"
-                        width={20}
-                        height={20}
-                        className="w-5 h-5"
-                      />
-                      <Switch
-                        checked={theme === 'dark'}
-                        onCheckedChange={handleThemeToggle}
-                        className="data-[state=checked]:bg-primary"
-                      />
-                      <Image
-                        src={theme === 'dark' ? '/images/moon-light.svg' : '/images/moon-dark.svg'}
-                        alt="Dark mode"
-                        width={20}
-                        height={20}
-                        className="w-5 h-5"
-                      />
+                  {/* Mobile Menu Footer */}
+                  <div className={cn(
+                    "border-t p-6",
+                    theme === 'dark' ? 'border-gray-700' : 'border-gray-200'
+                  )}>
+                    <div className={cn(
+                      "flex items-center justify-between gap-4",
+                      isRTL && "flex-row-reverse"
+                    )}>
+                      {/* Mobile Language Switcher */}
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button 
+                            variant="ghost" 
+                            className={cn(
+                              "flex items-center gap-2 p-2 h-auto",
+                              theme === 'dark' && 'text-white',
+                              isRTL && "flex-row-reverse"
+                            )}
+                          >
+                            <Image
+                              src={locale === 'ar' ? '/images/language-icon-ar.webp' : '/images/language-icon.webp'}
+                              width={24}
+                              height={24}
+                              alt={locale.toUpperCase()}
+                            />
+                            <span>{locale.toUpperCase()}</span>
+                            <ChevronDown className={cn(
+                              "h-3 w-3",
+                              isRTL && "rotate-180"
+                            )} />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align={isRTL ? "start" : "end"}>
+                          <DropdownMenuItem onClick={() => handleLanguageChange('en')}>
+                            English
+                          </DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => handleLanguageChange('ar')}>
+                            العربية
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+
+                      {/* Mobile Theme Toggle */}
+                      <div className={cn(
+                        "flex items-center gap-2",
+                        isRTL && "flex-row-reverse"
+                      )}>
+                        <Image
+                          src={theme === 'dark' ? '/images/sun-light.svg' : '/images/sun-dark.svg'}
+                          alt="Light mode"
+                          width={20}
+                          height={20}
+                          className="w-5 h-5"
+                        />
+                        <div className={cn(isRTL && "[&>button]:scale-x-[-1]")}>
+                          <Switch
+                            checked={theme === 'dark'}
+                            onCheckedChange={handleThemeToggle}
+                            className={cn("data-[state=checked]:bg-primary")}
+                          />
+                        </div>
+                        <Image
+                          src={theme === 'dark' ? '/images/moon-light.svg' : '/images/moon-dark.svg'}
+                          alt="Dark mode"
+                          width={20}
+                          height={20}
+                          className="w-5 h-5"
+                        />
+                      </div>
                     </div>
                   </div>
                 </div>

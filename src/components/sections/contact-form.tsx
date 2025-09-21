@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useTranslations } from 'next-intl'
 import { motion } from 'framer-motion'
 import { useInView } from 'react-intersection-observer'
@@ -26,6 +26,10 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { toast } from 'sonner'
+import { getBusinessTypes, createWaitlistRequest } from '@/services/waitlist-service'
+import { handleApiError } from '@/lib/error-handler'
+import { Alert, AlertDescription } from '@/components/ui/alert'
+import { AlertCircle } from 'lucide-react'
 
 const formSchema = z.object({
   brandName: z.string().min(2, 'Brand name must be at least 2 characters'),
@@ -38,11 +42,13 @@ const formSchema = z.object({
 
 type FormData = z.infer<typeof formSchema>
 
-const WAITLIST_API_URL = process.env.NEXT_PUBLIC_WAITLIST_API_URL
 export function ContactForm() {
   const t = useTranslations('contact')
   const tForm = useTranslations('contact.form')
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [businessTypes, setBusinessTypes] = useState<string[]>([])
+  const [isLoadingBusinessTypes, setIsLoadingBusinessTypes] = useState(true)
+  const [apiError, setApiError] = useState<string | null>(null)
   const [ref, inView] = useInView({
     threshold: 0.3,
     triggerOnce: true,
@@ -60,8 +66,31 @@ export function ContactForm() {
     },
   })
 
+  // Fetch business types
+  useEffect(() => {
+    const fetchBusinessTypes = async () => {
+      try {
+        const response = await getBusinessTypes()
+        
+        if (response.success && response.data) {
+          setBusinessTypes(response.data)
+        } else {
+          // Fallback to default business types
+          setBusinessTypes([])
+        }
+      } catch (error) {
+        setBusinessTypes([])
+      } finally {
+        setIsLoadingBusinessTypes(false)
+      }
+    }
+
+    fetchBusinessTypes()
+  }, [])
+
   const onSubmit = async (data: FormData) => {
     setIsSubmitting(true)
+    setApiError(null)
     
     try {
       const payload = {
@@ -73,26 +102,29 @@ export function ContactForm() {
         message: data.message || '',
       }
 
-      const response = await fetch(`${WAITLIST_API_URL}/v1/waitList/create-request`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(payload),
-      })
-
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => null)
-        throw new Error(errorData?.message || 'Failed to submit')
-      }
-
-      const result = await response.json()
+      const response = await createWaitlistRequest(payload)
       
-      toast.success(tForm('success'))
-      form.reset()
+      if (response.success) {
+        // Success
+        toast.success(tForm('success'))
+        form.reset()
+      } else {
+        // Handle non-successful response
+        const errorMessage = Array.isArray(response.messages) && response.messages.length > 0
+          ? response.messages[0]
+          : response.message || tForm('error')
+        
+        setApiError(errorMessage)
+        toast.error(errorMessage)
+      }
+      
     } catch (error) {
+      const errorResult = handleApiError(error)
+      
+      setApiError(errorResult.message)
+      toast.error(errorResult.message)
+      
       console.error('Form submission error:', error)
-      toast.error(tForm('error'))
     } finally {
       setIsSubmitting(false)
     }
@@ -135,6 +167,14 @@ export function ContactForm() {
           </h2>
         </div>
 
+        {/* API Error Alert */}
+        {apiError && (
+          <Alert variant="destructive" className="mb-6">
+            <AlertCircle className="h-4 w-4" />
+            <AlertDescription>{apiError}</AlertDescription>
+          </Alert>
+        )}
+
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -149,6 +189,7 @@ export function ContactForm() {
                         placeholder={tForm('brandNamePlaceholder')} 
                         {...field} 
                         className="bg-gray-100 dark:bg-upz-dark-400 border-0 py-[14px] px-[16px] h-auto text-sm"
+                        disabled={isSubmitting}
                       />
                     </FormControl>
                     <FormMessage />
@@ -167,6 +208,7 @@ export function ContactForm() {
                         placeholder={tForm('namePlaceholder')} 
                         {...field} 
                         className="bg-gray-100 dark:bg-upz-dark-400 border-0 py-[14px] px-[16px] h-auto text-sm"
+                        disabled={isSubmitting}
                       />
                     </FormControl>
                     <FormMessage />
@@ -186,6 +228,7 @@ export function ContactForm() {
                         placeholder={tForm('phonePlaceholder')} 
                         {...field} 
                         className="bg-gray-100 dark:bg-upz-dark-400 border-0 py-[14px] px-[16px] h-auto text-sm"
+                        disabled={isSubmitting}
                       />
                     </FormControl>
                     <FormMessage />
@@ -205,6 +248,7 @@ export function ContactForm() {
                         placeholder={tForm('emailPlaceholder')} 
                         {...field} 
                         className="bg-gray-100 dark:bg-upz-dark-400 border-0 py-[14px] px-[16px] text-sm h-auto"
+                        disabled={isSubmitting}
                       />
                     </FormControl>
                     <FormMessage />
@@ -219,16 +263,37 @@ export function ContactForm() {
               render={({ field }) => (
                 <FormItem>
                   <FormLabel className='text-base font-semibold'>{tForm('businessType')}</FormLabel>
-                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                  <Select 
+                    onValueChange={field.onChange} 
+                    value={field.value}
+                    disabled={isLoadingBusinessTypes || isSubmitting}
+                  >
                     <FormControl>
                       <SelectTrigger className="bg-gray-100 dark:bg-upz-dark-400 border-0 w-full py-[14px] px-[16px] text-sm h-auto">
-                        <SelectValue placeholder={tForm('businessTypePlaceholder')} />
+                        <SelectValue 
+                          placeholder={
+                            isLoadingBusinessTypes 
+                              ? 'Loading business types...' 
+                              : tForm('businessTypePlaceholder')
+                          } 
+                        />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      <SelectItem value="retail">{tForm('businessTypes.retail')}</SelectItem>
-                      <SelectItem value="food">{tForm('businessTypes.food')}</SelectItem>
-                      <SelectItem value="services">{tForm('businessTypes.services')}</SelectItem>
+                      {businessTypes.length > 0 ? (
+                        businessTypes.map((type, index) => (
+                          <SelectItem 
+                            key={index} 
+                            value={type}
+                          >
+                            {type}
+                          </SelectItem>
+                        ))
+                      ) : (
+                        <SelectItem value="none" disabled>
+                          No business types available
+                        </SelectItem>
+                      )}
                     </SelectContent>
                   </Select>
                   <FormMessage />
@@ -248,6 +313,7 @@ export function ContactForm() {
                       className="resize-none bg-gray-100 dark:bg-upz-dark-400 border-0"
                       rows={5}
                       {...field}
+                      disabled={isSubmitting}
                     />
                   </FormControl>
                   <FormMessage />
