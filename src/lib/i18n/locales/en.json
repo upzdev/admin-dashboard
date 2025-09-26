@@ -114,5 +114,19 @@
     "copyright": "© 2025 UPZ. All Rights Reserved.",
     "termsConditions": "Terms & Conditions",
     "privacyPolicies": "Privacy Policies"
+  },
+  "login": {
+    "title": "Welcome Back",
+    "subtitle": "Sign in to your account to continue",
+    "email": "Email",
+    "username": "Username",
+    "password": "Password",
+    "signIn": "Sign In",
+    "forgotPassword": "Forgot your password?",
+    "noAccount": "Don't have an account?",
+    "signUp": "Sign up",
+    "usernamePlaceholder": "Enter your username",
+    "emailPlaceholder": "Enter your email",
+    "passwordPlaceholder": "Enter your password"
   }
 }
