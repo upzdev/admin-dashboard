@@ -1,9 +1,9 @@
-import { Hero } from '@/components/sections/hero'
-import { HowItWorks } from '@/components/sections/how-it-works'
-import { Features } from '@/components/sections/features'
-import { Partners } from '@/components/sections/partners'
-import { AppCarousel } from '@/components/sections/app-carousel'
-import { ContactForm } from '@/components/sections/contact-form'
+import { Hero } from '@/components/landing/sections/hero'
+import { HowItWorks } from '@/components/landing/sections/how-it-works'
+import { Features } from '@/components/landing/sections/features'
+import { Partners } from '@/components/landing/sections/partners'
+import { AppCarousel } from '@/components/landing/sections/app-carousel'
+import { ContactForm } from '@/components/landing/sections/contact-form'
 import { WaveSection } from '@/components/ui/wave-section'
 
 export default function HomePage() {

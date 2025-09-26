@@ -9,11 +9,13 @@ import { cn } from '@/lib/utils'
 import { useTheme } from 'next-themes'
 import { useLocale } from '@/hooks/use-locale'
 import { useEffect, useState } from 'react'
+import { getTopBrandLogos } from '@/services/waitlist-service' // Adjust path as needed
 
 export function Partners() {
   const t = useTranslations('partners')
   const { theme, systemTheme } = useTheme()
   const [mounted, setMounted] = useState(false)
+  const [dynamicLogos, setDynamicLogos] = useState<string[]>([])
   const locale = useLocale()
   const isRTL = locale === 'ar'
   const [ref, inView] = useInView({
@@ -25,23 +27,50 @@ export function Partners() {
     setMounted(true)
   }, [])
 
-  const partnerLogos = [
+  // Fetch dynamic logos
+  useEffect(() => {
+    const fetchLogos = async () => {
+      try {
+        const response = await getTopBrandLogos()
+        if (response.data && response.data.length > 0) {
+          setDynamicLogos(response.data)
+        }
+      } catch (error) {
+        console.error('Failed to fetch logos:', error)
+      }
+    }
+
+    fetchLogos()
+  }, [])
+
+  const staticLogos = [
     { name: 'Amazon', light: 'slider_icon_01', dark: 'slider_icon_01_dark' },
     { name: 'Sera', light: 'slider_icon_02', dark: 'slider_icon_02' },
     { name: 'QNB', light: 'slider_icon_03', dark: 'slider_icon_03_dark' },
     { name: 'SNB', light: 'slider_icon_04', dark: 'slider_icon_04_dark' },
   ]
 
+  // Use dynamic logos if available, otherwise use static
+  const partnerLogos = dynamicLogos.length > 0 
+    ? dynamicLogos.map((url, index) => ({
+        name: `Partner ${index + 1}`,
+        light: url,
+        dark: url
+      }))
+    : staticLogos
+
   const logoTrack = [...partnerLogos, ...partnerLogos, ...partnerLogos, ...partnerLogos]
 
   const getLogoSrc = (logo: { light: string; dark?: string }) => {
     if (!mounted) {
-      return `/images/${logo.light}.webp`
+      return logo.light.startsWith('http') ? logo.light : `/images/${logo.light}.webp`
     }
     
     const currentTheme = theme === 'system' ? systemTheme : theme
     const shouldUseDark = currentTheme === 'dark' && logo.dark
-    return `/images/${shouldUseDark ? logo.dark : logo.light}.webp`
+    const logoUrl = shouldUseDark ? logo.dark : logo.light
+    
+    return logoUrl?.startsWith('http') ? logoUrl : `/images/${logoUrl}.webp`
   }
 
   return (
@@ -139,9 +168,10 @@ export function Partners() {
                 {logoTrack.map((logo, index) => (
                   <div
                     key={`up-${index}`}
-                    className="rounded-2xl p-4 lg:p-8 m-4 flex-shrink-0 relative h-[140px] w-[140px] lg:h-[200px] lg:w-[200px] bg-transparent dark:bg-upz-dark-100"
+                    className="rounded-2xl p-4 lg:p-8 m-4 flex-shrink-0 h-[140px] flex justify-center items-center w-[140px] lg:h-[200px] lg:w-[200px] bg-upz-gray-300 dark:bg-upz-dark-100"
                   >
-                    <Image
+                    <div className="relative h-[70px] w-[70px] lg:h-[100px] lg:w-[100px]">
+                      <Image
                       src={getLogoSrc(logo)}
                       alt={logo.name}
                       fill
@@ -149,6 +179,7 @@ export function Partners() {
                       className="w-full h-full object-cover object-center"
                       priority={false}
                     />
+                    </div>
                   </div>
                 ))}
               </div>
@@ -158,16 +189,18 @@ export function Partners() {
                 {logoTrack.map((logo, index) => (
                   <div
                     key={`down-${index}`}
-                    className="relative lg:h-[200px] lg:w-[200px] h-[140px] w-[140px] rounded-2xl p-4 lg:p-8 m-4 flex-shrink-0 bg-transparent dark:bg-upz-dark-100"
+                    className="lg:h-[200px] flex justify-center items-center lg:w-[200px] h-[140px] w-[140px] rounded-2xl p-4 lg:p-8 m-4 flex-shrink-0 bg-upz-gray-300 dark:bg-upz-dark-100"
                   >
-                    <Image
+                    <div className="relative lg:h-[100px] h-[70px] w-[70px] lg:w-[100px]">
+                      <Image
                       src={getLogoSrc(logo)}
                       alt={logo.name}
                       fill
                       sizes="100vw"
-                      className="w-full h-full object-cover"
+                      className="w-full h-full object-contain"
                       priority={false}
                     />
+                    </div>
                   </div>
                 ))}
               </div>

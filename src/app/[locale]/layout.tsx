@@ -6,11 +6,12 @@ import { NextIntlClientProvider, hasLocale, } from 'next-intl'
 import {getTranslations, setRequestLocale} from 'next-intl/server';
 
 import { ThemeProvider } from '@/components/providers/theme-provider'
-import { Header } from '@/components/layout/header'
-import { Footer } from '@/components/layout/footer'
+import { Header } from '@/components/landing/layout/header'
+import { Footer } from '@/components/landing/layout/footer'
 import { Toaster } from '@/components/ui/sonner'
 import { routing } from "@/lib/i18n/routing";
 import '@/app/globals.css'
+import QueryProvider from "@/providers/query-provider";
 
 
 
@@ -60,21 +61,23 @@ export default async function LocaleLayout({ children, params }: Props) {
   return (
     <html lang={locale} dir={locale === 'ar' ? 'rtl' : 'ltr'} suppressHydrationWarning>
       <body className={`${montserrat.variable} antialiased`}>
-        <ThemeProvider
+        <QueryProvider>
+          <ThemeProvider
           attribute="class"
-          defaultTheme="light"
+          defaultTheme="system"
           enableSystem
           disableTransitionOnChange
         >
           <NextIntlClientProvider>
             <div className="min-h-screen bg-background antialiased">
-              <Header locale={locale} />
+              {/* <Header locale={locale} /> */}
               <main>{children}</main>
-              <Footer />
+              {/* <Footer /> */}
             </div>
             <Toaster />
           </NextIntlClientProvider>
         </ThemeProvider>
+        </QueryProvider>
       </body>
     </html>
   )
