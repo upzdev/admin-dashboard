@@ -23,6 +23,8 @@ export function Partners() {
     triggerOnce: true,
   })
 
+  console.log(dynamicLogos);
+
   useEffect(() => {
     setMounted(true)
   }, [])
@@ -161,7 +163,7 @@ export function Partners() {
           </div>
 
           {/* Right: Scrolling logos */}
-          <div className="flex-1 lg:max-w-md overflow-hidden h-[200px] lg:h-[540px]">
+          <div className="flex-1 lg:max-w-md overflow-hidden h-[200px] lg:h-[700px]">
             <div className="flex max-md:h-[400px] h-full">
               {/* First column - scrolling up */}
               <div className="flex flex-col animate-scroll-up">
@@ -170,13 +172,13 @@ export function Partners() {
                     key={`up-${index}`}
                     className="rounded-2xl p-4 lg:p-8 m-4 flex-shrink-0 h-[140px] flex justify-center items-center w-[140px] lg:h-[200px] lg:w-[200px] bg-upz-gray-300 dark:bg-upz-dark-100"
                   >
-                    <div className="relative h-[70px] w-[70px] lg:h-[100px] lg:w-[100px]">
+                    <div className="relative h-[70px] w-[70px] lg:h-[140px] lg:w-[140px]">
                       <Image
                       src={getLogoSrc(logo)}
                       alt={logo.name}
                       fill
                       sizes="100vw"
-                      className="w-full h-full object-cover object-center"
+                      className="w-full h-full object-contain object-center"
                       priority={false}
                     />
                     </div>
