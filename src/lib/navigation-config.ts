@@ -15,6 +15,8 @@ import {
   LucideIcon
 } from 'lucide-react';
 import { PermissionAction } from '@/types/auth';
+import { useParams } from 'next/navigation';
+
 
 export interface NavItem {
   title: string;
@@ -50,9 +52,21 @@ export const navConfig: NavItem[] = [
   },
   {
     title: 'Brands',
-    href: '/dashboard/brands',
+    href: '#',
     icon: Building2,
     module: 'BRAND',
+    children: [
+      {
+        title: 'Brands',
+        href: '/dashboard/brands',
+        module: 'BRAND',
+      },
+      {
+        title: 'Brand Requests',
+        href: '/dashboard/brands/requests',
+        module: 'BRAND'
+      }
+    ]
   },
   {
     title: 'Branches',
@@ -152,3 +166,27 @@ export const rowActions: ActionItem[] = [
   { title: 'Edit', icon: Edit, permission: 'EDIT', variant: 'outline' },
   { title: 'Delete', icon: Trash2, permission: 'DELETE', variant: 'destructive' },
 ];
+
+export const useNavConfig = () => {
+  const params = useParams();
+  const locale = params.locale || 'en';
+  
+  // Add locale prefix to all navigation items
+  const localizedNavConfig = navConfig.map(item => ({
+    ...item,
+    href: `/${locale}${item.href}`,
+    children: item.children?.map(child => ({
+      ...child,
+      href: `/${locale}${child.href}`
+    }))
+  }));
+  
+  return localizedNavConfig;
+};
+
+// Helper to get a single localized path
+export const useLocalizedPath = (path: string) => {
+  const params = useParams();
+  const locale = params.locale || 'en';
+  return `/${locale}${path}`;
+};
