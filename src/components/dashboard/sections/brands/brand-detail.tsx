@@ -98,7 +98,6 @@ export default function BrandDetail({ brandId }: BrandDetailViewProps) {
   );
   const [contactInfo, setContactInfo] = useState<ContactInfo | null>(null);
 
-  console.log(businessSetup);
 
   useEffect(() => {
     if (brandId) {
@@ -415,7 +414,7 @@ export default function BrandDetail({ brandId }: BrandDetailViewProps) {
                                 Reward Value
                               </p>
                               <p className="mt-1 text-2xl font-bold text-gray-900">
-                                ${businessSetup.rewardValue}
+                                {businessSetup.rewardValue}
                               </p>
                             </div>
                             {businessSetup.orderCountToReward && (

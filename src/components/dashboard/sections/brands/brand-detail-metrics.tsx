@@ -54,7 +54,7 @@ const MetricCard = ({
     format === "currency"
       ? new Intl.NumberFormat("en-US", {
           style: "currency",
-          currency: "USD",
+          currency: "KWD",
         }).format(value)
       : new Intl.NumberFormat("en-US").format(value);
 
