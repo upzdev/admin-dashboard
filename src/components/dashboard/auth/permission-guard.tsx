@@ -1,6 +1,6 @@
-import { useAuthStore } from '@/store/auth-store';
-import { PermissionAction } from '@/types/auth';
-import { ReactNode } from 'react';
+import { useAuthStore } from "@/store/auth-store";
+import { PermissionAction } from "@/types/auth";
+import { ReactNode } from "react";
 
 interface PermissionGuardProps {
   module: string;
@@ -9,11 +9,11 @@ interface PermissionGuardProps {
   fallback?: ReactNode;
 }
 
-export function PermissionGuard({ 
-  module, 
-  action, 
-  children, 
-  fallback = null 
+export function PermissionGuard({
+  module,
+  action,
+  children,
+  fallback = null,
 }: PermissionGuardProps) {
   const hasPermission = useAuthStore((state) => state.hasPermission);
 
@@ -28,12 +28,15 @@ export function PermissionGuard({
 export function usePermissions() {
   const hasPermission = useAuthStore((state) => state.hasPermission);
   const hasModule = useAuthStore((state) => state.hasModule);
-  const hasAnyModulePermission = useAuthStore((state) => state.hasAnyModulePermission);
-  
-  return { 
-    hasPermission, 
-    hasModule, 
+  const hasAnyModulePermission = useAuthStore(
+    (state) => state.hasAnyModulePermission,
+  );
+
+  return {
+    hasPermission,
+    hasModule,
     hasAnyModulePermission,
-    can: (module: string, action: PermissionAction) => hasPermission(module, action)
+    can: (module: string, action: PermissionAction) =>
+      hasPermission(module, action),
   };
 }

@@ -1,17 +1,14 @@
-'use client';
+"use client";
 
-import { useInitializeAuth } from '@/hooks/use-auth';
-import { useSessionTimeout } from '@/hooks/use-session-timeout';
-import { useAuthStore } from '@/store/auth-store';
-import { DashboardSidebar } from '@/components/dashboard/layout/dashboard-sidebar';
-import { DashboardHeader } from '@/components/dashboard/layout/dashboard-header';
-import { 
-  SidebarInset,
-  SidebarProvider, 
-} from '@/components/ui/sidebar';
-import { Loader2 } from 'lucide-react';
-import { useRouter, useParams } from 'next/navigation';
-import { useEffect } from 'react';
+import { useInitializeAuth } from "@/hooks/use-auth";
+import { useSessionTimeout } from "@/hooks/use-session-timeout";
+import { useAuthStore } from "@/store/auth-store";
+import { DashboardSidebar } from "@/components/dashboard/layout/dashboard-sidebar";
+import { DashboardHeader } from "@/components/dashboard/layout/dashboard-header";
+import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
+import { Loader2 } from "lucide-react";
+import { useRouter, useParams } from "next/navigation";
+import { useEffect } from "react";
 
 export default function DashboardLayout({
   children,
@@ -20,10 +17,10 @@ export default function DashboardLayout({
 }) {
   const router = useRouter();
   const params = useParams();
-  const locale = params.locale as string || 'en';
+  const locale = (params.locale as string) || "en";
   const isLoading = useAuthStore((state) => state.isLoading);
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
-  const isRTL = locale === 'ar';
+  const isRTL = locale === "ar";
   useInitializeAuth();
   useSessionTimeout();
 
@@ -36,8 +33,8 @@ export default function DashboardLayout({
   if (isLoading) {
     return (
       <div className="flex h-screen items-center justify-center">
-        <div className="text-center space-y-4">
-          <Loader2 className="h-8 w-8 animate-spin text-primary mx-auto" />
+        <div className="space-y-4 text-center">
+          <Loader2 className="text-primary mx-auto h-8 w-8 animate-spin" />
           <p className="text-muted-foreground">Loading your workspace...</p>
         </div>
       </div>

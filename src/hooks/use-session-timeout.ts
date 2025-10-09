@@ -1,6 +1,6 @@
-import { useEffect, useRef, useCallback } from 'react';
-import { useLogout } from './use-auth';
-import { toast } from 'sonner';
+import { useEffect, useRef, useCallback } from "react";
+import { useLogout } from "./use-auth";
+import { toast } from "sonner";
 
 interface SessionTimeoutConfig {
   timeout?: number; // in milliseconds
@@ -11,7 +11,7 @@ interface SessionTimeoutConfig {
 const DEFAULT_CONFIG: Required<SessionTimeoutConfig> = {
   timeout: 30 * 60 * 1000, // 30 minutes
   warningTime: 5 * 60 * 1000, // 5 minutes warning
-  events: ['mousedown', 'keydown', 'scroll', 'touchstart', 'click'],
+  events: ["mousedown", "keydown", "scroll", "touchstart", "click"],
 };
 
 export const useSessionTimeout = (config?: SessionTimeoutConfig) => {
@@ -19,7 +19,7 @@ export const useSessionTimeout = (config?: SessionTimeoutConfig) => {
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
   const warningRef = useRef<NodeJS.Timeout | null>(null);
   const warningShownRef = useRef(false);
-  
+
   const { timeout, warningTime, events } = { ...DEFAULT_CONFIG, ...config };
 
   const clearTimers = useCallback(() => {
@@ -31,11 +31,11 @@ export const useSessionTimeout = (config?: SessionTimeoutConfig) => {
   const showWarning = useCallback(() => {
     if (!warningShownRef.current) {
       warningShownRef.current = true;
-      
-      toast.warning('Session Timeout Warning', {
-        description: 'You will be logged out due to inactivity in 5 minutes.',
+
+      toast.warning("Session Timeout Warning", {
+        description: "You will be logged out due to inactivity in 5 minutes.",
         action: {
-          label: 'Stay logged in',
+          label: "Stay logged in",
           onClick: () => resetTimer(),
         },
         duration: warningTime,
@@ -47,9 +47,9 @@ export const useSessionTimeout = (config?: SessionTimeoutConfig) => {
     clearTimers();
 
     warningRef.current = setTimeout(showWarning, timeout - warningTime);
-    
+
     timeoutRef.current = setTimeout(() => {
-      toast.error('Session expired due to inactivity');
+      toast.error("Session expired due to inactivity");
       logout();
     }, timeout);
   }, [timeout, warningTime, logout, clearTimers, showWarning]);
@@ -63,7 +63,7 @@ export const useSessionTimeout = (config?: SessionTimeoutConfig) => {
     };
 
     // Add event listeners
-    events.forEach(event => {
+    events.forEach((event) => {
       document.addEventListener(event, handleUserActivity);
     });
 
@@ -72,7 +72,7 @@ export const useSessionTimeout = (config?: SessionTimeoutConfig) => {
 
     // Cleanup
     return () => {
-      events.forEach(event => {
+      events.forEach((event) => {
         document.removeEventListener(event, handleUserActivity);
       });
       clearTimers();

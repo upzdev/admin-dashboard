@@ -25,7 +25,7 @@ export interface Brand {
   brandName: string;
   brandId: string;
   brandLogoUrl: string | null;
-  accountStatus: 'Active' | 'Pending' | string; // Can be made more strict if needed
+  accountStatus: "Active" | "Pending" | string; // Can be made more strict if needed
   contactInfo: ContactInfo;
   category: Category;
   subCategories: SubCategory[];

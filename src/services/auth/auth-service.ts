@@ -1,6 +1,6 @@
-import {apiRequest } from '@/lib/axios';
-import { LoginResponse, ApiResponse, ModuleAccess } from '@/types/auth';
-import apiClient from '@/lib/axios';
+import { apiRequest } from "@/lib/axios";
+import { LoginResponse, ApiResponse, ModuleAccess } from "@/types/auth";
+import apiClient from "@/lib/axios";
 
 interface LoginCredentials {
   username: string;
@@ -18,13 +18,13 @@ interface UserProfile {
 export const authService = {
   async login(credentials: LoginCredentials): Promise<LoginResponse> {
     return apiRequest(
-      apiClient.post<ApiResponse<LoginResponse>>('/auth/login', credentials)
+      apiClient.post<ApiResponse<LoginResponse>>("/auth/login", credentials),
     );
   },
 
   async logout(): Promise<void> {
     try {
-      await apiClient.post('/auth/logout');
+      await apiClient.post("/auth/logout");
     } catch (error) {
       // Continue with logout even if API fails
     }
@@ -33,7 +33,7 @@ export const authService = {
   async getProfile(): Promise<UserProfile | null> {
     try {
       return await apiRequest(
-        apiClient.get<ApiResponse<UserProfile>>('/auth/profile')
+        apiClient.get<ApiResponse<UserProfile>>("/auth/profile"),
       );
     } catch {
       return null;
@@ -42,9 +42,9 @@ export const authService = {
 
   async refreshToken(refreshToken: string): Promise<string> {
     const response = await apiRequest(
-      apiClient.post<ApiResponse<{ token: string }>>('/auth/refresh', { 
-        refreshToken 
-      })
+      apiClient.post<ApiResponse<{ token: string }>>("/auth/refresh", {
+        refreshToken,
+      }),
     );
     return response.token;
   },

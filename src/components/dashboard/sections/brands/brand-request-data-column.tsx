@@ -1,16 +1,16 @@
-'use client';
+"use client";
 
-import { ColumnDef } from '@tanstack/react-table';
-import { DataTableColumnHeader } from '@/components/ui/data-table/column-header';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { ColumnDef } from "@tanstack/react-table";
+import { DataTableColumnHeader } from "@/components/ui/data-table/column-header";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import { MoreHorizontal, Eye } from 'lucide-react';
+} from "@/components/ui/dropdown-menu";
+import { MoreHorizontal, Eye } from "lucide-react";
 
 export type Brand = {
   id: number;
@@ -22,43 +22,45 @@ export type Brand = {
 };
 
 export const createColumns = (
-  onView: (id: number) => void
+  onView: (id: number) => void,
 ): ColumnDef<Brand>[] => [
   {
-    accessorKey: 'brandName',
+    accessorKey: "brandName",
     header: ({ column }) => (
       <DataTableColumnHeader column={column} title="Brand Name" />
     ),
   },
   {
-    accessorKey: 'email',
+    accessorKey: "email",
     header: ({ column }) => (
       <DataTableColumnHeader column={column} title="Email" />
     ),
   },
   {
-    accessorKey: 'businessType',
+    accessorKey: "businessType",
     header: ({ column }) => (
       <DataTableColumnHeader column={column} title="Business Type" />
     ),
     cell: ({ row }) => {
-      const type = row.getValue('businessType') as string;
+      const type = row.getValue("businessType") as string;
       return <span className="capitalize">{type}</span>;
     },
   },
   {
-    accessorKey: 'status',
+    accessorKey: "status",
     header: ({ column }) => (
       <DataTableColumnHeader column={column} title="Status" />
     ),
     cell: ({ row }) => {
-      const status = row.getValue('status') as string;
+      const status = row.getValue("status") as string;
       return (
-        <Badge 
+        <Badge
           variant={
-            status === 'Pending' ? 'secondary' : 
-            status === 'Approved' ? 'default' : 
-            'destructive'
+            status === "Pending"
+              ? "secondary"
+              : status === "Approved"
+                ? "default"
+                : "destructive"
           }
         >
           {status}
@@ -67,13 +69,13 @@ export const createColumns = (
     },
   },
   {
-    accessorKey: 'date',
+    accessorKey: "date",
     header: ({ column }) => (
       <DataTableColumnHeader column={column} title="Date" />
     ),
   },
   {
-    id: 'actions',
+    id: "actions",
     cell: ({ row }) => {
       const brand = row.original;
       return (

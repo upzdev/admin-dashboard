@@ -1,23 +1,23 @@
-"use client"
+"use client";
 
-import { useTranslations } from 'next-intl'
-import Image from 'next/image'
-import Link from 'next/link'
-import { Button } from '@/components/ui/button'
+import { useTranslations } from "next-intl";
+import Image from "next/image";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
 
 export function Footer() {
-  const t = useTranslations('footer')
+  const t = useTranslations("footer");
 
   return (
-    <footer className="bg-upz-dark-700 dark:bg-black text-white">
-      <div className="mx-auto max-w-[90%] lg:max-w-[80%] 3xl:max-w-[70%]">
+    <footer className="bg-upz-dark-700 text-white dark:bg-black">
+      <div className="3xl:max-w-[70%] mx-auto max-w-[90%] lg:max-w-[80%]">
         {/* Top Section */}
-        <div className="py-12 flex flex-col lg:flex-row items-center justify-between gap-8">
+        <div className="flex flex-col items-center justify-between gap-8 py-12 lg:flex-row">
           {/* Left: Contact Info */}
           <div className="flex flex-col gap-4">
-            <Link 
-              href={`mailto:${t('email')}`}
-              className="flex items-center gap-3 text-white hover:text-primary-light transition-colors"
+            <Link
+              href={`mailto:${t("email")}`}
+              className="hover:text-primary-light flex items-center gap-3 text-white transition-colors"
             >
               <Image
                 src="/images/footer_email.webp"
@@ -25,11 +25,11 @@ export function Footer() {
                 width={24}
                 height={24}
               />
-              <span>{t('email')}</span>
+              <span>{t("email")}</span>
             </Link>
-            <Link 
-              href={`tel:${t('phone')}`}
-              className="flex items-center gap-3 text-white hover:text-primary-light transition-colors"
+            <Link
+              href={`tel:${t("phone")}`}
+              className="hover:text-primary-light flex items-center gap-3 text-white transition-colors"
             >
               <Image
                 src="/images/footer_phone.webp"
@@ -37,7 +37,7 @@ export function Footer() {
                 width={24}
                 height={24}
               />
-              <span>{t('phone')}</span>
+              <span>{t("phone")}</span>
             </Link>
           </div>
 
@@ -50,23 +50,21 @@ export function Footer() {
               height={50}
               className="h-12 w-auto"
             />
-            <Button 
+            <Button
               asChild
-              className="bg-upz-purple-500 hover:bg-primary-dark text-white font-semibold px-10 py-[12.8px] rounded-[10px] h-auto"
+              className="bg-upz-purple-500 hover:bg-primary-dark h-auto rounded-[10px] px-10 py-[12.8px] font-semibold text-white"
             >
-              <Link href="#">
-                {t('loginToDashboard')}
-              </Link>
+              <Link href="#">{t("loginToDashboard")}</Link>
             </Button>
           </div>
 
           {/* Right: Social Links */}
           <div className="text-center">
-            <p className="text-gray-400 mb-4">{t('connectWithUs')}</p>
-            <div className="flex gap-4 justify-center">
-              <Link 
-                href="#" 
-                className="hover:opacity-80 transition-opacity"
+            <p className="mb-4 text-gray-400">{t("connectWithUs")}</p>
+            <div className="flex justify-center gap-4">
+              <Link
+                href="#"
+                className="transition-opacity hover:opacity-80"
                 aria-label="Facebook"
               >
                 <Image
@@ -76,9 +74,9 @@ export function Footer() {
                   height={30}
                 />
               </Link>
-              <Link 
-                href="#" 
-                className="hover:opacity-80 transition-opacity"
+              <Link
+                href="#"
+                className="transition-opacity hover:opacity-80"
                 aria-label="LinkedIn"
               >
                 <Image
@@ -88,9 +86,9 @@ export function Footer() {
                   height={30}
                 />
               </Link>
-              <Link 
-                href="#" 
-                className="hover:opacity-80 transition-opacity"
+              <Link
+                href="#"
+                className="transition-opacity hover:opacity-80"
                 aria-label="Instagram"
               >
                 <Image
@@ -107,26 +105,26 @@ export function Footer() {
 
       {/* Bottom Section */}
       <div className="bg-black/50 dark:bg-black">
-        <div className="mx-auto max-w-[90%] lg:max-w-[80%] 3xl:max-w-[70%] py-4">
-          <div className="flex flex-col md:flex-row justify-between items-center gap-4 text-sm">
-            <p className="text-gray-400">{t('copyright')}</p>
+        <div className="3xl:max-w-[70%] mx-auto max-w-[90%] py-4 lg:max-w-[80%]">
+          <div className="flex flex-col items-center justify-between gap-4 text-sm md:flex-row">
+            <p className="text-gray-400">{t("copyright")}</p>
             <div className="flex gap-6">
-              <Link 
-                href="#" 
-                className="text-white underline hover:text-primary-light transition-colors"
+              <Link
+                href="#"
+                className="hover:text-primary-light text-white underline transition-colors"
               >
-                {t('termsConditions')}
+                {t("termsConditions")}
               </Link>
-              <Link 
-                href="#" 
-                className="text-white underline hover:text-primary-light transition-colors"
+              <Link
+                href="#"
+                className="hover:text-primary-light text-white underline transition-colors"
               >
-                {t('privacyPolicies')}
+                {t("privacyPolicies")}
               </Link>
             </div>
           </div>
         </div>
       </div>
     </footer>
-  )
+  );
 }

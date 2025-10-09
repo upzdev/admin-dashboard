@@ -1,8 +1,8 @@
-import { CreateBrandForm } from "../../sections/brands/create-brand-form"
+import { CreateBrandForm } from "../../sections/brands/create-brand-form";
 
-export default function CreateBrandFragment(){
+export default function CreateBrandFragment() {
   return (
-    <div className="container max-w-4xl mx-auto">
+    <div className="container mx-auto max-w-4xl">
       <div className="mb-8">
         <h1 className="text-3xl font-bold">Create New Brand</h1>
         <p className="text-muted-foreground mt-2">
@@ -11,5 +11,5 @@ export default function CreateBrandFragment(){
       </div>
       <CreateBrandForm />
     </div>
-  )
+  );
 }
