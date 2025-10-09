@@ -1,10 +1,10 @@
-"use client"
+"use client";
 
-import { useState, useEffect } from "react"
-import Image from "next/image"
-import { ChevronLeft, ChevronRight } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { cn } from "@/lib/utils"
+import { useState, useEffect } from "react";
+import Image from "next/image";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 const carouselImages = [
   {
@@ -24,44 +24,46 @@ const carouselImages = [
     alt: "Analytics dashboard",
     title: "Advanced Analytics",
     description: "Gain insights with powerful analytics tools",
-  }
-]
+  },
+];
 
 interface ImageCarouselProps {
-  isRTL?: boolean
+  isRTL?: boolean;
 }
 
 export function ImageCarousel({ isRTL = false }: ImageCarouselProps) {
-  const [currentIndex, setCurrentIndex] = useState(0)
-  const [isAutoPlaying, setIsAutoPlaying] = useState(true)
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [isAutoPlaying, setIsAutoPlaying] = useState(true);
 
   useEffect(() => {
-    if (!isAutoPlaying) return
+    if (!isAutoPlaying) return;
 
     const interval = setInterval(() => {
-      setCurrentIndex((prev) => (prev + 1) % carouselImages.length)
-    }, 5000)
+      setCurrentIndex((prev) => (prev + 1) % carouselImages.length);
+    }, 5000);
 
-    return () => clearInterval(interval)
-  }, [isAutoPlaying])
+    return () => clearInterval(interval);
+  }, [isAutoPlaying]);
 
   const goToPrevious = () => {
-    setCurrentIndex((prev) => (prev === 0 ? carouselImages.length - 1 : prev - 1))
-    setIsAutoPlaying(false)
-  }
+    setCurrentIndex((prev) =>
+      prev === 0 ? carouselImages.length - 1 : prev - 1,
+    );
+    setIsAutoPlaying(false);
+  };
 
   const goToNext = () => {
-    setCurrentIndex((prev) => (prev + 1) % carouselImages.length)
-    setIsAutoPlaying(false)
-  }
+    setCurrentIndex((prev) => (prev + 1) % carouselImages.length);
+    setIsAutoPlaying(false);
+  };
 
   const goToSlide = (index: number) => {
-    setCurrentIndex(index)
-    setIsAutoPlaying(false)
-  }
+    setCurrentIndex(index);
+    setIsAutoPlaying(false);
+  };
 
   return (
-    <div className="relative h-full w-full overflow-hidden bg-muted/20">
+    <div className="bg-muted/20 relative h-full w-full overflow-hidden">
       {/* Images */}
       <div className="relative h-full">
         {carouselImages.map((image, index) => (
@@ -82,9 +84,18 @@ export function ImageCarousel({ isRTL = false }: ImageCarouselProps) {
             <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
 
             {/* Content Overlay */}
-            <div className={cn("absolute bottom-0 left-0 right-0 p-8 text-white", isRTL && "text-right")}>
-              <h3 className="text-2xl font-bold mb-2 text-balance">{image.title}</h3>
-              <p className="text-lg opacity-90 text-pretty">{image.description}</p>
+            <div
+              className={cn(
+                "absolute right-0 bottom-0 left-0 p-8 text-white",
+                isRTL && "text-right",
+              )}
+            >
+              <h3 className="mb-2 text-2xl font-bold text-balance">
+                {image.title}
+              </h3>
+              <p className="text-lg text-pretty opacity-90">
+                {image.description}
+              </p>
             </div>
           </div>
         ))}
@@ -95,7 +106,7 @@ export function ImageCarousel({ isRTL = false }: ImageCarouselProps) {
         variant="ghost"
         size="icon"
         className={cn(
-          "absolute top-1/2 -translate-y-1/2 z-10 h-12 w-12 rounded-full bg-white/10 backdrop-blur-sm hover:bg-white/20 text-white border-white/20",
+          "absolute top-1/2 z-10 h-12 w-12 -translate-y-1/2 rounded-full border-white/20 bg-white/10 text-white backdrop-blur-sm hover:bg-white/20",
           isRTL ? "right-4" : "left-4",
         )}
         onClick={isRTL ? goToNext : goToPrevious}
@@ -107,7 +118,7 @@ export function ImageCarousel({ isRTL = false }: ImageCarouselProps) {
         variant="ghost"
         size="icon"
         className={cn(
-          "absolute top-1/2 -translate-y-1/2 z-10 h-12 w-12 rounded-full bg-white/10 backdrop-blur-sm hover:bg-white/20 text-white border-white/20",
+          "absolute top-1/2 z-10 h-12 w-12 -translate-y-1/2 rounded-full border-white/20 bg-white/10 text-white backdrop-blur-sm hover:bg-white/20",
           isRTL ? "left-4" : "right-4",
         )}
         onClick={isRTL ? goToPrevious : goToNext}
@@ -116,18 +127,25 @@ export function ImageCarousel({ isRTL = false }: ImageCarouselProps) {
       </Button>
 
       {/* Dots Indicator */}
-      <div className={cn("absolute bottom-4 flex gap-2 z-10", isRTL ? "left-8" : "right-8")}>
+      <div
+        className={cn(
+          "absolute bottom-4 z-10 flex gap-2",
+          isRTL ? "left-8" : "right-8",
+        )}
+      >
         {carouselImages.map((_, index) => (
           <button
             key={index}
             className={cn(
               "h-2 w-2 rounded-full transition-all duration-300",
-              index === currentIndex ? "bg-white w-8" : "bg-white/50 hover:bg-white/70",
+              index === currentIndex
+                ? "w-8 bg-white"
+                : "bg-white/50 hover:bg-white/70",
             )}
             onClick={() => goToSlide(index)}
           />
         ))}
       </div>
     </div>
-  )
+  );
 }

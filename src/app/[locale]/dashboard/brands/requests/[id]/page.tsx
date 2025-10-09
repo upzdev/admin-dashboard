@@ -1,4 +1,4 @@
-import BrandRequestDetail from '@/components/dashboard/fragments/brands/brand-request-detail-fragment';
+import BrandRequestDetail from "@/components/dashboard/fragments/brands/brand-request-detail-fragment";
 
 interface PageProps {
   params: Promise<{
@@ -9,6 +9,6 @@ interface PageProps {
 
 export default async function BrandRequestDetailPage({ params }: PageProps) {
   const { id } = await params;
-  
+
   return <BrandRequestDetail brandId={id} />;
 }

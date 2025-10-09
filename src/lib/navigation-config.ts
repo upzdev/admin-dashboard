@@ -1,9 +1,9 @@
-import { 
-  LayoutDashboard, 
-  Users, 
-  Building2, 
-  Wallet, 
-  Gift, 
+import {
+  LayoutDashboard,
+  Users,
+  Building2,
+  Wallet,
+  Gift,
   ShoppingCart,
   Tag,
   Settings,
@@ -12,11 +12,10 @@ import {
   FileDown,
   Trash2,
   Edit,
-  LucideIcon
-} from 'lucide-react';
-import { PermissionAction } from '@/types/auth';
-import { useParams } from 'next/navigation';
-
+  LucideIcon,
+} from "lucide-react";
+import { PermissionAction } from "@/types/auth";
+import { useParams } from "next/navigation";
 
 export interface NavItem {
   title: string;
@@ -32,101 +31,101 @@ export interface ActionItem {
   title: string;
   icon: LucideIcon;
   permission: PermissionAction;
-  variant?: 'default' | 'destructive' | 'outline' | 'secondary';
+  variant?: "default" | "destructive" | "outline" | "secondary";
   onClick?: () => void;
 }
 
 // Main navigation items - visible if user has ANY permission for the module
 export const navConfig: NavItem[] = [
   {
-    title: 'Dashboard',
-    href: '/dashboard',
+    title: "Dashboard",
+    href: "/dashboard/home",
     icon: LayoutDashboard,
-    module: 'ACCOUNT', // or create DASHBOARD module
+    module: "ACCOUNT", // or create DASHBOARD module
   },
   {
-    title: 'Customers',
-    href: '/dashboard/customers',
+    title: "Customers",
+    href: "/dashboard/customers",
     icon: Users,
-    module: 'CUSTOMER',
+    module: "CUSTOMER",
   },
   {
-    title: 'Brands',
-    href: '#',
+    title: "Brands",
+    href: "#",
     icon: Building2,
-    module: 'BRAND',
+    module: "BRAND",
     children: [
       {
-        title: 'Brands',
-        href: '/dashboard/brands',
-        module: 'BRAND',
+        title: "Brands",
+        href: "/dashboard/brands",
+        module: "BRAND",
       },
       {
-        title: 'Brand Requests',
-        href: '/dashboard/brands/requests',
-        module: 'BRAND'
-      }
-    ]
+        title: "Brand Requests",
+        href: "/dashboard/brands/requests",
+        module: "BRAND",
+      },
+    ],
   },
   {
-    title: 'Branches',
-    href: '/dashboard/branches',
+    title: "Branches",
+    href: "/dashboard/branches",
     icon: Building2,
-    module: 'BRANCHES',
+    module: "BRANCHES",
   },
   {
-    title: 'Orders',
-    href: '/dashboard/orders',
+    title: "Orders",
+    href: "/dashboard/orders",
     icon: ShoppingCart,
-    module: 'ORDERS',
+    module: "ORDERS",
   },
   {
-    title: 'Offers',
-    href: '/dashboard/offers',
+    title: "Offers",
+    href: "/dashboard/offers",
     icon: Tag,
-    module: 'OFFERS',
+    module: "OFFERS",
   },
   {
-    title: 'Rewards',
-    href: '/dashboard/rewards',
+    title: "Rewards",
+    href: "/dashboard/rewards",
     icon: Gift,
-    module: 'REWARDS',
+    module: "REWARDS",
   },
   {
-    title: 'Wallet',
-    href: '/dashboard/wallet',
+    title: "Wallet",
+    href: "/dashboard/wallet",
     icon: Wallet,
-    module: 'WALLET',
+    module: "WALLET",
   },
   {
-    title: 'CMS',
-    href: '/dashboard/cms',
+    title: "CMS",
+    href: "/dashboard/cms",
     icon: FileText,
-    module: 'CMS',
+    module: "CMS",
   },
   {
-    title: 'Settings',
-    href: '/dashboard/settings',
+    title: "Settings",
+    href: "/dashboard/settings",
     icon: Settings,
-    module: 'ACCOUNT',
+    module: "ACCOUNT",
     children: [
       {
-        title: 'General',
-        href: '/dashboard/settings/general',
-        module: 'ACCOUNT',
-        permission: 'READ',
+        title: "General",
+        href: "/dashboard/settings/general",
+        module: "ACCOUNT",
+        permission: "READ",
       },
       {
-        title: 'Users',
-        href: '/dashboard/settings/users',
-        module: 'ACCOUNT',
-        permission: 'EDIT',
+        title: "Users",
+        href: "/dashboard/settings/users",
+        module: "ACCOUNT",
+        permission: "EDIT",
       },
       {
-        title: 'Roles',
-        href: '/dashboard/settings/roles',
-        module: 'ACCOUNT',
-        permission: 'CREATE',
+        title: "Roles",
+        href: "/dashboard/settings/roles",
+        module: "ACCOUNT",
+        permission: "CREATE",
       },
     ],
   },
@@ -135,58 +134,57 @@ export const navConfig: NavItem[] = [
 // Module-specific actions
 export const moduleActions: Record<string, ActionItem[]> = {
   CUSTOMER: [
-    { title: 'Add Customer', icon: Plus, permission: 'CREATE' },
-    { title: 'Export', icon: FileDown, permission: 'EXPORT' },
+    { title: "Add Customer", icon: Plus, permission: "CREATE" },
+    { title: "Export", icon: FileDown, permission: "EXPORT" },
   ],
   ORDERS: [
-    { title: 'Create Order', icon: Plus, permission: 'CREATE' },
-    { title: 'Export Orders', icon: FileDown, permission: 'EXPORT' },
+    { title: "Create Order", icon: Plus, permission: "CREATE" },
+    { title: "Export Orders", icon: FileDown, permission: "EXPORT" },
   ],
   BRAND: [
-    { title: 'Add Brand', icon: Plus, permission: 'CREATE' },
-    { title: 'Export', icon: FileDown, permission: 'EXPORT' },
+    { title: "Add Brand", icon: Plus, permission: "CREATE" },
+    { title: "Export", icon: FileDown, permission: "EXPORT" },
   ],
   BRANCHES: [
-    { title: 'Add Branch', icon: Plus, permission: 'CREATE' },
-    { title: 'Export', icon: FileDown, permission: 'EXPORT' },
+    { title: "Add Branch", icon: Plus, permission: "CREATE" },
+    { title: "Export", icon: FileDown, permission: "EXPORT" },
   ],
-  OFFERS: [
-    { title: 'Create Offer', icon: Plus, permission: 'CREATE' },
-  ],
-  REWARDS: [
-    { title: 'Create Reward', icon: Plus, permission: 'CREATE' },
-  ],
-  CMS: [
-    { title: 'Create Content', icon: Plus, permission: 'CREATE' },
-  ],
+  OFFERS: [{ title: "Create Offer", icon: Plus, permission: "CREATE" }],
+  REWARDS: [{ title: "Create Reward", icon: Plus, permission: "CREATE" }],
+  CMS: [{ title: "Create Content", icon: Plus, permission: "CREATE" }],
 };
 
 // Row-level actions
 export const rowActions: ActionItem[] = [
-  { title: 'Edit', icon: Edit, permission: 'EDIT', variant: 'outline' },
-  { title: 'Delete', icon: Trash2, permission: 'DELETE', variant: 'destructive' },
+  { title: "Edit", icon: Edit, permission: "EDIT", variant: "outline" },
+  {
+    title: "Delete",
+    icon: Trash2,
+    permission: "DELETE",
+    variant: "destructive",
+  },
 ];
 
 export const useNavConfig = () => {
   const params = useParams();
-  const locale = params.locale || 'en';
-  
+  const locale = params.locale || "en";
+
   // Add locale prefix to all navigation items
-  const localizedNavConfig = navConfig.map(item => ({
+  const localizedNavConfig = navConfig.map((item) => ({
     ...item,
     href: `/${locale}${item.href}`,
-    children: item.children?.map(child => ({
+    children: item.children?.map((child) => ({
       ...child,
-      href: `/${locale}${child.href}`
-    }))
+      href: `/${locale}${child.href}`,
+    })),
   }));
-  
+
   return localizedNavConfig;
 };
 
 // Helper to get a single localized path
 export const useLocalizedPath = (path: string) => {
   const params = useParams();
-  const locale = params.locale || 'en';
+  const locale = params.locale || "en";
   return `/${locale}${path}`;
 };

@@ -1,13 +1,13 @@
-'use client';
+"use client";
 
-import * as React from 'react';
-import { Table } from '@tanstack/react-table';
-import { X, RefreshCw } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { DataTableViewOptions } from './data-table-view-options';
-import { DataTableFacetedFilter } from './data-table-faceted-filter';
-import { DataTableDateRangePicker } from './data-table-date-range-picker';
+import * as React from "react";
+import { Table } from "@tanstack/react-table";
+import { X, RefreshCw } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { DataTableViewOptions } from "./data-table-view-options";
+import { DataTableFacetedFilter } from "./data-table-faceted-filter";
+import { DataTableDateRangePicker } from "./data-table-date-range-picker";
 
 interface DataTableToolbarProps<TData> {
   table: Table<TData>;
@@ -58,9 +58,7 @@ export function DataTableToolbar<TData>({
           />
         ))}
         {dateRangeColumn && (
-          <DataTableDateRangePicker
-            column={table.getColumn(dateRangeColumn)}
-          />
+          <DataTableDateRangePicker column={table.getColumn(dateRangeColumn)} />
         )}
         {isFiltered && (
           <Button
@@ -81,9 +79,7 @@ export function DataTableToolbar<TData>({
           onClick={onRefresh}
           disabled={isLoading}
         >
-          <RefreshCw
-            className={`h-4 w-4 ${isLoading ? 'animate-spin' : ''}`}
-          />
+          <RefreshCw className={`h-4 w-4 ${isLoading ? "animate-spin" : ""}`} />
         </Button>
         <DataTableViewOptions table={table} />
       </div>

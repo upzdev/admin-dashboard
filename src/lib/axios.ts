@@ -1,35 +1,39 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { useAuthStore } from '@/store/auth-store'
-import axios, { AxiosError, AxiosInstance, InternalAxiosRequestConfig } from 'axios'
-import { toast } from 'sonner'
+import { useAuthStore } from "@/store/auth-store";
+import axios, {
+  AxiosError,
+  AxiosInstance,
+  InternalAxiosRequestConfig,
+} from "axios";
+import { toast } from "sonner";
 
 // API Response types
 export interface ApiResponse<T = any> {
-  data: T
-  timestamp: string
-  success: boolean
-  hasError: boolean
-  message?: string
-  messages?: string[]
-  code: number
-  isLastPage?: boolean
-  isFirstPage?: boolean
-  totalElements?: number
-  totalPages?: number
-  pageNumber?: number
-  pageSize?: number
-  paginated?: boolean
+  data: T;
+  timestamp: string;
+  success: boolean;
+  hasError: boolean;
+  message?: string;
+  messages?: string[];
+  code: number;
+  isLastPage?: boolean;
+  isFirstPage?: boolean;
+  totalElements?: number;
+  totalPages?: number;
+  pageNumber?: number;
+  pageSize?: number;
+  paginated?: boolean;
 }
 
 export interface ApiError {
-  timestamp: string
-  success: false
-  hasError: true
-  messages: string[]
-  code: number
-  paginated: boolean
-  message?: string 
-  data?: any
+  timestamp: string;
+  success: false;
+  hasError: true;
+  messages: string[];
+  code: number;
+  paginated: boolean;
+  message?: string;
+  data?: any;
 }
 
 // Create axios instance
@@ -37,20 +41,21 @@ const apiClient: AxiosInstance = axios.create({
   baseURL: process.env.NEXT_PUBLIC_API_URL,
   // timeout: 30000,
   headers: {
-    'Content-Type': 'application/json',
+    "Content-Type": "application/json",
   },
-})
+});
 
 // Request interceptor
 apiClient.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
-    const token = useAuthStore.getState().token || localStorage.getItem('upz_access_token');
+    const token =
+      useAuthStore.getState().token || localStorage.getItem("upz_access_token");
     if (token && config.headers) {
       config.headers.Authorization = `Bearer ${token}`;
     }
     return config;
   },
-  (error) => Promise.reject(error)
+  (error) => Promise.reject(error),
 );
 
 // Response interceptor
@@ -58,34 +63,34 @@ axios.interceptors.response.use(
   (response) => response,
   async (error: AxiosError<ApiResponse<any>>) => {
     const originalRequest = error.config;
-    
+
     if (error.response?.status === 401 && originalRequest) {
       // Clear auth and redirect to login
       useAuthStore.getState().logout();
-      window.location.href = '/login';
+      window.location.href = "/login";
     }
-    
+
     // Handle API error messages
     if (error.response?.data?.messages?.length) {
-      const errorMessage = error.response.data.messages.join(', ');
+      const errorMessage = error.response.data.messages.join(", ");
       error.message = errorMessage;
     }
-    
+
     return Promise.reject(error);
-  }
+  },
 );
 
 // Generic API handler
 export async function apiRequest<T>(
-  request: Promise<{ data: ApiResponse<T> }>
+  request: Promise<{ data: ApiResponse<T> }>,
 ): Promise<T> {
   const response = await request;
-  
+
   if (!response.data.success) {
-    throw new Error(response?.data?.messages?.join(', ') || 'Request failed');
+    throw new Error(response?.data?.messages?.join(", ") || "Request failed");
   }
-  
+
   return response.data.data;
 }
 
-export default apiClient
+export default apiClient;

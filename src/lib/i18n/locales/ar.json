@@ -127,5 +127,6 @@
     "signUp": "إنشاء حساب",
     "usernamePlaceholder": "أدخل اسم المستخدم الخاص بك",
     "emailPlaceholder": "أدخل بريدك الإلكتروني",
-    "passwordPlaceholder": "أدخل كلمة المرور"  }
+    "passwordPlaceholder": "أدخل كلمة المرور"
+  }
 }

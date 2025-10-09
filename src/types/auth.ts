@@ -11,7 +11,7 @@ export interface ModuleAccess {
   permissions: PermissionAction[];
 }
 
-export type PermissionAction = 'READ' | 'DELETE' | 'CREATE' | 'EXPORT' | 'EDIT';
+export type PermissionAction = "READ" | "DELETE" | "CREATE" | "EXPORT" | "EDIT";
 
 export interface AuthState {
   user: User | null;

@@ -1,12 +1,12 @@
-'use client';
+"use client";
 
-import { useQuery } from '@tanstack/react-query';
-import { DataTable } from '@/components/ui/data-table/data-table';
-import { createColumns } from '@/components/dashboard/sections/brands/brand-request-data-column';
-import { useRouter, useParams } from 'next/navigation';
-import apiClient from '@/lib/axios';
-import { Skeleton } from '@/components/ui/skeleton';
-import { Locale } from '@/lib/i18n/config';
+import { useQuery } from "@tanstack/react-query";
+import { DataTable } from "@/components/ui/data-table/data-table";
+import { createColumns } from "@/components/dashboard/sections/brands/brand-request-data-column";
+import { useRouter, useParams } from "next/navigation";
+import apiClient from "@/lib/axios";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Locale } from "@/lib/i18n/config";
 
 interface StatusOption {
   name: string;
@@ -27,20 +27,25 @@ export default function BrandRequestsPageFragment() {
 
   // Fetch statuses
   const { data: statuses } = useQuery({
-    queryKey: ['waitlist-statuses'],
+    queryKey: ["waitlist-statuses"],
     queryFn: async () => {
-      const response = await apiClient.get<ApiResponse<StatusOption[]>>('/settings/waitList-statuses');
-      if (!response.data.success) throw new Error('Failed to fetch statuses');
+      const response = await apiClient.get<ApiResponse<StatusOption[]>>(
+        "/settings/waitList-statuses",
+      );
+      if (!response.data.success) throw new Error("Failed to fetch statuses");
       return response.data.data;
     },
   });
 
   // Fetch business types
   const { data: businessTypes } = useQuery({
-    queryKey: ['business-types'],
+    queryKey: ["business-types"],
     queryFn: async () => {
-      const response = await apiClient.get<ApiResponse<string[]>>('/waitList/business-types');
-      if (!response.data.success) throw new Error('Failed to fetch business types');
+      const response = await apiClient.get<ApiResponse<string[]>>(
+        "/waitList/business-types",
+      );
+      if (!response.data.success)
+        throw new Error("Failed to fetch business types");
       return response.data.data;
     },
   });
@@ -50,23 +55,25 @@ export default function BrandRequestsPageFragment() {
   };
 
   const columns = createColumns(handleView);
-  
+
   const filterableColumns = [
     {
-      id: 'status',
-      title: 'Status',
-      options: statuses?.map(status => ({
-        label: status.name,
-        value: String(status.code),
-      })) || [],
+      id: "status",
+      title: "Status",
+      options:
+        statuses?.map((status) => ({
+          label: status.name,
+          value: String(status.code),
+        })) || [],
     },
     {
-      id: 'businessType',
-      title: 'Business Type',
-      options: businessTypes?.map(type => ({
-        label: type.replace(/([A-Z])/g, ' $1').trim(),
-        value: type.toLowerCase(),
-      })) || [],
+      id: "businessType",
+      title: "Business Type",
+      options:
+        businessTypes?.map((type) => ({
+          label: type.replace(/([A-Z])/g, " $1").trim(),
+          value: type.toLowerCase(),
+        })) || [],
     },
   ];
 
@@ -93,7 +100,7 @@ export default function BrandRequestsPageFragment() {
           Manage brand registrations and requests
         </p>
       </div>
-      
+
       <DataTable
         columns={columns}
         queryKey="brands"

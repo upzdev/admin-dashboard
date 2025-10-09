@@ -1,7 +1,5 @@
-import LoginForm from "@/components/dashboard/auth/login-form"
+import LoginForm from "@/components/dashboard/auth/login-form";
 
-export default function LoginPage(){
-  return (
-    <LoginForm/>
-  )
+export default function LoginPage() {
+  return <LoginForm />;
 }

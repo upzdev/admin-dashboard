@@ -1,15 +1,15 @@
-'use client';
+"use client";
 
-import { useRouter, useParams } from 'next/navigation';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import apiClient from '@/lib/axios';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, Mail, Phone, Calendar, Building, User } from 'lucide-react';
-import { Skeleton } from '@/components/ui/skeleton';
-import { toast } from 'sonner';
-import { Separator } from '@/components/ui/separator';
+import { useRouter, useParams } from "next/navigation";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import apiClient from "@/lib/axios";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { ArrowLeft, Mail, Phone, Calendar, Building, User } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
+import { toast } from "sonner";
+import { Separator } from "@/components/ui/separator";
 
 interface BrandRequestDetailData {
   id: number;
@@ -37,20 +37,24 @@ interface BrandDetailProps {
   brandId: string;
 }
 
-export default function BrandRequestDetailFragment({ brandId }: BrandDetailProps) {
+export default function BrandRequestDetailFragment({
+  brandId,
+}: BrandDetailProps) {
   const router = useRouter();
   const params = useParams();
   const queryClient = useQueryClient();
-  const locale = params.locale as string || 'en';
+  const locale = (params.locale as string) || "en";
 
   const { data: brand, isLoading } = useQuery({
-    queryKey: ['brand', brandId],
+    queryKey: ["brand", brandId],
     queryFn: async () => {
       const response = await apiClient.get<ApiResponse<BrandRequestDetailData>>(
-        `/waitList/fetch-request?id=${brandId}`
+        `/waitList/fetch-request?id=${brandId}`,
       );
       if (!response.data.success) {
-        throw new Error(response.data.messages.join(', ') || 'Failed to fetch brand details');
+        throw new Error(
+          response.data.messages.join(", ") || "Failed to fetch brand details",
+        );
       }
       return response.data.data;
     },
@@ -58,21 +62,20 @@ export default function BrandRequestDetailFragment({ brandId }: BrandDetailProps
 
   const updateStatusMutation = useMutation({
     mutationFn: async (status: 1 | 3) => {
-      const response = await apiClient.post(`/waitList/change-status`, {
-        id: brandId,
-        status,
-      });
+      const response = await apiClient.post(
+        `/waitList/change-status?id=${brandId}&status=${status}`,
+      );
 
       return response.data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['brand-request', brandId] });
-      queryClient.invalidateQueries({ queryKey: ['brand-requests'] });
-      toast.success('Brand status updated successfully');
+      queryClient.invalidateQueries({ queryKey: ["brand-request", brandId] });
+      queryClient.invalidateQueries({ queryKey: ["brand-requests"] });
+      toast.success("Brand status updated successfully");
       router.push(`/${locale}/dashboard/brands`);
     },
     onError: () => {
-      toast.error('Failed to update brand status');
+      toast.error("Failed to update brand status");
     },
   });
 
@@ -82,10 +85,10 @@ export default function BrandRequestDetailFragment({ brandId }: BrandDetailProps
 
   if (!brand) {
     return (
-      <div className="flex flex-col items-center justify-center h-64">
+      <div className="flex h-64 flex-col items-center justify-center">
         <p className="text-muted-foreground">Brand request not found</p>
-        <Button 
-          variant="ghost" 
+        <Button
+          variant="ghost"
           className="mt-4"
           onClick={() => router.push(`/${locale}/dashboard/brands/requests`)}
         >
@@ -114,13 +117,15 @@ export default function BrandRequestDetailFragment({ brandId }: BrandDetailProps
           <h1 className="text-2xl font-bold">{brand.brandName}</h1>
           <p className="text-muted-foreground">Brand Registration Request</p>
         </div>
-        <Badge 
+        <Badge
           variant={
-            brand.status === 'Pending' ? 'secondary' : 
-            brand.status === 'Approved' ? 'default' : 
-            'destructive'
+            brand.status === "Pending"
+              ? "secondary"
+              : brand.status === "Approved"
+                ? "default"
+                : "destructive"
           }
-          className="text-sm px-3 py-1"
+          className="px-3 py-1 text-sm"
         >
           {brand.status}
         </Badge>
@@ -133,25 +138,25 @@ export default function BrandRequestDetailFragment({ brandId }: BrandDetailProps
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="flex items-center gap-3">
-              <User className="h-4 w-4 text-muted-foreground" />
+              <User className="text-muted-foreground h-4 w-4" />
               <div className="flex-1">
-                <p className="text-sm text-muted-foreground">Contact Name</p>
+                <p className="text-muted-foreground text-sm">Contact Name</p>
                 <p className="font-medium">{brand.name}</p>
               </div>
             </div>
             <Separator />
             <div className="flex items-center gap-3">
-              <Mail className="h-4 w-4 text-muted-foreground" />
+              <Mail className="text-muted-foreground h-4 w-4" />
               <div className="flex-1">
-                <p className="text-sm text-muted-foreground">Email</p>
+                <p className="text-muted-foreground text-sm">Email</p>
                 <p className="font-medium">{brand.email}</p>
               </div>
             </div>
             <Separator />
             <div className="flex items-center gap-3">
-              <Phone className="h-4 w-4 text-muted-foreground" />
+              <Phone className="text-muted-foreground h-4 w-4" />
               <div className="flex-1">
-                <p className="text-sm text-muted-foreground">Phone</p>
+                <p className="text-muted-foreground text-sm">Phone</p>
                 <p className="font-medium">{brand.phone}</p>
               </div>
             </div>
@@ -164,17 +169,17 @@ export default function BrandRequestDetailFragment({ brandId }: BrandDetailProps
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="flex items-center gap-3">
-              <Building className="h-4 w-4 text-muted-foreground" />
+              <Building className="text-muted-foreground h-4 w-4" />
               <div className="flex-1">
-                <p className="text-sm text-muted-foreground">Business Type</p>
+                <p className="text-muted-foreground text-sm">Business Type</p>
                 <p className="font-medium capitalize">{brand.businessType}</p>
               </div>
             </div>
             <Separator />
             <div className="flex items-center gap-3">
-              <Calendar className="h-4 w-4 text-muted-foreground" />
+              <Calendar className="text-muted-foreground h-4 w-4" />
               <div className="flex-1">
-                <p className="text-sm text-muted-foreground">Submitted Date</p>
+                <p className="text-muted-foreground text-sm">Submitted Date</p>
                 <p className="font-medium">{brand.date}</p>
               </div>
             </div>
@@ -193,23 +198,23 @@ export default function BrandRequestDetailFragment({ brandId }: BrandDetailProps
         </Card>
       )}
 
-      {brand.status === 'Pending' && (
+      {brand.status === "Pending" && (
         <Card className="border-dashed">
           <CardHeader>
             <CardTitle>Actions</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="flex gap-3">
-              <Button 
+              <Button
                 onClick={() => updateStatusMutation.mutate(1)}
                 disabled={updateStatusMutation.isPending}
               >
                 Approve Request
               </Button>
-              <Button 
+              <Button
                 variant="destructive"
                 onClick={() => updateStatusMutation.mutate(3)}
-                disabled={true}
+                disabled={updateStatusMutation.isPending}
               >
                 Reject Request
               </Button>
