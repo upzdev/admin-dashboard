@@ -1,10 +1,10 @@
 import EditBrandForm from "@/components/dashboard/sections/brands/edit-brand-form";
 
 interface EditBrandPageProps {
-  params: {
+  params: Promise<{
     id: string;
     locale: string;
-  };
+  }>;
 }
 
 export default async function EditBrandPage({ params }: EditBrandPageProps) {
