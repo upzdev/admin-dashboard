@@ -98,7 +98,6 @@ export default function BrandDetail({ brandId }: BrandDetailViewProps) {
   );
   const [contactInfo, setContactInfo] = useState<ContactInfo | null>(null);
 
-
   useEffect(() => {
     if (brandId) {
       fetchBrandDetails();

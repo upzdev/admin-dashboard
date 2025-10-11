@@ -99,9 +99,16 @@ export const navConfig: NavItem[] = [
   },
   {
     title: "CMS",
-    href: "/dashboard/cms",
+    href: "#",
     icon: FileText,
     module: "CMS",
+    children: [
+      {
+        title: "Occupation Manager",
+        href: "/dashboard/cms/occupations-manager",
+        module: "CMS",
+      },
+    ],
   },
   {
     title: "Settings",
