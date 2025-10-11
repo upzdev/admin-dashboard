@@ -1,10 +1,10 @@
 import BrandDetail from "@/components/dashboard/sections/brands/brand-detail";
 
 interface BrandDetailPageProps {
-  params: {
+  params: Promise<{
     id: string;
     locale: string;
-  };
+  }>;
 }
 
 export default async function BrandDetailPage({
