@@ -32,7 +32,7 @@ interface HeaderProps {
 
 export function Header({ locale }: HeaderProps) {
   const t = useTranslations("header");
-  const scrolled = useScroll();
+  useScroll();
   const { theme, setTheme } = useTheme();
   const [isOpen, setIsOpen] = useState(false);
   const pathname = usePathname();

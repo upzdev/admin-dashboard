@@ -5,7 +5,7 @@ declare module "tiptap-markdown" {
     getMarkdown: () => string;
   }
 
-  export const Markdown: Extension<any, MarkdownStorage>;
+  export const Markdown: Extension<Record<string, never>, MarkdownStorage>;
 }
 
 declare module "@tiptap/core" {

@@ -1,7 +1,6 @@
 import { Footer } from "@/components/landing/layout/footer";
 import { Header } from "@/components/landing/layout/header";
 import { Locale } from "@/lib/i18n/config";
-import { ReactNode } from "react";
 
 interface Props {
   children: React.ReactNode;

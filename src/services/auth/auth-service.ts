@@ -25,7 +25,7 @@ export const authService = {
   async logout(): Promise<void> {
     try {
       await apiClient.post("/auth/logout");
-    } catch (error) {
+    } catch {
       // Continue with logout even if API fails
     }
   },

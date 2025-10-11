@@ -34,7 +34,6 @@ import {
   Redo,
   Code,
   Link,
-  Heading,
 } from "lucide-react";
 
 interface MarkdownEditorProps {
@@ -68,7 +67,7 @@ export function MarkdownEditor({
     ],
     content,
     immediatelyRender: false,
-    onUpdate: ({ editor }: { editor: any }) => {
+    onUpdate: ({ editor }: { editor: NonNullable<ReturnType<typeof useEditor>> }) => {
       // Get content as markdown string
       const markdown = editor.storage.markdown?.getMarkdown() || "";
       onChange(markdown);

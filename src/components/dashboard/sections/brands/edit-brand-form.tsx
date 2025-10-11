@@ -96,6 +96,7 @@ export default function EditBrandForm({ brandId }: EditBrandFormProps) {
   // Fetch brand data on mount
   useEffect(() => {
     fetchBrandData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [brandId]);
 
   const fetchBrandData = async () => {

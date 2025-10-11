@@ -16,7 +16,6 @@ import { MoreHorizontal, Eye, Edit, Trash2 } from "lucide-react";
 export const createBrandColumns = (
   onView: (brandId: string) => void,
   onEdit: (brandId: string) => void,
-  accountStatuses?: Array<{ name: string; code: number }>,
 ): ColumnDef<Brand>[] => [
   {
     accessorKey: "brandLogoUrl",

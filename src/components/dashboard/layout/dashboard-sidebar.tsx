@@ -2,14 +2,12 @@
 "use client";
 
 import * as React from "react";
-import { ChevronRight, Search, LogOut, User } from "lucide-react";
+import { ChevronRight, LogOut, User } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-import { navConfig } from "@/lib/navigation-config";
 import { useAuthStore } from "@/store/auth-store";
 import { useLogout } from "@/hooks/use-auth";
-import { cn } from "@/lib/utils";
 
 import {
   Collapsible,
@@ -27,9 +25,6 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-  SidebarMenuSub,
-  SidebarMenuSubButton,
-  SidebarMenuSubItem,
   SidebarRail,
 } from "@/components/ui/sidebar";
 import {
@@ -40,8 +35,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useNavConfig } from "@/lib/navigation-config";
 
@@ -57,7 +50,6 @@ export function DashboardSidebar({
   const { mutate: logout } = useLogout();
   const navConfig = useNavConfig();
 
-  const [searchQuery, setSearchQuery] = React.useState("");
 
   // Filter navigation items based on permissions
   const visibleNavItems = React.useMemo(() => {
@@ -89,29 +81,7 @@ export function DashboardSidebar({
         isActive:
           pathname === item.href || pathname.startsWith(`${item.href}/`),
       }));
-  }, [pathname, hasAnyModulePermission, hasPermission]);
-
-  // Filter based on search
-  const filteredNavItems = React.useMemo(() => {
-    if (!searchQuery) return visibleNavItems;
-
-    const query = searchQuery.toLowerCase();
-    return visibleNavItems.filter((item) => {
-      const itemMatches = item.title.toLowerCase().includes(query);
-
-      if (item.children) {
-        const matchingChildren = item.children.filter((child) =>
-          child.title.toLowerCase().includes(query),
-        );
-
-        if (matchingChildren.length > 0) {
-          return true;
-        }
-      }
-
-      return itemMatches;
-    });
-  }, [visibleNavItems, searchQuery]);
+  }, [pathname, hasAnyModulePermission, hasPermission, navConfig]);
 
   return (
     <Sidebar {...props}>
@@ -128,24 +98,10 @@ export function DashboardSidebar({
             </span>
           </div>
         </div>
-
-        {/* Search */}
-        {/* <div className="px-2 pb-2">
-          <div className="relative">
-            <Search className="absolute left-2 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              type="search"
-              placeholder="Search menu..."
-              className="pl-8"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-            />
-          </div>
-        </div> */}
       </SidebarHeader>
 
       <SidebarContent>
-        {filteredNavItems.map((item, index) => {
+        {visibleNavItems.map((item, index) => {
           const hasChildren = item.children && item.children.length > 0;
           const Icon = item.icon;
 

@@ -5,7 +5,6 @@ import axios, {
   AxiosInstance,
   InternalAxiosRequestConfig,
 } from "axios";
-import { toast } from "sonner";
 
 // API Response types
 export interface ApiResponse<T = any> {

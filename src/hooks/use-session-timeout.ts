@@ -41,6 +41,7 @@ export const useSessionTimeout = (config?: SessionTimeoutConfig) => {
         duration: warningTime,
       });
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [warningTime]);
 
   const resetTimer = useCallback(() => {

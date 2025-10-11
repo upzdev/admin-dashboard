@@ -62,10 +62,9 @@ export function DataTable<TData, TValue>({
     setPagination,
     refetch,
     resetFilters,
-  } = useDataTable({
+  } = useDataTable<TData>({
     queryKey,
     apiUrl,
-    columns,
   });
 
   const table = useReactTable({

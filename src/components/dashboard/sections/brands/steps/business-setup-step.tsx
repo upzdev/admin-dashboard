@@ -89,6 +89,7 @@ export function BusinessSetupStep({
       }));
       setDisplayContracts(contracts);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isEdit, existingContracts]);
 
   // Fetch reward types when rewards are enabled
@@ -105,7 +106,7 @@ export function BusinessSetupStep({
       if (response.data?.data && Array.isArray(response.data.data)) {
         setRewardTypes(response.data.data);
       }
-    } catch (error) {
+    } catch {
       toast.error("Failed to load reward types");
     } finally {
       setIsLoadingRewardTypes(false);

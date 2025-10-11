@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { DataTable } from "@/components/ui/data-table/data-table";
 import { createOccupationColumns } from "./occupations-data-column";
@@ -30,7 +29,6 @@ interface Occupation {
 }
 
 export function OccupationsTable() {
-  const router = useRouter();
   const queryClient = useQueryClient();
 
   // Delete dialog state

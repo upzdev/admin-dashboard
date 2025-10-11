@@ -83,7 +83,7 @@ export function ContactForm() {
         } else {
           setBusinessTypes([]);
         }
-      } catch (error) {
+      } catch {
         setBusinessTypes([]);
       } finally {
         setIsLoadingBusinessTypes(false);
