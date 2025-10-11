@@ -102,6 +102,7 @@ export default function BrandDetail({ brandId }: BrandDetailViewProps) {
     if (brandId) {
       fetchBrandDetails();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [brandId]);
 
   const fetchBrandDetails = async () => {

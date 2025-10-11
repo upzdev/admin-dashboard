@@ -1,5 +1,5 @@
 "use client";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { authService } from "@/services/auth/auth-service";
 import { useAuthStore } from "@/store/auth-store";
 import { useRouter, useParams } from "next/navigation";

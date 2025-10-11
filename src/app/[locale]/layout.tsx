@@ -3,11 +3,9 @@ import { Montserrat } from "next/font/google";
 import { notFound } from "next/navigation";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
 // import { getMessages } from 'next-intl/server'
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { setRequestLocale } from "next-intl/server";
 
 import { ThemeProvider } from "@/components/providers/theme-provider";
-import { Header } from "@/components/landing/layout/header";
-import { Footer } from "@/components/landing/layout/footer";
 import { Toaster } from "@/components/ui/sonner";
 import { routing } from "@/lib/i18n/routing";
 import "@/app/globals.css";

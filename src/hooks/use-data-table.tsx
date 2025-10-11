@@ -1,10 +1,8 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
-import { useQuery, keepPreviousData } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { useState, useCallback, useMemo } from "react";
 import type {
-  ColumnDef,
   SortingState,
   ColumnFiltersState,
   VisibilityState,
@@ -12,10 +10,9 @@ import type {
 } from "@tanstack/react-table";
 import apiClient from "@/lib/axios";
 
-interface UseDataTableProps<TData> {
+interface UseDataTableProps {
   queryKey: string;
   apiUrl: string;
-  columns: ColumnDef<TData, any>[];
   initialPageSize?: number;
 }
 
@@ -38,9 +35,8 @@ interface ApiResponse<T> {
 export function useDataTable<TData>({
   queryKey,
   apiUrl,
-  columns,
   initialPageSize = 10,
-}: UseDataTableProps<TData>) {
+}: UseDataTableProps) {
   const [sorting, setSorting] = useState<SortingState>([]);
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({});

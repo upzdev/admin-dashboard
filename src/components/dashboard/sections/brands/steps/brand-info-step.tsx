@@ -391,6 +391,7 @@ export function BrandInfoStep({
               ) : (
                 <label className="cursor-pointer">
                   <div className="flex flex-col items-center">
+                    {/* eslint-disable-next-line jsx-a11y/alt-text */}
                     <Image className="h-12 w-12 text-gray-400" />
                     <p className="mt-2 text-sm text-gray-500">
                       Click to upload banner
@@ -402,6 +403,7 @@ export function BrandInfoStep({
                   <input
                     type="file"
                     className="hidden"
+                    aria-label="Upload banner image"
                     accept="image/*"
                     onChange={(e) =>
                       handleFileChange("banner", e.target.files?.[0] || null)

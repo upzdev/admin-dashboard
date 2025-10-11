@@ -34,7 +34,6 @@ import {
   Bell,
   Sun,
   Moon,
-  Languages,
   User,
   LogOut,
   Settings,
