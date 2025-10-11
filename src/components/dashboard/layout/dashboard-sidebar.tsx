@@ -145,14 +145,14 @@ export function DashboardSidebar({
       </SidebarHeader>
 
       <SidebarContent>
-        {filteredNavItems.map((item) => {
+        {filteredNavItems.map((item, index) => {
           const hasChildren = item.children && item.children.length > 0;
           const Icon = item.icon;
 
           if (hasChildren) {
             return (
               <Collapsible
-                key={item.href}
+                key={`${item.module}-${index}`}
                 defaultOpen={item.isActive}
                 className="group/collapsible"
               >
@@ -191,7 +191,7 @@ export function DashboardSidebar({
           }
 
           return (
-            <SidebarGroup key={item.href}>
+            <SidebarGroup key={`${item.module}-${index}`}>
               <SidebarGroupContent>
                 <SidebarMenu>
                   <SidebarMenuItem>
