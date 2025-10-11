@@ -4,9 +4,11 @@ import { useTranslations } from "next-intl";
 import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { useParams } from "next/navigation";
 
 export function Footer() {
   const t = useTranslations("footer");
+  const { locale } = useParams();
 
   return (
     <footer className="bg-upz-dark-700 text-white dark:bg-black">
@@ -54,7 +56,7 @@ export function Footer() {
               asChild
               className="bg-upz-purple-500 hover:bg-primary-dark h-auto rounded-[10px] px-10 py-[12.8px] font-semibold text-white"
             >
-              <Link href="#">{t("loginToDashboard")}</Link>
+              <Link href={`/${locale}/login`}>{t("loginToDashboard")}</Link>
             </Button>
           </div>
 
