@@ -108,6 +108,11 @@ export const navConfig: NavItem[] = [
         href: "/dashboard/cms/occupations-manager",
         module: "CMS",
       },
+      {
+        title: "Contact Manager",
+        href: "/dashboard/cms/contact-manager",
+        module: "CMS",
+      },
     ],
   },
   {
