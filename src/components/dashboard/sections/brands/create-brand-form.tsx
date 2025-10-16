@@ -234,6 +234,26 @@ export function CreateBrandForm() {
 
       checkApiResponse(contactResponse);
 
+      // Toggle brand status to Active (code: 1)
+      try {
+        const statusResponse = await apiClient.put(
+          `/brand/toggle-account-status/${brandId}`,
+          null,
+          {
+            params: {
+              status: 1, // Active status code
+            },
+          },
+        );
+        checkApiResponse(statusResponse);
+      } catch (statusError) {
+        console.error("Status toggle failed:", statusError);
+        // Don't fail the whole process if status toggle fails
+        toast.warning(
+          "Brand created but status update failed. You can update it later.",
+        );
+      }
+
       toast.success("Brand created successfully!");
       router.push(`/${locale}/dashboard/brands`);
       return true;

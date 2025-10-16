@@ -50,7 +50,6 @@ export function DashboardSidebar({
   const { mutate: logout } = useLogout();
   const navConfig = useNavConfig();
 
-
   // Filter navigation items based on permissions
   const visibleNavItems = React.useMemo(() => {
     return navConfig

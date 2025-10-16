@@ -67,7 +67,11 @@ export function MarkdownEditor({
     ],
     content,
     immediatelyRender: false,
-    onUpdate: ({ editor }: { editor: NonNullable<ReturnType<typeof useEditor>> }) => {
+    onUpdate: ({
+      editor,
+    }: {
+      editor: NonNullable<ReturnType<typeof useEditor>>;
+    }) => {
       // Get content as markdown string
       const markdown = editor.storage.markdown?.getMarkdown() || "";
       onChange(markdown);

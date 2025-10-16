@@ -9,13 +9,15 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
+  DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
-import { MoreHorizontal, Eye, Edit, Trash2 } from "lucide-react";
+import { MoreHorizontal, Eye, Edit, Trash2, RefreshCw } from "lucide-react";
 
 export const createBrandColumns = (
   onView: (brandId: string) => void,
   onEdit: (brandId: string) => void,
+  onToggleStatus: (brand: Brand) => void,
 ): ColumnDef<Brand>[] => [
   {
     accessorKey: "brandLogoUrl",
@@ -149,6 +151,11 @@ export const createBrandColumns = (
               <Edit className="mr-2 h-4 w-4" />
               Edit
             </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => onToggleStatus(brand)}>
+              <RefreshCw className="mr-2 h-4 w-4" />
+              Change Status
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
             <DropdownMenuItem className="text-destructive">
               <Trash2 className="mr-2 h-4 w-4" />
               Delete
