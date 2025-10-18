@@ -1,13 +1,16 @@
 "use client";
 
+import { useState } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { DataTable } from "@/components/ui/data-table/data-table";
 import { createBrandColumns } from "./brands-data-columns";
 import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
 import { usePermissions } from "@/hooks/use-auth";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import apiClient from "@/lib/axios";
+import { ToggleStatusDialog } from "./toggle-status-dialog";
+import { Brand } from "@/types/brand";
 
 interface AccountStatus {
   name: string;
@@ -28,6 +31,11 @@ export function BrandsList() {
   const params = useParams();
   const locale = (params.locale as string) || "en";
   const { can } = usePermissions();
+  const queryClient = useQueryClient();
+
+  // Toggle status dialog state
+  const [toggleStatusDialogOpen, setToggleStatusDialogOpen] = useState(false);
+  const [selectedBrand, setSelectedBrand] = useState<Brand | null>(null);
 
   // Fetch account statuses
   const { data: accountStatuses } = useQuery({
@@ -61,7 +69,16 @@ export function BrandsList() {
     router.push(`/${locale}/dashboard/brands/new`);
   };
 
-  const columns = createBrandColumns(handleView, handleEdit);
+  const handleToggleStatus = (brand: Brand) => {
+    setSelectedBrand(brand);
+    setToggleStatusDialogOpen(true);
+  };
+
+  const columns = createBrandColumns(
+    handleView,
+    handleEdit,
+    handleToggleStatus,
+  );
 
   // If your API expects different parameter names, adjust the 'id' field accordingly
   const filterableColumns = [
@@ -111,6 +128,17 @@ export function BrandsList() {
             </Button>
           )
         }
+      />
+
+      {/* Toggle Status Dialog */}
+      <ToggleStatusDialog
+        open={toggleStatusDialogOpen}
+        onOpenChange={setToggleStatusDialogOpen}
+        brandId={selectedBrand?.brandId || null}
+        currentStatus={selectedBrand?.accountStatus}
+        onSuccess={() => {
+          queryClient.invalidateQueries({ queryKey: ["brands"] });
+        }}
       />
     </div>
   );

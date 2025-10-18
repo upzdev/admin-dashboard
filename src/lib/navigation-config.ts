@@ -98,6 +98,12 @@ export const navConfig: NavItem[] = [
     module: "WALLET",
   },
   {
+    title: "Support Requests",
+    href: "/dashboard/support-requests",
+    icon: FileText,
+    module: "SUPPORT-REQUEST",
+  },
+  {
     title: "CMS",
     href: "#",
     icon: FileText,
@@ -116,6 +122,21 @@ export const navConfig: NavItem[] = [
       {
         title: "Page Manager",
         href: "/dashboard/cms/page-manager",
+        module: "CMS",
+      },
+      {
+        title: "Brand Category Manager",
+        href: "/dashboard/cms/brand-category-manager",
+        module: "CMS",
+      },
+      {
+        title: "Offer Types Manager",
+        href: "/dashboard/cms/offer-types-manager",
+        module: "CMS",
+      },
+      {
+        title: "Banner Manager",
+        href: "/dashboard/cms/banner-manager",
         module: "CMS",
       },
     ],
