@@ -1,4 +1,5 @@
 import { ColumnDef } from "@tanstack/react-table";
+import Image from "next/image";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -47,11 +48,12 @@ export const createBrandCategoryColumns = (
     cell: ({ row }) => {
       const logo = row.getValue("logo") as string;
       return (
-        <div className="flex items-center">
-          <img
+        <div className="relative h-10 w-10">
+          <Image
             src={logo}
             alt="Category logo"
-            className="h-10 w-10 rounded-md object-cover"
+            fill
+            className="rounded-md object-cover"
           />
         </div>
       );

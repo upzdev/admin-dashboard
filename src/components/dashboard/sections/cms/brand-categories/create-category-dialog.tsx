@@ -124,7 +124,10 @@ export function CreateCategoryDialog({
     createMutation.mutate(formData);
   };
 
-  const handleChange = (field: keyof CreateCategoryData, value: any) => {
+  const handleChange = (
+    field: keyof CreateCategoryData,
+    value: string | boolean | File | null
+  ) => {
     setFormData((prev) => ({
       ...prev,
       [field]: value,

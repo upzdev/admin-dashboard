@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import {
   Dialog,
@@ -122,7 +122,10 @@ export function CreateSubcategoryDialog({
     createMutation.mutate(formData);
   };
 
-  const handleChange = (field: keyof CreateSubcategoryData, value: any) => {
+  const handleChange = (
+    field: keyof CreateSubcategoryData,
+    value: string | number
+  ) => {
     setFormData((prev) => ({
       ...prev,
       [field]: value,

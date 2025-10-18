@@ -136,7 +136,10 @@ export function EditCategoryDialog({
     updateMutation.mutate(formData);
   };
 
-  const handleChange = (field: keyof UpdateCategoryData, value: any) => {
+  const handleChange = (
+    field: keyof UpdateCategoryData,
+    value: string | boolean | string[]
+  ) => {
     setFormData((prev) => ({
       ...prev,
       [field]: value,

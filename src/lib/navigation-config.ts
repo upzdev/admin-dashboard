@@ -134,6 +134,11 @@ export const navConfig: NavItem[] = [
         href: "/dashboard/cms/offer-types-manager",
         module: "CMS",
       },
+      {
+        title: "Banner Manager",
+        href: "/dashboard/cms/banner-manager",
+        module: "CMS",
+      },
     ],
   },
   {
