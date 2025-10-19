@@ -192,42 +192,29 @@ export default function EditBrandForm({ brandId }: EditBrandFormProps) {
           );
         }
 
-        // Update logo if changed
-        if (formData.logo) {
-          const logoFormData = new FormData();
-          logoFormData.append("file", formData.logo);
-
-          const logoResponse = await apiClient.put(
-            `/brand/upload-logo/${brandId}`,
-            logoFormData,
-            {
-              headers: { "Content-Type": "multipart/form-data" },
-            },
-          );
-
-          if (logoResponse.data?.hasError === true) {
-            throw new Error(
-              logoResponse.data.messages?.[0] || "Failed to update logo",
-            );
+        // Update logo and/or banner if changed
+        if (formData.logo || formData.banner) {
+          const imageFormData = new FormData();
+          
+          if (formData.logo) {
+            imageFormData.append("logo", formData.logo);
           }
-        }
+          
+          if (formData.banner) {
+            imageFormData.append("banner", formData.banner);
+          }
 
-        // Update banner if changed
-        if (formData.banner) {
-          const bannerFormData = new FormData();
-          bannerFormData.append("file", formData.banner);
-
-          const bannerResponse = await apiClient.put(
+          const imageResponse = await apiClient.put(
             `/brand/upload-content-img/${brandId}`,
-            bannerFormData,
+            imageFormData,
             {
               headers: { "Content-Type": "multipart/form-data" },
             },
           );
 
-          if (bannerResponse.data?.hasError === true) {
+          if (imageResponse.data?.hasError === true) {
             throw new Error(
-              bannerResponse.data.messages?.[0] || "Failed to update banner",
+              imageResponse.data.messages?.[0] || "Failed to update images",
             );
           }
         }
@@ -270,7 +257,7 @@ export default function EditBrandForm({ brandId }: EditBrandFormProps) {
           if (contractsResponse.data?.hasError === true) {
             throw new Error(
               contractsResponse.data.messages?.[0] ||
-                "Failed to update contracts",
+              "Failed to update contracts",
             );
           }
         }
