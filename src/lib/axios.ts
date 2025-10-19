@@ -45,14 +45,33 @@ const apiClient: AxiosInstance = axios.create({
   },
 });
 
+// Public endpoints that don't require authentication
+const PUBLIC_ENDPOINTS = [
+  "/waitList/create-request",
+  "/waitList/business-types",
+  "/cms/logo/recent-joined",
+  "/auth/login",
+  "/auth/register",
+];
+
 // Request interceptor
 apiClient.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
-    const token =
-      useAuthStore.getState().token || localStorage.getItem("upz_access_token");
-    if (token && config.headers) {
-      config.headers.Authorization = `Bearer ${token}`;
+    // Check if the endpoint is public
+    const isPublicEndpoint = PUBLIC_ENDPOINTS.some((endpoint) =>
+      config.url?.includes(endpoint)
+    );
+
+    // Only add Authorization header for non-public endpoints
+    if (!isPublicEndpoint) {
+      const token =
+        useAuthStore.getState().token ||
+        localStorage.getItem("upz_access_token");
+      if (token && config.headers) {
+        config.headers.Authorization = `Bearer ${token}`;
+      }
     }
+
     return config;
   },
   (error) => Promise.reject(error),

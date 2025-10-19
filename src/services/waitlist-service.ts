@@ -33,7 +33,7 @@ export const createWaitlistRequest = async (
   data: WaitlistRequest,
 ): Promise<ApiResponse<WaitlistResponse>> => {
   const response: AxiosResponse<ApiResponse<WaitlistResponse>> =
-    await apiClient.post("/v1/waitList/create-request", data);
+    await apiClient.post("/waitList/create-request", data);
   return response.data;
 };
 
