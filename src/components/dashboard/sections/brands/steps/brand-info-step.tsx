@@ -56,23 +56,14 @@ export function BrandInfoStep({
 
   // Set existing images on mount for edit mode
   useEffect(() => {
-    if (isEdit) {
-      if (existingLogoUrl && !logoPreview && !data.logo) {
-        setLogoPreview(existingLogoUrl);
-      }
-      if (existingBannerUrl && !bannerPreview && !data.banner) {
-        setBannerPreview(existingBannerUrl);
-      }
+    if (isEdit && existingLogoUrl) {
+      setLogoPreview(existingLogoUrl);
     }
-  }, [
-    isEdit,
-    existingLogoUrl,
-    existingBannerUrl,
-    logoPreview,
-    bannerPreview,
-    data.logo,
-    data.banner,
-  ]);
+    if (isEdit && existingBannerUrl) {
+      setBannerPreview(existingBannerUrl);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Fetch categories using React Query
   const { data: categoriesResponse, isLoading: isLoadingCategories } = useQuery(
@@ -126,11 +117,9 @@ export function BrandInfoStep({
       onUpdate({ [field]: file });
     } else {
       if (field === "logo") {
-        setLogoPreview(isEdit && existingLogoUrl ? existingLogoUrl : null);
+        setLogoPreview(null);
       } else {
-        setBannerPreview(
-          isEdit && existingBannerUrl ? existingBannerUrl : null,
-        );
+        setBannerPreview(null);
       }
       onUpdate({ [field]: undefined });
     }
