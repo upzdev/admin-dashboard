@@ -14,6 +14,7 @@ interface UseDataTableProps {
   queryKey: string;
   apiUrl: string;
   initialPageSize?: number;
+  zeroBasedPagination?: boolean; // If true, sends page index as-is (0-based), if false uses 1-based (default)
 }
 
 interface ApiResponse<T> {
@@ -36,6 +37,7 @@ export function useDataTable<TData>({
   queryKey,
   apiUrl,
   initialPageSize = 10,
+  zeroBasedPagination = false,
 }: UseDataTableProps) {
   const [sorting, setSorting] = useState<SortingState>([]);
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
@@ -51,15 +53,19 @@ export function useDataTable<TData>({
   const queryParams = useMemo(() => {
     const params = new URLSearchParams();
 
-    // Pagination - API is 1-indexed, React Table is 0-indexed
-    // So we add 1 to the pageIndex when sending to API
-    params.append("page", String(pagination.pageIndex + 1));
+    // Pagination - Handle both 0-based and 1-based indexing
+    const pageValue = zeroBasedPagination 
+      ? pagination.pageIndex 
+      : pagination.pageIndex + 1;
+    
+    params.append("page", String(pageValue));
     params.append("pageSize", String(pagination.pageSize));
 
     // Add debug logging
     console.log("Query params:", {
       reactTablePage: pagination.pageIndex,
-      apiPage: pagination.pageIndex + 1,
+      apiPage: pageValue,
+      zeroBasedPagination,
       size: pagination.pageSize,
       fullUrl: `${apiUrl}?${params.toString()}`,
     });
