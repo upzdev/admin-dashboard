@@ -173,7 +173,7 @@ export function OffersTable() {
               id: "brandName",
               title: "Brand",
               options:
-                brands?.map((brand: Brand) => ({
+                (Array.isArray(brands) ? brands : [])?.map((brand: Brand) => ({
                   label: brand.brandName,
                   value: brand.brandName,
                 })) || [],

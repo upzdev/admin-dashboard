@@ -30,8 +30,16 @@ interface Brand {
 }
 
 interface Offer {
-  offerId: string;
+  id: number;
   offerTitle: string;
+  brand: string;
+  offerType: string;
+  expiry: string;
+  redemptionCount: number;
+  remainingCount: number;
+  target: string;
+  createdDate: string;
+  assignedBranchesCount: number;
 }
 
 interface AssignTargetDialogProps {
@@ -51,7 +59,7 @@ export function AssignTargetDialog({
   const [targetId, setTargetId] = useState("");
 
   // Fetch brands
-  const { data: brandsData } = useQuery({
+  const { data: brandsData, isPending: isBrandsPending } = useQuery({
     queryKey: ["brands"],
     queryFn: async () => {
       const response = await apiClient.get("/brand/list");
@@ -61,7 +69,7 @@ export function AssignTargetDialog({
   });
 
   // Fetch offers
-  const { data: offersData } = useQuery({
+  const { data: offersData, isPending: isOffersPending } = useQuery({
     queryKey: ["offers"],
     queryFn: async () => {
       const response = await apiClient.get("/offer/fetchAll");
@@ -72,6 +80,11 @@ export function AssignTargetDialog({
 
   const brands: Brand[] = brandsData?.data || [];
   const offers: Offer[] = offersData?.data || [];
+
+  // Only check loading state for the active query
+  const isLoadingData =
+    (targetType === "Brand" && isBrandsPending) ||
+    (targetType === "Offer" && isOffersPending);
 
   useEffect(() => {
     if (banner && open) {
@@ -179,11 +192,15 @@ export function AssignTargetDialog({
               <Select
                 value={targetId}
                 onValueChange={setTargetId}
-                disabled={updateMutation.isPending}
+                disabled={updateMutation.isPending || isLoadingData}
               >
                 <SelectTrigger className="w-full" id="target">
                   <SelectValue
-                    placeholder={`Select ${targetType.toLowerCase()}`}
+                    placeholder={
+                      isLoadingData
+                        ? "Loading..."
+                        : `Select ${targetType.toLowerCase()}`
+                    }
                   />
                 </SelectTrigger>
                 <SelectContent>
@@ -199,13 +216,13 @@ export function AssignTargetDialog({
                           </SelectItem>
                         ))
                     : offers
-                        .filter((offer) => offer.offerId)
-                        .map((offer, index) => (
+                        .filter((offer) => offer.id)
+                        .map((offer) => (
                           <SelectItem
-                            key={`offer-${offer.offerId}-${index}`}
-                            value={offer.offerId}
+                            key={`offer-${offer.id}`}
+                            value={offer.id.toString()}
                           >
-                            {offer.offerTitle}
+                            {offer.offerTitle} ({offer.brand})
                           </SelectItem>
                         ))}
                 </SelectContent>

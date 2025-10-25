@@ -32,6 +32,7 @@ interface DataTableProps<TData, TValue> {
   }[];
   dateRangeColumn?: string;
   actions?: React.ReactNode;
+  zeroBasedPagination?: boolean; // Pass through to useDataTable hook
 }
 
 export function DataTable<TData, TValue>({
@@ -42,6 +43,7 @@ export function DataTable<TData, TValue>({
   filterableColumns = [],
   dateRangeColumn,
   actions,
+  zeroBasedPagination = false,
 }: DataTableProps<TData, TValue>) {
   const {
     data,
@@ -65,6 +67,7 @@ export function DataTable<TData, TValue>({
   } = useDataTable<TData>({
     queryKey,
     apiUrl,
+    zeroBasedPagination,
   });
 
   const table = useReactTable({
