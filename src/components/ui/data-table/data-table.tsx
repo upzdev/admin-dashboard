@@ -118,24 +118,31 @@ export function DataTable<TData, TValue>({
         onRefresh={() => refetch()}
         actions={actions}
       />
-      <div className="rounded-md border">
-        <Table>
-          <TableHeader>
-            {table.getHeaderGroups().map((headerGroup) => (
-              <TableRow key={headerGroup.id}>
-                {headerGroup.headers.map((header) => (
-                  <TableHead key={header.id}>
-                    {header.isPlaceholder
-                      ? null
-                      : flexRender(
-                          header.column.columnDef.header,
-                          header.getContext(),
-                        )}
-                  </TableHead>
-                ))}
-              </TableRow>
-            ))}
-          </TableHeader>
+      <div className="rounded-md border overflow-hidden">
+        <div className="overflow-x-auto">
+          <Table>
+            <TableHeader>
+               {table.getHeaderGroups().map((headerGroup) => (
+                 <TableRow key={headerGroup.id}>
+                   {headerGroup.headers.map((header) => {
+                     const meta = header.column.columnDef.meta as { className?: string } | undefined;
+                     return (
+                       <TableHead 
+                         key={header.id} 
+                         className={`min-w-[80px] sm:min-w-[100px] ${meta?.className || ""}`}
+                       >
+                         {header.isPlaceholder
+                           ? null
+                           : flexRender(
+                               header.column.columnDef.header,
+                               header.getContext(),
+                             )}
+                       </TableHead>
+                     );
+                   })}
+                 </TableRow>
+               ))}
+             </TableHeader>
           <TableBody>
             {isLoading ? (
               Array.from({ length: 5 }).map((_, index) => (
@@ -153,14 +160,17 @@ export function DataTable<TData, TValue>({
                   key={row.id}
                   data-state={row.getIsSelected() && "selected"}
                 >
-                  {row.getVisibleCells().map((cell) => (
-                    <TableCell key={cell.id}>
-                      {flexRender(
-                        cell.column.columnDef.cell,
-                        cell.getContext(),
-                      )}
-                    </TableCell>
-                  ))}
+                  {row.getVisibleCells().map((cell) => {
+                    const meta = cell.column.columnDef.meta as { className?: string } | undefined;
+                    return (
+                      <TableCell key={cell.id} className={meta?.className || ""}>
+                        {flexRender(
+                          cell.column.columnDef.cell,
+                          cell.getContext(),
+                        )}
+                      </TableCell>
+                    );
+                  })}
                 </TableRow>
               ))
             ) : (
@@ -174,7 +184,8 @@ export function DataTable<TData, TValue>({
               </TableRow>
             )}
           </TableBody>
-        </Table>
+          </Table>
+        </div>
       </div>
       <DataTablePagination table={table} />
     </div>

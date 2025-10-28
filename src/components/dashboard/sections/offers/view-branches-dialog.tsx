@@ -14,27 +14,12 @@ import { Offer } from "./offers-data-column";
 import apiClient from "@/lib/axios";
 import { MapPin, AlertCircle } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { AssignedBranch, AssignedBranchesApiResponse } from "@/types/branch";
 
 interface ViewBranchesDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   offer: Offer | null;
-}
-
-interface Branch {
-  branchId: string;
-  branchName: string;
-  location: string;
-  active: boolean;
-}
-
-interface BranchesResponse {
-  data: Branch[];
-  timestamp: string;
-  success: boolean;
-  hasError: boolean;
-  messages: string[];
-  code: number;
 }
 
 export function ViewBranchesDialog({
@@ -43,17 +28,17 @@ export function ViewBranchesDialog({
   offer,
 }: ViewBranchesDialogProps) {
   const { data, isLoading, error } = useQuery({
-    queryKey: ["offer-branches", offer?.offerTitle],
+    queryKey: ["offer-assigned-branches", offer?.id],
     queryFn: async () => {
       if (!offer) return null;
 
-      const response = await apiClient.get<BranchesResponse>(
-        `/offer/branches?offerTitle=${encodeURIComponent(offer.offerTitle)}`,
+      const response = await apiClient.get<AssignedBranchesApiResponse>(
+        `/offer/assigned-branches?offerId=${offer.id}`,
       );
 
       if (response.data.hasError) {
         const errorMessage =
-          response.data.messages?.join(", ") || "Failed to fetch branches";
+          response.data.messages?.join(", ") || "Failed to fetch assigned branches";
         throw new Error(errorMessage);
       }
 
@@ -87,7 +72,7 @@ export function ViewBranchesDialog({
               <AlertDescription>
                 {error instanceof Error
                   ? error.message
-                  : "Failed to load branches"}
+                  : "Failed to load assigned branches"}
               </AlertDescription>
             </Alert>
           )}
@@ -103,7 +88,7 @@ export function ViewBranchesDialog({
 
           {!isLoading && !error && data?.data && data.data.length > 0 && (
             <div className="space-y-3">
-              {data.data.map((branch, index) => (
+              {data.data.map((branch: AssignedBranch, index: number) => (
                 <div
                   key={index}
                   className="flex items-center justify-between rounded-lg border p-4"
@@ -112,25 +97,27 @@ export function ViewBranchesDialog({
                     <MapPin className="text-muted-foreground mt-1 h-5 w-5" />
                     <div>
                       <p className="font-medium">{branch.branchName}</p>
-                      <p className="text-muted-foreground text-sm">
-                        {branch.location}
-                      </p>
+                      {branch.operationalStatus && (
+                        <p className="text-muted-foreground text-sm">
+                          Operational: {branch.operationalStatus}
+                        </p>
+                      )}
                     </div>
                   </div>
-                  <Badge variant={branch.active ? "default" : "secondary"}>
-                    {branch.active ? "Active" : "Inactive"}
+                  <Badge variant={branch.status === "Active" ? "default" : "secondary"}>
+                    {branch.status}
                   </Badge>
                 </div>
               ))}
             </div>
           )}
 
-          {!isLoading && !error && offer && (
+          {!isLoading && !error && data?.data && (
             <div className="bg-muted mt-4 rounded-lg p-3">
               <p className="text-muted-foreground text-sm">
-                Total branches:{" "}
+                Total assigned branches:{" "}
                 <span className="font-medium">
-                  {offer.assignedBranchesCount}
+                  {data.data.length}
                 </span>
               </p>
             </div>

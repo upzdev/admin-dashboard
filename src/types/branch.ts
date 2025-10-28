@@ -42,3 +42,20 @@ export interface BranchesApiResponse {
   pageSize: number;
   paginated: boolean;
 }
+
+// Types for assigned branches API response
+export interface AssignedBranch {
+  branchName: string;
+  status: string;
+  operationalStatus: string | null;
+}
+
+export interface AssignedBranchesApiResponse {
+  data: AssignedBranch[];
+  timestamp: string;
+  success: boolean;
+  hasError: boolean;
+  messages: string[];
+  code: number;
+  paginated: boolean;
+}
