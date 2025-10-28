@@ -2,14 +2,15 @@ import { BranchDetail } from "@/components/dashboard/sections/branches/branch-de
 import { PermissionGuard } from "@/components/dashboard/auth/permission-guard";
 
 interface BranchDetailPageProps {
-  params: {
+  params: Promise<{
     id: string;
     locale: string;
-  };
+  }>;
 }
 
-export default function BranchDetailPage({ params }: BranchDetailPageProps) {
-  const branchId = parseInt(params.id);
+export default async function BranchDetailPage({ params }: BranchDetailPageProps) {
+  const { id } = await params;
+  const branchId = parseInt(id);
 
   return (
     <PermissionGuard module="BRANCHES" action="READ">

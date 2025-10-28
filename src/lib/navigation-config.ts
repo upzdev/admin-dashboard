@@ -104,6 +104,12 @@ export const navConfig: NavItem[] = [
     module: "SUPPORT-REQUEST",
   },
   {
+    title: "Staff",
+    href: "/dashboard/staff",
+    icon: Users,
+    module: "ACCOUNT",
+  },
+  {
     title: "CMS",
     href: "#",
     icon: FileText,

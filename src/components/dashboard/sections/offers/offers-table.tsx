@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter, useParams } from "next/navigation";
 import { DataTable } from "@/components/ui/data-table/data-table";
 import { createOfferColumns, Offer } from "./offers-data-column";
 import { Button } from "@/components/ui/button";
@@ -20,16 +21,35 @@ import { toast } from "sonner";
 import apiClient from "@/lib/axios";
 import { ViewOfferDialog } from "./view-offer-dialog";
 import { EditOfferDialog } from "./edit-offer-dialog";
-import { CreateOfferDialog } from "./create-offer-dialog";
 import { ViewBranchesDialog } from "./view-branches-dialog";
+import { ChangeOfferStatusDialog } from "./change-offer-status-dialog";
+import { OfferStatusesApiResponse } from "@/types/offer";
+import { useLocalizedPath } from "@/lib/navigation-config";
 
 interface Brand {
   brandId: string;
   brandName: string;
 }
 
+interface OfferType {
+  id: number;
+  titleEn: string;
+  titleAr: string | null;
+  emoji: string | null;
+  status: boolean;
+}
+
+interface TargetOption {
+  name: string;
+  code: number;
+}
+
 export function OffersTable() {
   const queryClient = useQueryClient();
+  const router = useRouter();
+  const params = useParams();
+  const locale = params.locale || "en";
+  const localizedAddPath = useLocalizedPath("/dashboard/offers/add");
 
   // Fetch brands for filter options
   const { data: brands } = useQuery({
@@ -37,6 +57,39 @@ export function OffersTable() {
     queryFn: async () => {
       const response = await apiClient.get("/brand/list");
       return response.data?.data || [];
+    },
+  });
+
+  // Fetch offer statuses for filter options
+  const { data: offerStatuses } = useQuery({
+    queryKey: ["offer-statuses"],
+    queryFn: async () => {
+      const response = await apiClient.get<OfferStatusesApiResponse>("/settings/offer-statuses");
+      return response.data?.data?.map(item => item.name) || [];
+    },
+  });
+
+  // Fetch offer types for filter options
+  const { data: offerTypes } = useQuery({
+    queryKey: ["offer-types"],
+    queryFn: async () => {
+      const response = await apiClient.get("/cms/offer-type");
+      if (response.data.hasError) {
+        throw new Error(response.data.messages?.join(", ") || "Failed to fetch offer types");
+      }
+      return response.data.data || [];
+    },
+  });
+
+  // Fetch target options for filter options
+  const { data: targetOptions } = useQuery({
+    queryKey: ["target-options"],
+    queryFn: async () => {
+      const response = await apiClient.get("/settings/target");
+      if (response.data.hasError) {
+        throw new Error(response.data.messages?.join(", ") || "Failed to fetch target options");
+      }
+      return response.data.data || [];
     },
   });
 
@@ -52,17 +105,18 @@ export function OffersTable() {
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [offerToEdit, setOfferToEdit] = useState<Offer | null>(null);
 
-  // Create dialog state
-  const [createDialogOpen, setCreateDialogOpen] = useState(false);
-
   // View branches dialog state
   const [branchesDialogOpen, setBranchesDialogOpen] = useState(false);
   const [offerForBranches, setOfferForBranches] = useState<Offer | null>(null);
 
+  // Change status dialog state
+  const [changeStatusDialogOpen, setChangeStatusDialogOpen] = useState(false);
+  const [offerToChangeStatus, setOfferToChangeStatus] = useState<Offer | null>(null);
+
   const deleteMutation = useMutation({
     mutationFn: async (offer: Offer) => {
       const response = await apiClient.delete(
-        `/offer/delete?offerTitle=${encodeURIComponent(offer.offerTitle)}`,
+        `/offer/delete?offerId=${offer.id}`,
       );
 
       if (response.data.hasError) {
@@ -84,39 +138,14 @@ export function OffersTable() {
     },
   });
 
-  const toggleStatusMutation = useMutation({
-    mutationFn: async (offer: Offer) => {
-      const response = await apiClient.patch(
-        `/offer/toggle-status?offerTitle=${encodeURIComponent(offer.offerTitle)}`,
-      );
-
-      if (response.data.hasError) {
-        const errorMessage =
-          response.data.messages?.join(", ") || "Failed to update offer status";
-        throw new Error(errorMessage);
-      }
-
-      return response.data;
-    },
-    onSuccess: (_, offer) => {
-      queryClient.invalidateQueries({ queryKey: ["offers"] });
-      toast.success(
-        `Offer ${offer.active ? "deactivated" : "activated"} successfully`,
-      );
-    },
-    onError: (error: Error) => {
-      toast.error(error.message || "Failed to update offer status");
-    },
-  });
-
   const handleView = (offer: Offer) => {
     setSelectedOffer(offer);
     setViewDialogOpen(true);
   };
 
   const handleEdit = (offer: Offer) => {
-    setOfferToEdit(offer);
-    setEditDialogOpen(true);
+    const localizedEditPath = `/${locale}/dashboard/offers/edit/${offer.id}`;
+    router.push(localizedEditPath);
   };
 
   const handleDelete = (offer: Offer) => {
@@ -124,8 +153,9 @@ export function OffersTable() {
     setDeleteDialogOpen(true);
   };
 
-  const handleToggleStatus = (offer: Offer) => {
-    toggleStatusMutation.mutate(offer);
+  const handleChangeStatus = (offer: Offer) => {
+    setOfferToChangeStatus(offer);
+    setChangeStatusDialogOpen(true);
   };
 
   const handleViewBranches = (offer: Offer) => {
@@ -143,7 +173,7 @@ export function OffersTable() {
     handleView,
     handleEdit,
     handleDelete,
-    handleToggleStatus,
+    handleChangeStatus,
     handleViewBranches,
   );
 
@@ -157,7 +187,7 @@ export function OffersTable() {
               Manage offers and promotional deals
             </p>
           </div>
-          <Button onClick={() => setCreateDialogOpen(true)}>
+          <Button onClick={() => router.push(localizedAddPath)}>
             <Plus className="mr-2 h-4 w-4" />
             Add Offer
           </Button>
@@ -179,21 +209,31 @@ export function OffersTable() {
                 })) || [],
             },
             {
+              id: "status",
+              title: "Status",
+              options:
+                Array.from(new Set(Array.isArray(offerStatuses) ? offerStatuses : []))?.map((status: string) => ({
+                  label: status,
+                  value: status,
+                })) || [],
+            },
+            {
               id: "offerType",
               title: "Type",
-              options: [
-                { label: "Offer", value: "OFFER" },
-                { label: "Deal", value: "DEAL" },
-                { label: "Promotion", value: "PROMOTION" },
-              ],
+              options:
+                (Array.isArray(offerTypes) ? offerTypes : [])?.map((type: OfferType) => ({
+                  label: type.titleEn,
+                  value: type.titleEn,
+                })) || [],
             },
             {
               id: "target",
               title: "Target",
-              options: [
-                { label: "All", value: "All" },
-                { label: "Specific", value: "Specific" },
-              ],
+              options:
+                (Array.isArray(targetOptions) ? targetOptions : [])?.map((target: TargetOption) => ({
+                  label: target.name,
+                  value: target.name,
+                })) || [],
             },
           ]}
         />
@@ -211,15 +251,6 @@ export function OffersTable() {
         open={editDialogOpen}
         onOpenChange={setEditDialogOpen}
         offer={offerToEdit}
-        onSuccess={() => {
-          queryClient.invalidateQueries({ queryKey: ["offers"] });
-        }}
-      />
-
-      {/* Create Offer Dialog */}
-      <CreateOfferDialog
-        open={createDialogOpen}
-        onOpenChange={setCreateDialogOpen}
         onSuccess={() => {
           queryClient.invalidateQueries({ queryKey: ["offers"] });
         }}
@@ -253,6 +284,16 @@ export function OffersTable() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      {/* Change Offer Status Dialog */}
+      <ChangeOfferStatusDialog
+        open={changeStatusDialogOpen}
+        onOpenChange={setChangeStatusDialogOpen}
+        offer={offerToChangeStatus}
+        onSuccess={() => {
+          queryClient.invalidateQueries({ queryKey: ["offers"] });
+        }}
+      />
     </>
   );
 }

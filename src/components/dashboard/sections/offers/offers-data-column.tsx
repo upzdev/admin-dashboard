@@ -23,6 +23,7 @@ import { Badge } from "@/components/ui/badge";
 import { format, isPast, parseISO, differenceInDays } from "date-fns";
 
 export interface Offer {
+  id: number;
   offerTitle: string;
   brand: string;
   offerType: string;
@@ -32,14 +33,14 @@ export interface Offer {
   target: string;
   createdDate: string;
   assignedBranchesCount: number;
-  active?: boolean;
+  status: string;
 }
 
 export const createOfferColumns = (
   onView: (offer: Offer) => void,
   onEdit: (offer: Offer) => void,
   onDelete: (offer: Offer) => void,
-  onToggleStatus: (offer: Offer) => void,
+  onChangeStatus: (offer: Offer) => void,
   onViewBranches: (offer: Offer) => void,
 ): ColumnDef<Offer>[] => [
   {
@@ -57,35 +58,33 @@ export const createOfferColumns = (
     },
     cell: ({ row }) => {
       const title = row.getValue("offerTitle") as string;
-      return <span className="font-medium">{title}</span>;
+      return (
+        <div className="min-w-0 max-w-[250px]" title={title}>
+          <span className="font-medium truncate block">{title}</span>
+        </div>
+      );
     },
   },
   {
     id: "status",
     header: "Status",
     cell: ({ row }) => {
-      const expiryDate = parseISO(row.original.expiry);
-      const isExpired = isPast(expiryDate);
-      const daysUntilExpiry = differenceInDays(expiryDate, new Date());
-
-      // Determine status and color
+      const status = row.original.status;
+      
+      // Determine badge variant based on status
       let variant: "default" | "destructive" | "secondary" = "default";
-      let label = "Active";
-      let className = "bg-green-500 hover:bg-green-600 text-white";
 
-      if (isExpired) {
+      if (status === "Expired") {
         variant = "destructive";
-        label = "Expired";
-        className = "bg-red-500 hover:bg-red-600 text-white";
-      } else if (daysUntilExpiry <= 7) {
+      } else if (status === "Created") {
         variant = "secondary";
-        label = "Expiring Soon";
-        className = "bg-amber-500 hover:bg-amber-600 text-white";
+      } else if (status === "Active") {
+        variant = "default";
       }
 
       return (
-        <Badge variant={variant} className={className}>
-          {label}
+        <Badge variant={variant}>
+          {status}
         </Badge>
       );
     },
@@ -104,13 +103,24 @@ export const createOfferColumns = (
         </Button>
       );
     },
+    meta: {
+      className: "hidden sm:table-cell",
+    },
     cell: ({ row }) => {
-      return <span className="font-medium">{row.getValue("brandName")}</span>;
+      const brand = row.getValue("brandName") as string;
+      return (
+        <div className="min-w-0 max-w-[120px]" title={brand}>
+          <span className="font-medium truncate block">{brand}</span>
+        </div>
+      );
     },
   },
   {
     accessorKey: "offerType",
     header: "Type",
+    meta: {
+      className: "hidden md:table-cell",
+    },
     cell: ({ row }) => {
       const type = row.getValue("offerType") as string;
       return (
@@ -123,6 +133,9 @@ export const createOfferColumns = (
   {
     accessorKey: "target",
     header: "Target",
+    meta: {
+      className: "hidden lg:table-cell",
+    },
     cell: ({ row }) => {
       const target = row.getValue("target") as string;
       return (
@@ -141,7 +154,7 @@ export const createOfferColumns = (
           variant="ghost"
           onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
         >
-          Expiry Date
+          Expiry
           <ArrowUpDown className="ml-2 h-4 w-4" />
         </Button>
       );
@@ -152,7 +165,7 @@ export const createOfferColumns = (
       return (
         <div className="flex items-center gap-2">
           <Calendar className="text-muted-foreground h-4 w-4" />
-          <span className={isExpired ? "text-destructive" : ""}>
+          <span className={`text-sm ${isExpired ? "text-destructive" : ""}`}>
             {format(expiryDate, "MMM dd, yyyy")}
           </span>
         </div>
@@ -171,6 +184,9 @@ export const createOfferColumns = (
           <ArrowUpDown className="ml-2 h-4 w-4" />
         </Button>
       );
+    },
+    meta: {
+      className: "hidden lg:table-cell",
     },
     cell: ({ row }) => {
       return (
@@ -191,6 +207,9 @@ export const createOfferColumns = (
         </Button>
       );
     },
+    meta: {
+      className: "hidden lg:table-cell",
+    },
     cell: ({ row }) => {
       const remaining = row.getValue("remainingCount") as number;
       return (
@@ -206,6 +225,9 @@ export const createOfferColumns = (
   {
     accessorKey: "assignedBranchesCount",
     header: "Branches",
+    meta: {
+      className: "hidden md:table-cell",
+    },
     cell: ({ row }) => {
       const count = row.getValue("assignedBranchesCount") as number;
       return (
@@ -218,6 +240,10 @@ export const createOfferColumns = (
   },
   {
     id: "actions",
+    header: "",
+    meta: {
+      className: "w-[60px]",
+    },
     cell: ({ row }) => {
       const offer = row.original;
 
@@ -229,7 +255,7 @@ export const createOfferColumns = (
               <MoreHorizontal className="h-4 w-4" />
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
+          <DropdownMenuContent align="end" className="w-48">
             <DropdownMenuLabel>Actions</DropdownMenuLabel>
             <DropdownMenuItem onClick={() => onView(offer)}>
               <Eye className="mr-2 h-4 w-4" />
@@ -240,9 +266,9 @@ export const createOfferColumns = (
               Edit offer
             </DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={() => onToggleStatus(offer)}>
+            <DropdownMenuItem onClick={() => onChangeStatus(offer)}>
               <Power className="mr-2 h-4 w-4" />
-              {offer.active ? "Deactivate" : "Activate"}
+              Change Status
             </DropdownMenuItem>
             <DropdownMenuItem onClick={() => onViewBranches(offer)}>
               <MapPin className="mr-2 h-4 w-4" />
