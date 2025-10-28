@@ -199,10 +199,10 @@ export const createStaffColumns = (
               <MapPin className="mr-2 h-4 w-4" />
               Assign to Branch
             </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => onAssignCustomRole(staff)}>
+            {/* <DropdownMenuItem onClick={() => onAssignCustomRole(staff)}>
               <Shield className="mr-2 h-4 w-4" />
               Assign Custom Role
-            </DropdownMenuItem>
+            </DropdownMenuItem> */}
             <DropdownMenuSeparator />
             <DropdownMenuItem 
               onClick={() => onResetPassword(staff)}
