@@ -6,22 +6,14 @@ import { DataTable } from "@/components/ui/data-table/data-table";
 import { createStaffColumns } from "./staff-data-column";
 import { Button } from "@/components/ui/button";
 import { Plus, UserPlus } from "lucide-react";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AssignBrandDialog } from "./assign-brand-dialog";
 import { AssignBranchDialog } from "./assign-branch-dialog";
 import { AssignCustomRoleDialog } from "./assign-custom-role-dialog";
 import { AddStaffDialog } from "./add-staff-dialog";
 import { EditStaffDialog } from "./edit-staff-dialog";
+import { ResetPasswordDialog } from "./reset-password-dialog";
 import { toast } from "sonner";
 import apiClient from "@/lib/axios";
 import { Staff, StaffApiResponse } from "@/types/staff";
@@ -82,21 +74,6 @@ export function StaffTable() {
   const handleResetPassword = (staff: Staff) => {
     setStaffToResetPassword(staff);
     setResetPasswordDialogOpen(true);
-  };
-
-  const confirmResetPassword = async () => {
-    if (!staffToResetPassword) return;
-
-    try {
-      // TODO: Implement actual reset password API call
-      // const response = await apiClient.post(`/staff/${staffToResetPassword.staffId}/reset-password`);
-      
-      toast.success("Password reset email sent successfully");
-      setResetPasswordDialogOpen(false);
-      setStaffToResetPassword(null);
-    } catch (error) {
-      toast.error("Failed to reset password");
-    }
   };
 
   // Create columns with action handlers
@@ -188,27 +165,12 @@ export function StaffTable() {
         staff={staffToEdit}
       />
 
-      {/* Reset Password Confirmation Dialog */}
-      <AlertDialog open={resetPasswordDialogOpen} onOpenChange={setResetPasswordDialogOpen}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Reset Password</AlertDialogTitle>
-            <AlertDialogDescription>
-              Are you sure you want to reset the password for{" "}
-              <span className="font-semibold">
-                {staffToResetPassword?.name || staffToResetPassword?.email}
-              </span>
-              ? A password reset email will be sent to their registered email address.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={confirmResetPassword}>
-              Send Reset Email
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      {/* Reset Password Dialog */}
+      <ResetPasswordDialog 
+        open={resetPasswordDialogOpen} 
+        onOpenChange={setResetPasswordDialogOpen} 
+        staff={staffToResetPassword}
+      />
 
       {/* TODO: Add other dialog components for view, edit, update status, assign brand, assign branch */}
     </div>

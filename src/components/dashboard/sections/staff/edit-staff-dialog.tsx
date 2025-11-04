@@ -168,32 +168,36 @@ export function EditStaffDialog({ open, onOpenChange, staff }: EditStaffDialogPr
 
   return (
     <Dialog open={open} onOpenChange={handleDialogClose}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-hidden">
-        <DialogHeader>
-          <DialogTitle>Edit Staff Member</DialogTitle>
-          <DialogDescription>
+      <DialogContent className="max-w-2xl max-h-[90vh] overflow-hidden w-[95vw] sm:w-full">
+        <DialogHeader className="space-y-2 sm:space-y-3">
+          <DialogTitle className="text-lg sm:text-xl">Edit Staff Member</DialogTitle>
+          <DialogDescription className="text-sm sm:text-base">
             Update the details for {staff.name || staff.email}.
           </DialogDescription>
         </DialogHeader>
 
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-              <div className="max-h-[60vh] overflow-y-auto pr-4">
-                <div className="space-y-4">
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 sm:space-y-6">
+              <div className="max-h-[50vh] sm:max-h-[60vh] overflow-y-auto pr-2 sm:pr-4">
+                <div className="space-y-3 sm:space-y-4">
                   {/* Staff Details */}
-                  <div className="space-y-4">
-                    <h3 className="text-lg font-medium">Staff Details</h3>
+                  <div className="space-y-3 sm:space-y-4">
+                    <h3 className="text-base sm:text-lg font-medium">Staff Details</h3>
                     
                     <FormField
                       control={form.control}
                       name="staffName"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Staff Name</FormLabel>
+                          <FormLabel className="text-sm sm:text-base">Staff Name</FormLabel>
                           <FormControl>
-                            <Input placeholder="Enter staff name" {...field} />
+                            <Input 
+                              placeholder="Enter staff name" 
+                              className="h-10 sm:h-11 text-sm sm:text-base"
+                              {...field} 
+                            />
                           </FormControl>
-                          <FormMessage />
+                          <FormMessage className="text-xs sm:text-sm" />
                         </FormItem>
                       )}
                     />
@@ -203,15 +207,16 @@ export function EditStaffDialog({ open, onOpenChange, staff }: EditStaffDialogPr
                       name="email"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Email Address</FormLabel>
+                          <FormLabel className="text-sm sm:text-base">Email Address</FormLabel>
                           <FormControl>
                             <Input 
                               type="email" 
                               placeholder="Enter email address" 
+                              className="h-10 sm:h-11 text-sm sm:text-base"
                               {...field} 
                             />
                           </FormControl>
-                          <FormMessage />
+                          <FormMessage className="text-xs sm:text-sm" />
                         </FormItem>
                       )}
                     />
@@ -221,11 +226,15 @@ export function EditStaffDialog({ open, onOpenChange, staff }: EditStaffDialogPr
                       name="mobile"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Mobile Number</FormLabel>
+                          <FormLabel className="text-sm sm:text-base">Mobile Number</FormLabel>
                           <FormControl>
-                            <Input placeholder="Enter mobile number" {...field} />
+                            <Input 
+                              placeholder="Enter mobile number" 
+                              className="h-10 sm:h-11 text-sm sm:text-base"
+                              {...field} 
+                            />
                           </FormControl>
-                          <FormMessage />
+                          <FormMessage className="text-xs sm:text-sm" />
                         </FormItem>
                       )}
                     />
@@ -234,39 +243,40 @@ export function EditStaffDialog({ open, onOpenChange, staff }: EditStaffDialogPr
                   <Separator />
 
                   {/* Role Selection */}
-                  <div className="space-y-4">
-                    <h3 className="text-lg font-medium">Role Assignment</h3>
+                  <div className="space-y-3 sm:space-y-4">
+                    <h3 className="text-base sm:text-lg font-medium">Role Assignment</h3>
                     
                     <FormField
                       control={form.control}
                       name="roles"
                       render={() => (
                         <FormItem>
-                          <FormLabel>Select Roles</FormLabel>
+                          <FormLabel className="text-sm sm:text-base">Select Roles</FormLabel>
                           <FormControl>
-                            <div className="space-y-2">
+                            <div className="space-y-2 sm:space-y-3">
                               {isLoading && (
-                                <div className="text-sm text-muted-foreground">
+                                <div className="text-xs sm:text-sm text-muted-foreground">
                                   Loading roles...
                                 </div>
                               )}
                               
                               {hasError && (
-                                <div className="text-sm text-destructive">
+                                <div className="text-xs sm:text-sm text-destructive">
                                   Failed to load roles. Please try again.
                                 </div>
                               )}
                               
                               {rolesData?.data?.map((role: Role) => (
-                                <div key={role.id} className="flex items-center space-x-2">
+                                <div key={role.id} className="flex items-center space-x-2 sm:space-x-3 p-2 sm:p-3 rounded-md hover:bg-muted/50">
                                   <Checkbox
                                     id={`role-${role.id}`}
                                     checked={selectedRoles.includes(role.id)}
                                     onCheckedChange={() => handleRoleToggle(role.id)}
+                                    className="h-4 w-4 sm:h-5 sm:w-5"
                                   />
                                   <label
                                     htmlFor={`role-${role.id}`}
-                                    className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+                                    className="text-sm sm:text-base font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 cursor-pointer flex-1"
                                   >
                                     {role.roleName}
                                   </label>
@@ -274,7 +284,7 @@ export function EditStaffDialog({ open, onOpenChange, staff }: EditStaffDialogPr
                               ))}
                             </div>
                           </FormControl>
-                          <FormMessage />
+                          <FormMessage className="text-xs sm:text-sm" />
                         </FormItem>
                       )}
                     />
@@ -282,18 +292,20 @@ export function EditStaffDialog({ open, onOpenChange, staff }: EditStaffDialogPr
                 </div>
               </div>
 
-            <DialogFooter>
+            <DialogFooter className="flex-col-reverse sm:flex-row gap-2 pt-4 sm:pt-6">
               <Button
                 type="button"
                 variant="outline"
                 onClick={() => handleDialogClose(false)}
                 disabled={editStaffMutation.isPending}
+                className="w-full sm:w-auto h-10 sm:h-11 text-sm"
               >
                 Cancel
               </Button>
               <Button
                 type="submit"
                 disabled={editStaffMutation.isPending || isLoading || hasError}
+                className="w-full sm:w-auto h-10 sm:h-11 text-sm"
               >
                 {editStaffMutation.isPending ? "Updating..." : "Update Staff Member"}
               </Button>

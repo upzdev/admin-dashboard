@@ -216,28 +216,28 @@ export function AssignCustomRoleDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <Shield className="h-5 w-5" />
+      <DialogContent className="max-w-4xl w-[95vw] sm:w-full max-h-[90vh] overflow-y-auto">
+        <DialogHeader className="space-y-2 sm:space-y-3">
+          <DialogTitle className="flex items-center gap-2 text-lg sm:text-xl">
+            <Shield className="h-4 w-4 sm:h-5 sm:w-5" />
             Assign Custom Role
           </DialogTitle>
-          <DialogDescription>
+          <DialogDescription className="text-sm sm:text-base">
             Assign custom permissions to {staff?.name}. 
             Select modules and their specific permissions.
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-6">
+        <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6">
           {isLoading && (
-            <div className="space-y-4">
+            <div className="space-y-3 sm:space-y-4">
               <Skeleton className="h-4 w-full" />
               <Skeleton className="h-32 w-full" />
             </div>
           )}
 
           {hasError && (
-            <div className="text-red-500 text-sm">
+            <div className="text-red-500 text-xs sm:text-sm">
               Failed to load modules and permissions. Please try again.
             </div>
           )}
@@ -245,31 +245,31 @@ export function AssignCustomRoleDialog({
           {!isLoading && !hasError && (
             <>
               {/* Module Selection */}
-              <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <Label className="text-base font-medium">Modules & Permissions</Label>
+              <div className="space-y-3 sm:space-y-4">
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-0">
+                  <Label className="text-sm sm:text-base font-medium">Modules & Permissions</Label>
                   <div className="relative">
                     <Button
                       type="button"
                       variant="outline"
                       size="sm"
                       onClick={() => setShowModuleSelect(!showModuleSelect)}
-                      className="flex items-center gap-2"
+                      className="flex items-center gap-2 w-full sm:w-auto h-9 sm:h-10 text-xs sm:text-sm"
                     >
-                      <Plus className="h-4 w-4" />
+                      <Plus className="h-3 w-3 sm:h-4 sm:w-4" />
                       Add Module
                     </Button>
                     
                     {showModuleSelect && (
-                      <div className="absolute top-full mt-2 right-0 z-50 w-64 bg-white border rounded-md shadow-lg">
+                      <div className="absolute top-full mt-2 right-0 z-50 w-full sm:w-64 bg-white border rounded-md shadow-lg">
                         <Select onValueChange={(value) => handleAddModule(parseInt(value))}>
-                          <SelectTrigger className="w-full">
+                          <SelectTrigger className="w-full h-9 sm:h-10 text-xs sm:text-sm">
                             <SelectValue placeholder="Select a module" />
                           </SelectTrigger>
                           <SelectContent>
                             {getAvailableModules().map((module) => (
                               <SelectItem key={module.id} value={module.id.toString()}>
-                                {module.moduleName}
+                                <span className="text-xs sm:text-sm">{module.moduleName}</span>
                               </SelectItem>
                             ))}
                           </SelectContent>
@@ -280,36 +280,36 @@ export function AssignCustomRoleDialog({
                 </div>
 
                 {formData.modules.length === 0 && (
-                  <div className="text-center py-8 text-gray-500">
+                  <div className="text-center py-6 sm:py-8 text-gray-500 text-sm sm:text-base">
                     No modules selected. Click &quot;Add Module&quot; to get started.
                   </div>
                 )}
 
                 {/* Selected Modules */}
-                <div className="space-y-4">
+                <div className="space-y-3 sm:space-y-4">
                   {formData.modules.map((moduleItem) => (
                     <Card key={moduleItem.id} className="border">
-                      <CardHeader className="pb-3">
+                      <CardHeader className="pb-2 sm:pb-3 px-3 sm:px-6 pt-3 sm:pt-6">
                         <div className="flex items-center justify-between">
-                          <CardTitle className="text-lg flex items-center gap-2">
-                            <Settings className="h-5 w-5" />
-                            {getModuleName(moduleItem.id)}
+                          <CardTitle className="text-base sm:text-lg flex items-center gap-2">
+                            <Settings className="h-4 w-4 sm:h-5 sm:w-5" />
+                            <span className="truncate">{getModuleName(moduleItem.id)}</span>
                           </CardTitle>
                           <Button
                             type="button"
                             variant="ghost"
                             size="sm"
                             onClick={() => handleRemoveModule(moduleItem.id)}
-                            className="text-red-500 hover:text-red-700"
+                            className="text-red-500 hover:text-red-700 h-8 w-8 sm:h-9 sm:w-9 p-0"
                           >
-                            <Trash2 className="h-4 w-4" />
+                            <Trash2 className="h-3 w-3 sm:h-4 sm:w-4" />
                           </Button>
                         </div>
                       </CardHeader>
-                      <CardContent>
-                        <div className="space-y-3">
-                          <Label className="text-sm font-medium">Permissions</Label>
-                          <div className="grid grid-cols-2 gap-3">
+                      <CardContent className="px-3 sm:px-6 pb-3 sm:pb-6">
+                        <div className="space-y-2 sm:space-y-3">
+                          <Label className="text-xs sm:text-sm font-medium">Permissions</Label>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3">
                             {permissionsData?.data.map((permission) => (
                               <div key={permission.id} className="flex items-center space-x-2">
                                 <Checkbox
@@ -318,10 +318,11 @@ export function AssignCustomRoleDialog({
                                   onCheckedChange={(checked) =>
                                     handlePermissionChange(moduleItem.id, permission.id, !!checked)
                                   }
+                                  className="h-4 w-4 sm:h-5 sm:w-5"
                                 />
                                 <Label
                                   htmlFor={`${moduleItem.id}-${permission.id}`}
-                                  className="text-sm font-normal cursor-pointer"
+                                  className="text-xs sm:text-sm font-normal cursor-pointer leading-tight"
                                 >
                                   {permission.permissionName}
                                 </Label>
@@ -346,18 +347,20 @@ export function AssignCustomRoleDialog({
             </>
           )}
 
-          <DialogFooter>
+          <DialogFooter className="flex-col-reverse sm:flex-row gap-2 sm:gap-0 pt-4 sm:pt-6">
             <Button
               type="button"
               variant="outline"
               onClick={() => handleOpenChange(false)}
               disabled={assignMutation.isPending}
+              className="w-full sm:w-auto h-10 sm:h-11 text-sm sm:text-base"
             >
               Cancel
             </Button>
             <Button
               type="submit"
               disabled={assignMutation.isPending || isLoading || hasError}
+              className="w-full sm:w-auto h-10 sm:h-11 text-sm sm:text-base"
             >
               {assignMutation.isPending ? "Assigning..." : "Assign Custom Role"}
             </Button>

@@ -5,6 +5,8 @@ export interface Staff {
   accountStatus: "Active" | "Pending" | "Inactive" | "Suspended";
   mobile: string;
   joinDate: string;
+  assignedBrandId?: string;
+  assignedBranchId?: number;
 }
 
 export interface Permission {
@@ -117,6 +119,24 @@ export interface StaffApiResponse {
 
 export interface SingleStaffApiResponse {
   data: Staff;
+  timestamp: string;
+  success: boolean;
+  hasError: boolean;
+  messages: string[];
+  code: number;
+  paginated: boolean;
+}
+
+// Reset Password interfaces
+export type ResetPasswordChannel = "Sms" | "WhatsApp";
+
+export interface ResetPasswordRequest {
+  staffId: string;
+  channel: ResetPasswordChannel;
+}
+
+export interface ResetPasswordResponse {
+  data: null;
   timestamp: string;
   success: boolean;
   hasError: boolean;

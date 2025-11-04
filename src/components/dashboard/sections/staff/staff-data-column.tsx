@@ -57,6 +57,44 @@ export const createStaffColumns = (
     },
   },
   {
+    accessorKey: "assignedBrandId",
+    header: "Assigned Brand",
+    cell: ({ row }) => {
+      const brandId = row.getValue("assignedBrandId") as string;
+      return (
+        <div className="min-w-0 max-w-[150px]">
+          {brandId ? (
+            <Badge variant="outline" className="text-xs">
+              <Building2 className="mr-1 h-3 w-3" />
+              {brandId.split('@')[0] || brandId}
+            </Badge>
+          ) : (
+            <span className="text-xs text-muted-foreground">Not assigned</span>
+          )}
+        </div>
+      );
+    },
+  },
+  {
+    accessorKey: "assignedBranchId",
+    header: "Assigned Branch",
+    cell: ({ row }) => {
+      const branchId = row.getValue("assignedBranchId") as number;
+      return (
+        <div className="min-w-0 max-w-[120px]">
+          {branchId ? (
+            <Badge variant="outline" className="text-xs">
+              <MapPin className="mr-1 h-3 w-3" />
+              Branch {branchId}
+            </Badge>
+          ) : (
+            <span className="text-xs text-muted-foreground">Not assigned</span>
+          )}
+        </div>
+      );
+    },
+  },
+  {
     accessorKey: "email",
     header: ({ column }) => {
       return (
