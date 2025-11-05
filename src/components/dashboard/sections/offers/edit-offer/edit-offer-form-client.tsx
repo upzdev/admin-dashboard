@@ -16,9 +16,21 @@ import apiClient from "@/lib/axios";
 import { toast } from "sonner";
 
 const STEPS = [
-  { id: 1, title: "Basic Information", description: "Offer details and settings" },
-  { id: 2, title: "Banner Upload", description: "Upload offer banner (optional)" },
-  { id: 3, title: "Branch Assignment", description: "Select branches for this offer" },
+  {
+    id: 1,
+    title: "Basic Information",
+    description: "Offer details and settings",
+  },
+  {
+    id: 2,
+    title: "Banner Upload",
+    description: "Upload offer banner (optional)",
+  },
+  {
+    id: 3,
+    title: "Branch Assignment",
+    description: "Select branches for this offer",
+  },
 ];
 
 interface EditOfferFormClientProps {
@@ -31,9 +43,13 @@ export function EditOfferFormClient({ offerId }: EditOfferFormClientProps) {
   const [currentStep, setCurrentStep] = useState(1);
   const [isLoading, setIsLoading] = useState(false);
   const [isStepValid, setIsStepValid] = useState(false);
-  const [stepValidationTrigger, setStepValidationTrigger] = useState<(() => boolean) | null>(null);
+  const [stepValidationTrigger, setStepValidationTrigger] = useState<
+    (() => boolean) | null
+  >(null);
   const [isLoadingOffer, setIsLoadingOffer] = useState(true);
-  const [existingBannerUrl, setExistingBannerUrl] = useState<string | undefined>(); // Store existing banner URL
+  const [existingBannerUrl, setExistingBannerUrl] = useState<
+    string | undefined
+  >(); // Store existing banner URL
   const [existingBrandName, setExistingBrandName] = useState<string>("");
 
   const [formData, setFormData] = useState<OfferFormData>({
@@ -55,7 +71,7 @@ export function EditOfferFormClient({ offerId }: EditOfferFormClientProps) {
       try {
         setIsLoadingOffer(true);
         const response = await apiClient.get("/offer/fetchAll");
-        
+
         if (response.data.hasError) {
           toast.error("Failed to load offer data");
           router.push(`/${locale}/dashboard/offers`);
@@ -64,8 +80,10 @@ export function EditOfferFormClient({ offerId }: EditOfferFormClientProps) {
 
         // Find the specific offer by ID
         const offers: ApiOfferItem[] = response.data.data;
-        const offerData = offers.find((offer: ApiOfferItem) => offer.id === parseInt(offerId));
-        
+        const offerData = offers.find(
+          (offer: ApiOfferItem) => offer.id === parseInt(offerId),
+        );
+
         if (!offerData) {
           toast.error("Offer not found");
           router.push(`/${locale}/dashboard/offers`);
@@ -78,7 +96,7 @@ export function EditOfferFormClient({ offerId }: EditOfferFormClientProps) {
           offerDesc: offerData.offerTitle || "",
           offerTypeId: 1, // Default since API doesn't return this
           brandId: offerData.brand || "",
-          expiry: offerData.expiry ? offerData.expiry.split('T')[0] : "",
+          expiry: offerData.expiry ? offerData.expiry.split("T")[0] : "",
           target: offerData.target === "All" ? 0 : 1,
           voucherCount: offerData.remainingCount || 0,
           selectedBranchIds: [], // Will be loaded separately if needed
@@ -106,7 +124,10 @@ export function EditOfferFormClient({ offerId }: EditOfferFormClientProps) {
     loadOfferData();
   }, [offerId, router, locale]);
 
-  const handleStepValidation = (isValid: boolean, validationTrigger?: () => boolean) => {
+  const handleStepValidation = (
+    isValid: boolean,
+    validationTrigger?: () => boolean,
+  ) => {
     console.log("🎯 Step validation:", { currentStep, isValid });
     setIsStepValid(isValid);
     if (validationTrigger) {
@@ -130,7 +151,7 @@ export function EditOfferFormClient({ offerId }: EditOfferFormClientProps) {
         return; // Don't proceed if validation fails
       }
     }
-    
+
     if (!canProceed()) return;
 
     if (currentStep === 1) {
@@ -138,7 +159,7 @@ export function EditOfferFormClient({ offerId }: EditOfferFormClientProps) {
       setIsLoading(true);
       try {
         console.log("🚀 Updating offer with data:", formData);
-        
+
         // Transform formData to match API payload structure
         const payload = {
           offerId: parseInt(offerId),
@@ -155,37 +176,46 @@ export function EditOfferFormClient({ offerId }: EditOfferFormClientProps) {
         console.log("📤 API Payload:", payload);
 
         const response = await apiClient.put("/offer/edit-offers", payload);
-        
+
         console.log("📥 API Response:", response.data);
-        
+
         // Check for API errors in response
         if (response.data.hasError || !response.data.success) {
-          const errorMessages = response.data.messages || ["Unknown error occurred"];
+          const errorMessages = response.data.messages || [
+            "Unknown error occurred",
+          ];
           console.error("❌ API returned error:", errorMessages);
           toast.error(`Failed to update offer: ${errorMessages.join(", ")}`);
           return; // Don't proceed to next step
         }
-        
+
         console.log("✅ Offer updated successfully:", response.data);
         toast.success("Offer updated successfully!");
-        
+
         // Move to next step only if no errors
         setCurrentStep(currentStep + 1);
         setIsStepValid(false); // Reset validation for next step
-        
       } catch (error: unknown) {
         console.error("❌ Error updating offer:", error);
-        
+
         // Handle different types of errors
-        if (error && typeof error === 'object' && 'response' in error) {
-          const axiosError = error as { response?: { data?: { messages?: string[] | string; message?: string } } };
+        if (error && typeof error === "object" && "response" in error) {
+          const axiosError = error as {
+            response?: {
+              data?: { messages?: string[] | string; message?: string };
+            };
+          };
           if (axiosError.response?.data?.messages) {
-            const errorMessages = Array.isArray(axiosError.response.data.messages) 
-              ? axiosError.response.data.messages 
+            const errorMessages = Array.isArray(
+              axiosError.response.data.messages,
+            )
+              ? axiosError.response.data.messages
               : [axiosError.response.data.messages];
             toast.error(`Failed to update offer: ${errorMessages.join(", ")}`);
           } else if (axiosError.response?.data?.message) {
-            toast.error(`Failed to update offer: ${axiosError.response.data.message}`);
+            toast.error(
+              `Failed to update offer: ${axiosError.response.data.message}`,
+            );
           } else {
             toast.error("Failed to update offer. Please try again.");
           }
@@ -194,7 +224,7 @@ export function EditOfferFormClient({ offerId }: EditOfferFormClientProps) {
         } else {
           toast.error("Failed to update offer. Please try again.");
         }
-        
+
         return; // Don't proceed to next step on error
       } finally {
         setIsLoading(false);
@@ -230,7 +260,7 @@ export function EditOfferFormClient({ offerId }: EditOfferFormClientProps) {
           setIsLoading(false);
         }
       }
-      
+
       // Redirect to offers list after completion
       toast.success("Offer updated successfully!");
       router.push(`/${locale}/dashboard/offers`);
@@ -280,9 +310,9 @@ export function EditOfferFormClient({ offerId }: EditOfferFormClientProps) {
 
   if (isLoadingOffer) {
     return (
-      <div className="flex items-center justify-center min-h-[400px]">
+      <div className="flex min-h-[400px] items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
+          <div className="border-primary mx-auto mb-4 h-8 w-8 animate-spin rounded-full border-b-2"></div>
           <p className="text-muted-foreground">Loading offer data...</p>
         </div>
       </div>
@@ -290,14 +320,14 @@ export function EditOfferFormClient({ offerId }: EditOfferFormClientProps) {
   }
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
+    <div className="mx-auto max-w-4xl space-y-6">
       {/* Progress Steps */}
       <Card>
         <CardHeader>
           <div className="flex items-center justify-between">
             <div>
               <CardTitle className="text-lg">Edit Offer Progress</CardTitle>
-              <p className="text-sm text-muted-foreground">
+              <p className="text-muted-foreground text-sm">
                 Step {currentStep} of {STEPS.length}
               </p>
             </div>
@@ -311,7 +341,7 @@ export function EditOfferFormClient({ offerId }: EditOfferFormClientProps) {
             {STEPS.map((step, index) => (
               <div key={step.id} className="flex items-center space-x-2">
                 <div
-                  className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium ${
+                  className={`flex h-8 w-8 items-center justify-center rounded-full text-sm font-medium ${
                     currentStep >= step.id
                       ? "bg-primary text-primary-foreground"
                       : "bg-muted text-muted-foreground"
@@ -321,10 +351,12 @@ export function EditOfferFormClient({ offerId }: EditOfferFormClientProps) {
                 </div>
                 <div className="hidden sm:block">
                   <p className="text-sm font-medium">{step.title}</p>
-                  <p className="text-xs text-muted-foreground">{step.description}</p>
+                  <p className="text-muted-foreground text-xs">
+                    {step.description}
+                  </p>
                 </div>
                 {index < STEPS.length - 1 && (
-                  <div className="w-8 h-px bg-border hidden sm:block" />
+                  <div className="bg-border hidden h-px w-8 sm:block" />
                 )}
               </div>
             ))}
@@ -334,9 +366,7 @@ export function EditOfferFormClient({ offerId }: EditOfferFormClientProps) {
 
       {/* Current Step Content */}
       <Card>
-        <CardContent className="p-6">
-          {renderCurrentStep()}
-        </CardContent>
+        <CardContent className="p-6">{renderCurrentStep()}</CardContent>
       </Card>
 
       {/* Navigation */}
@@ -346,23 +376,22 @@ export function EditOfferFormClient({ offerId }: EditOfferFormClientProps) {
           onClick={handlePrevious}
           disabled={currentStep === 1 || isLoading}
         >
-          <ChevronLeft className="w-4 h-4 mr-2" />
+          <ChevronLeft className="mr-2 h-4 w-4" />
           Previous
         </Button>
-        
-        <Button
-          onClick={handleNext}
-          disabled={!canProceed() || isLoading}
-        >
+
+        <Button onClick={handleNext} disabled={!canProceed() || isLoading}>
           {isLoading ? (
             <>
-              <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2" />
+              <div className="mr-2 h-4 w-4 animate-spin rounded-full border-b-2 border-white" />
               {currentStep === 1 ? "Updating..." : "Processing..."}
             </>
           ) : (
             <>
               {currentStep === STEPS.length ? "Complete" : "Next"}
-              {currentStep < STEPS.length && <ChevronRight className="w-4 h-4 ml-2" />}
+              {currentStep < STEPS.length && (
+                <ChevronRight className="ml-2 h-4 w-4" />
+              )}
             </>
           )}
         </Button>

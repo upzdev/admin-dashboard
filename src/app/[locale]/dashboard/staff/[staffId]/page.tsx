@@ -3,30 +3,36 @@
 import { useParams, useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Separator } from "@/components/ui/separator";
-import { 
-  ArrowLeft, 
-  Calendar, 
-  Mail, 
-  Phone, 
-  User, 
-  IdCard, 
-  Shield, 
+import {
+  ArrowLeft,
+  Calendar,
+  Mail,
+  Phone,
+  User,
+  IdCard,
+  Shield,
   Settings,
   Eye,
-  Plus
+  Plus,
 } from "lucide-react";
 import { format, parseISO } from "date-fns";
 import { toast } from "sonner";
 import apiClient from "@/lib/axios";
-import { 
-  Staff, 
-  SingleStaffApiResponse, 
-  StaffRolesApiResponse, 
-  StaffWithRoles 
+import {
+  Staff,
+  SingleStaffApiResponse,
+  StaffRolesApiResponse,
+  StaffWithRoles,
 } from "@/types/staff";
 
 export default function StaffDetailsPage() {
@@ -35,34 +41,50 @@ export default function StaffDetailsPage() {
   const staffId = params.staffId as string;
 
   // Fetch basic staff information
-  const { data: staffDetails, isLoading: isLoadingStaff, error: staffError } = useQuery({
+  const {
+    data: staffDetails,
+    isLoading: isLoadingStaff,
+    error: staffError,
+  } = useQuery({
     queryKey: ["staff-details", staffId],
     queryFn: async (): Promise<Staff | null> => {
       if (!staffId) return null;
-      
-      const response = await apiClient.get<SingleStaffApiResponse>(`/staff/by-id/${staffId}`);
-      
+
+      const response = await apiClient.get<SingleStaffApiResponse>(
+        `/staff/by-id/${staffId}`,
+      );
+
       if (response.data.hasError) {
-        throw new Error(response.data.messages?.join(", ") || "Failed to fetch staff details");
+        throw new Error(
+          response.data.messages?.join(", ") || "Failed to fetch staff details",
+        );
       }
-      
+
       return response.data.data;
     },
     enabled: !!staffId,
   });
 
   // Fetch staff roles
-  const { data: staffRoles, isLoading: isLoadingRoles, error: rolesError } = useQuery({
+  const {
+    data: staffRoles,
+    isLoading: isLoadingRoles,
+    error: rolesError,
+  } = useQuery({
     queryKey: ["staff-roles", staffId],
     queryFn: async (): Promise<StaffWithRoles | null> => {
       if (!staffId) return null;
-      
-      const response = await apiClient.get<StaffRolesApiResponse>(`/staff/roles/${staffId}`);
-      
+
+      const response = await apiClient.get<StaffRolesApiResponse>(
+        `/staff/roles/${staffId}`,
+      );
+
       if (response.data.hasError) {
-        throw new Error(response.data.messages?.join(", ") || "Failed to fetch staff roles");
+        throw new Error(
+          response.data.messages?.join(", ") || "Failed to fetch staff roles",
+        );
       }
-      
+
       return response.data.data;
     },
     enabled: !!staffId,
@@ -70,7 +92,9 @@ export default function StaffDetailsPage() {
 
   // Handle errors
   if (staffError) {
-    toast.error((staffError as Error).message || "Failed to load staff details");
+    toast.error(
+      (staffError as Error).message || "Failed to load staff details",
+    );
   }
 
   if (rolesError) {
@@ -108,7 +132,7 @@ export default function StaffDetailsPage() {
   const isLoading = isLoadingStaff || isLoadingRoles;
 
   return (
-    <div className="container mx-auto py-6 space-y-6">
+    <div className="container mx-auto space-y-6 py-6">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
@@ -162,13 +186,11 @@ export default function StaffDetailsPage() {
                 <User className="h-5 w-5" />
                 Basic Information
               </CardTitle>
-              <CardDescription>
-                Personal and contact details
-              </CardDescription>
+              <CardDescription>Personal and contact details</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-2">
-                <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                <div className="text-muted-foreground flex items-center gap-2 text-sm">
                   <User className="h-4 w-4" />
                   <span>Full Name</span>
                 </div>
@@ -179,7 +201,7 @@ export default function StaffDetailsPage() {
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <div className="text-muted-foreground flex items-center gap-2 text-sm">
                     <IdCard className="h-4 w-4" />
                     <span>Staff ID</span>
                   </div>
@@ -187,11 +209,15 @@ export default function StaffDetailsPage() {
                 </div>
 
                 <div className="space-y-2">
-                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <div className="text-muted-foreground flex items-center gap-2 text-sm">
                     <Settings className="h-4 w-4" />
                     <span>Status</span>
                   </div>
-                  <Badge variant={getStatusVariant(staffDetails?.accountStatus || "")}>
+                  <Badge
+                    variant={getStatusVariant(
+                      staffDetails?.accountStatus || "",
+                    )}
+                  >
                     {staffDetails?.accountStatus}
                   </Badge>
                 </div>
@@ -200,7 +226,7 @@ export default function StaffDetailsPage() {
               <Separator />
 
               <div className="space-y-2">
-                <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                <div className="text-muted-foreground flex items-center gap-2 text-sm">
                   <Mail className="h-4 w-4" />
                   <span>Email Address</span>
                 </div>
@@ -208,7 +234,7 @@ export default function StaffDetailsPage() {
               </div>
 
               <div className="space-y-2">
-                <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                <div className="text-muted-foreground flex items-center gap-2 text-sm">
                   <Phone className="h-4 w-4" />
                   <span>Mobile Number</span>
                 </div>
@@ -216,12 +242,14 @@ export default function StaffDetailsPage() {
               </div>
 
               <div className="space-y-2">
-                <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                <div className="text-muted-foreground flex items-center gap-2 text-sm">
                   <Calendar className="h-4 w-4" />
                   <span>Join Date</span>
                 </div>
                 <p className="text-sm">
-                  {staffDetails?.joinDate ? formatJoinDate(staffDetails.joinDate) : "N/A"}
+                  {staffDetails?.joinDate
+                    ? formatJoinDate(staffDetails.joinDate)
+                    : "N/A"}
                 </p>
               </div>
             </CardContent>
@@ -242,38 +270,55 @@ export default function StaffDetailsPage() {
               {staffRoles?.roles && staffRoles.roles.length > 0 ? (
                 <div className="space-y-4">
                   {staffRoles.roles.map((role) => (
-                    <div key={role.id} className="border rounded-lg p-4 space-y-3">
+                    <div
+                      key={role.id}
+                      className="space-y-3 rounded-lg border p-4"
+                    >
                       <div className="flex items-center justify-between">
                         <Badge variant="outline" className="font-medium">
                           {role.roleName}
                         </Badge>
-                        <span className="text-xs text-muted-foreground">
-                          {role.modules.length} module{role.modules.length !== 1 ? 's' : ''}
+                        <span className="text-muted-foreground text-xs">
+                          {role.modules.length} module
+                          {role.modules.length !== 1 ? "s" : ""}
                         </span>
                       </div>
-                      
+
                       {role.modules.length > 0 && (
                         <div className="space-y-2">
-                          <p className="text-sm font-medium text-muted-foreground">Modules:</p>
+                          <p className="text-muted-foreground text-sm font-medium">
+                            Modules:
+                          </p>
                           <div className="space-y-2">
                             {role.modules.map((module) => (
-                              <div key={module.id} className="bg-muted/50 rounded p-2">
-                                <div className="flex items-center justify-between mb-1">
-                                  <span className="text-sm font-medium">{module.moduleName}</span>
-                                  <span className="text-xs text-muted-foreground">
-                                    {module.permissionResponse.length} permission{module.permissionResponse.length !== 1 ? 's' : ''}
+                              <div
+                                key={module.id}
+                                className="bg-muted/50 rounded p-2"
+                              >
+                                <div className="mb-1 flex items-center justify-between">
+                                  <span className="text-sm font-medium">
+                                    {module.moduleName}
+                                  </span>
+                                  <span className="text-muted-foreground text-xs">
+                                    {module.permissionResponse.length}{" "}
+                                    permission
+                                    {module.permissionResponse.length !== 1
+                                      ? "s"
+                                      : ""}
                                   </span>
                                 </div>
                                 <div className="flex flex-wrap gap-1">
-                                  {module.permissionResponse.map((permission) => (
-                                    <Badge 
-                                      key={permission.id} 
-                                      variant="secondary" 
-                                      className="text-xs"
-                                    >
-                                      {permission.permissionName}
-                                    </Badge>
-                                  ))}
+                                  {module.permissionResponse.map(
+                                    (permission) => (
+                                      <Badge
+                                        key={permission.id}
+                                        variant="secondary"
+                                        className="text-xs"
+                                      >
+                                        {permission.permissionName}
+                                      </Badge>
+                                    ),
+                                  )}
                                 </div>
                               </div>
                             ))}
@@ -284,10 +329,12 @@ export default function StaffDetailsPage() {
                   ))}
                 </div>
               ) : (
-                <div className="text-center py-8 text-muted-foreground">
-                  <Shield className="h-12 w-12 mx-auto mb-2 opacity-50" />
+                <div className="text-muted-foreground py-8 text-center">
+                  <Shield className="mx-auto mb-2 h-12 w-12 opacity-50" />
                   <p>No roles assigned</p>
-                  <p className="text-sm">This staff member has no roles or permissions assigned yet.</p>
+                  <p className="text-sm">
+                    This staff member has no roles or permissions assigned yet.
+                  </p>
                 </div>
               )}
             </CardContent>

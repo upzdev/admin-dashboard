@@ -30,15 +30,24 @@ export function StaffTable() {
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [staffToEdit, setStaffToEdit] = useState<Staff | null>(null);
   const [updateStatusDialogOpen, setUpdateStatusDialogOpen] = useState(false);
-  const [staffToUpdateStatus, setStaffToUpdateStatus] = useState<Staff | null>(null);
+  const [staffToUpdateStatus, setStaffToUpdateStatus] = useState<Staff | null>(
+    null,
+  );
   const [assignBrandDialogOpen, setAssignBrandDialogOpen] = useState(false);
-  const [staffToAssignBrand, setStaffToAssignBrand] = useState<Staff | null>(null);
+  const [staffToAssignBrand, setStaffToAssignBrand] = useState<Staff | null>(
+    null,
+  );
   const [assignBranchDialogOpen, setAssignBranchDialogOpen] = useState(false);
-  const [staffToAssignBranch, setStaffToAssignBranch] = useState<Staff | null>(null);
-  const [assignCustomRoleDialogOpen, setAssignCustomRoleDialogOpen] = useState(false);
-  const [staffToAssignCustomRole, setStaffToAssignCustomRole] = useState<Staff | null>(null);
+  const [staffToAssignBranch, setStaffToAssignBranch] = useState<Staff | null>(
+    null,
+  );
+  const [assignCustomRoleDialogOpen, setAssignCustomRoleDialogOpen] =
+    useState(false);
+  const [staffToAssignCustomRole, setStaffToAssignCustomRole] =
+    useState<Staff | null>(null);
   const [resetPasswordDialogOpen, setResetPasswordDialogOpen] = useState(false);
-  const [staffToResetPassword, setStaffToResetPassword] = useState<Staff | null>(null);
+  const [staffToResetPassword, setStaffToResetPassword] =
+    useState<Staff | null>(null);
   const [addStaffDialogOpen, setAddStaffDialogOpen] = useState(false);
 
   // Action handlers
@@ -84,7 +93,7 @@ export function StaffTable() {
     handleAssignBrand,
     handleAssignBranch,
     handleResetPassword,
-    handleAssignCustomRole
+    handleAssignCustomRole,
   );
 
   return (
@@ -92,7 +101,9 @@ export function StaffTable() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight">Staff Management</h2>
+          <h2 className="text-2xl font-bold tracking-tight">
+            Staff Management
+          </h2>
           <p className="text-muted-foreground">
             Manage your staff members and their permissions
           </p>
@@ -124,9 +135,9 @@ export function StaffTable() {
       />
 
       {/* Assign Brand Dialog */}
-      <AssignBrandDialog 
-        open={assignBrandDialogOpen} 
-        onOpenChange={setAssignBrandDialogOpen} 
+      <AssignBrandDialog
+        open={assignBrandDialogOpen}
+        onOpenChange={setAssignBrandDialogOpen}
         staff={staffToAssignBrand}
         onSuccess={() => {
           // Refresh staff data after successful assignment
@@ -135,9 +146,9 @@ export function StaffTable() {
       />
 
       {/* Assign Branch Dialog */}
-      <AssignBranchDialog 
-        open={assignBranchDialogOpen} 
-        onOpenChange={setAssignBranchDialogOpen} 
+      <AssignBranchDialog
+        open={assignBranchDialogOpen}
+        onOpenChange={setAssignBranchDialogOpen}
         staff={staffToAssignBranch}
         onSuccess={() => {
           // Refresh staff data after successful assignment
@@ -146,29 +157,29 @@ export function StaffTable() {
       />
 
       {/* Assign Custom Role Dialog */}
-      <AssignCustomRoleDialog 
-        open={assignCustomRoleDialogOpen} 
-        onOpenChange={setAssignCustomRoleDialogOpen} 
+      <AssignCustomRoleDialog
+        open={assignCustomRoleDialogOpen}
+        onOpenChange={setAssignCustomRoleDialogOpen}
         staff={staffToAssignCustomRole}
       />
 
       {/* Add Staff Dialog */}
-      <AddStaffDialog 
-        open={addStaffDialogOpen} 
-        onOpenChange={setAddStaffDialogOpen} 
+      <AddStaffDialog
+        open={addStaffDialogOpen}
+        onOpenChange={setAddStaffDialogOpen}
       />
 
       {/* Edit Staff Dialog */}
-      <EditStaffDialog 
-        open={editDialogOpen} 
-        onOpenChange={setEditDialogOpen} 
+      <EditStaffDialog
+        open={editDialogOpen}
+        onOpenChange={setEditDialogOpen}
         staff={staffToEdit}
       />
 
       {/* Reset Password Dialog */}
-      <ResetPasswordDialog 
-        open={resetPasswordDialogOpen} 
-        onOpenChange={setResetPasswordDialogOpen} 
+      <ResetPasswordDialog
+        open={resetPasswordDialogOpen}
+        onOpenChange={setResetPasswordDialogOpen}
         staff={staffToResetPassword}
       />
 

@@ -12,7 +12,14 @@ import {
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
-import { MoreHorizontal, Eye, Edit, MapPin, Trash2, Settings } from "lucide-react";
+import {
+  MoreHorizontal,
+  Eye,
+  Edit,
+  MapPin,
+  Trash2,
+  Settings,
+} from "lucide-react";
 
 export const createBranchColumns = (
   onView?: (branchId: number) => void,
@@ -25,28 +32,26 @@ export const createBranchColumns = (
 
   // Brand logo and name (only for super-admin viewing multiple brands)
   if (showBrandInfo) {
-    columns.push(
-      {
-        accessorKey: "brandLogo",
-        header: "Brand",
-        cell: ({ row }) => {
-          const logoUrl = row.getValue<string>("brandLogo");
-          const brandName = row.original.brandName;
+    columns.push({
+      accessorKey: "brandLogo",
+      header: "Brand",
+      cell: ({ row }) => {
+        const logoUrl = row.getValue<string>("brandLogo");
+        const brandName = row.original.brandName;
 
-          return (
-            <div className="flex items-center gap-2">
-              <Avatar className="h-8 w-8">
-                <AvatarImage src={logoUrl || undefined} alt={brandName} />
-                <AvatarFallback>
-                  {brandName?.slice(0, 2).toUpperCase() || "BR"}
-                </AvatarFallback>
-              </Avatar>
-              <span className="font-medium">{brandName}</span>
-            </div>
-          );
-        },
+        return (
+          <div className="flex items-center gap-2">
+            <Avatar className="h-8 w-8">
+              <AvatarImage src={logoUrl || undefined} alt={brandName} />
+              <AvatarFallback>
+                {brandName?.slice(0, 2).toUpperCase() || "BR"}
+              </AvatarFallback>
+            </Avatar>
+            <span className="font-medium">{brandName}</span>
+          </div>
+        );
       },
-    );
+    });
   }
 
   // Branch name
@@ -72,7 +77,7 @@ export const createBranchColumns = (
       const location = row.original.branchLocation;
       return (
         <div className="flex items-start gap-1">
-          <MapPin className="mt-0.5 h-4 w-4 text-muted-foreground" />
+          <MapPin className="text-muted-foreground mt-0.5 h-4 w-4" />
           <div className="flex flex-col">
             <span className="text-sm">
               {location.street}, {location.buildingNo}
@@ -169,7 +174,9 @@ export const createBranchColumns = (
                 </DropdownMenuItem>
               )}
               {onChangeStatus && (
-                <DropdownMenuItem onClick={() => onChangeStatus(branch.branchId)}>
+                <DropdownMenuItem
+                  onClick={() => onChangeStatus(branch.branchId)}
+                >
                   <Settings className="mr-2 h-4 w-4" />
                   Change Status
                 </DropdownMenuItem>
@@ -177,7 +184,7 @@ export const createBranchColumns = (
               {onDelete && (
                 <>
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem 
+                  <DropdownMenuItem
                     onClick={() => onDelete(branch)}
                     className="text-destructive"
                   >

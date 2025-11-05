@@ -195,11 +195,11 @@ export default function EditBrandForm({ brandId }: EditBrandFormProps) {
         // Update logo and/or banner if changed
         if (formData.logo || formData.banner) {
           const imageFormData = new FormData();
-          
+
           if (formData.logo) {
             imageFormData.append("logo", formData.logo);
           }
-          
+
           if (formData.banner) {
             imageFormData.append("banner", formData.banner);
           }
@@ -257,7 +257,7 @@ export default function EditBrandForm({ brandId }: EditBrandFormProps) {
           if (contractsResponse.data?.hasError === true) {
             throw new Error(
               contractsResponse.data.messages?.[0] ||
-              "Failed to update contracts",
+                "Failed to update contracts",
             );
           }
         }

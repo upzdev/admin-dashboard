@@ -146,7 +146,13 @@ export interface ResetPasswordResponse {
 }
 
 export interface StaffActionType {
-  type: "edit" | "update-status" | "assign-brand" | "assign-branch" | "reset-password" | "view";
+  type:
+    | "edit"
+    | "update-status"
+    | "assign-brand"
+    | "assign-branch"
+    | "reset-password"
+    | "view";
   label: string;
   icon?: string;
   variant?: "default" | "destructive";

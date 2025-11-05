@@ -32,7 +32,14 @@ interface CreateBranchDialogProps {
   brandId?: string;
 }
 
-type DayOfWeek = "MONDAY" | "TUESDAY" | "WEDNESDAY" | "THURSDAY" | "FRIDAY" | "SATURDAY" | "SUNDAY";
+type DayOfWeek =
+  | "MONDAY"
+  | "TUESDAY"
+  | "WEDNESDAY"
+  | "THURSDAY"
+  | "FRIDAY"
+  | "SATURDAY"
+  | "SUNDAY";
 
 interface WorkingPeriod {
   dayOfWeek: DayOfWeek;
@@ -56,7 +63,13 @@ interface CreateBranchData {
 }
 
 const DAYS_OF_WEEK: DayOfWeek[] = [
-  "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"
+  "MONDAY",
+  "TUESDAY",
+  "WEDNESDAY",
+  "THURSDAY",
+  "FRIDAY",
+  "SATURDAY",
+  "SUNDAY",
 ];
 
 export function CreateBranchDialog({
@@ -66,14 +79,16 @@ export function CreateBranchDialog({
   brandId,
 }: CreateBranchDialogProps) {
   const user = useAuthStore((state) => state.user);
-  
+
   // Determine if user is super-admin
   const isSuperAdmin = useMemo(() => {
     return user?.roles.some((role) => role === "SUPER-ADMIN") || false;
   }, [user?.roles]);
 
   // State for selected brand (for super-admin users)
-  const [selectedBrandId, setSelectedBrandId] = useState<string | null>(brandId || null);
+  const [selectedBrandId, setSelectedBrandId] = useState<string | null>(
+    brandId || null,
+  );
 
   const [formData, setFormData] = useState<CreateBranchData>({
     branchName: "",
@@ -100,22 +115,20 @@ export function CreateBranchDialog({
   const createMutation = useMutation({
     mutationFn: async (data: CreateBranchData) => {
       // Determine endpoint based on user role
-      const endpoint = isSuperAdmin 
-        ? `/branch/${selectedBrandId}` 
-        : `/branch`;
+      const endpoint = isSuperAdmin ? `/branch/${selectedBrandId}` : `/branch`;
 
       console.log("Creating branch with:", {
         isSuperAdmin,
         selectedBrandId,
         endpoint,
-        data
+        data,
       });
 
       const response = await apiClient.post(endpoint, data);
 
       if (response.data?.hasError === true) {
         throw new Error(
-          response.data.messages?.[0] || "Failed to create branch"
+          response.data.messages?.[0] || "Failed to create branch",
         );
       }
 
@@ -185,7 +198,9 @@ export function CreateBranchDialog({
         return;
       }
       if (period.timeFrom >= period.timeTo) {
-        toast.error("Start time must be before end time for all working periods");
+        toast.error(
+          "Start time must be before end time for all working periods",
+        );
         return;
       }
     }
@@ -271,11 +286,15 @@ export function CreateBranchDialog({
     }));
   };
 
-  const updateWorkingPeriod = (index: number, field: keyof WorkingPeriod, value: string) => {
+  const updateWorkingPeriod = (
+    index: number,
+    field: keyof WorkingPeriod,
+    value: string,
+  ) => {
     setFormData((prev) => ({
       ...prev,
       workingPeriods: prev.workingPeriods.map((period, i) =>
-        i === index ? { ...period, [field]: value } : period
+        i === index ? { ...period, [field]: value } : period,
       ),
     }));
   };
@@ -289,7 +308,7 @@ export function CreateBranchDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="w-[95vw] max-w-3xl sm:max-w-3xl max-h-[90vh] overflow-y-auto mx-4">
+      <DialogContent className="mx-4 max-h-[90vh] w-[95vw] max-w-3xl overflow-y-auto sm:max-w-3xl">
         <DialogHeader>
           <DialogTitle>Create New Branch</DialogTitle>
           <DialogDescription>
@@ -313,7 +332,7 @@ export function CreateBranchDialog({
             {/* Basic Information */}
             <div className="space-y-4">
               <h4 className="font-medium">Basic Information</h4>
-              
+
               <div className="space-y-2">
                 <Label htmlFor="branchName">Branch Name *</Label>
                 <Input
@@ -337,18 +356,27 @@ export function CreateBranchDialog({
                   onClick={addWorkingPeriod}
                   disabled={createMutation.isPending}
                 >
-                  <Plus className="h-4 w-4 mr-2" />
+                  <Plus className="mr-2 h-4 w-4" />
                   Add Period
                 </Button>
               </div>
 
               {formData.workingPeriods.map((period, index) => (
-                <div key={index} className="flex flex-col sm:flex-row sm:items-end gap-4 p-4 border rounded-lg">
+                <div
+                  key={index}
+                  className="flex flex-col gap-4 rounded-lg border p-4 sm:flex-row sm:items-end"
+                >
                   <div className="flex-1">
                     <Label className="mb-2">Day of Week</Label>
                     <Select
                       value={period.dayOfWeek}
-                      onValueChange={(value) => updateWorkingPeriod(index, "dayOfWeek", value as DayOfWeek)}
+                      onValueChange={(value) =>
+                        updateWorkingPeriod(
+                          index,
+                          "dayOfWeek",
+                          value as DayOfWeek,
+                        )
+                      }
                       disabled={createMutation.isPending}
                     >
                       <SelectTrigger>
@@ -369,7 +397,9 @@ export function CreateBranchDialog({
                     <Input
                       type="time"
                       value={period.timeFrom}
-                      onChange={(e) => updateWorkingPeriod(index, "timeFrom", e.target.value)}
+                      onChange={(e) =>
+                        updateWorkingPeriod(index, "timeFrom", e.target.value)
+                      }
                       disabled={createMutation.isPending}
                     />
                   </div>
@@ -379,7 +409,9 @@ export function CreateBranchDialog({
                     <Input
                       type="time"
                       value={period.timeTo}
-                      onChange={(e) => updateWorkingPeriod(index, "timeTo", e.target.value)}
+                      onChange={(e) =>
+                        updateWorkingPeriod(index, "timeTo", e.target.value)
+                      }
                       disabled={createMutation.isPending}
                     />
                   </div>
@@ -391,9 +423,9 @@ export function CreateBranchDialog({
                       size="sm"
                       onClick={() => removeWorkingPeriod(index)}
                       disabled={createMutation.isPending}
-                      className="sm:mt-0 mt-2 w-full sm:w-auto"
+                      className="mt-2 w-full sm:mt-0 sm:w-auto"
                     >
-                      <Trash2 className="h-4 w-4 sm:mr-0 mr-2" />
+                      <Trash2 className="mr-2 h-4 w-4 sm:mr-0" />
                       <span className="sm:hidden">Remove Period</span>
                     </Button>
                   )}
@@ -404,7 +436,7 @@ export function CreateBranchDialog({
             {/* Location Information */}
             <div className="space-y-4">
               <h4 className="font-medium">Location Information</h4>
-              
+
               {/* Address Geocoder */}
               <AddressGeocoder
                 onAddressSelect={(addressData) => {
@@ -425,14 +457,16 @@ export function CreateBranchDialog({
                 disabled={createMutation.isPending}
                 placeholder="Search for branch address..."
               />
-              
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <div className="space-y-2">
                   <Label htmlFor="country">Country *</Label>
                   <Input
                     id="country"
                     value={formData.branchLocation.country}
-                    onChange={(e) => handleChange("branchLocation.country", e.target.value)}
+                    onChange={(e) =>
+                      handleChange("branchLocation.country", e.target.value)
+                    }
                     placeholder="Enter country"
                     disabled={createMutation.isPending}
                   />
@@ -443,7 +477,9 @@ export function CreateBranchDialog({
                   <Input
                     id="city"
                     value={formData.branchLocation.city}
-                    onChange={(e) => handleChange("branchLocation.city", e.target.value)}
+                    onChange={(e) =>
+                      handleChange("branchLocation.city", e.target.value)
+                    }
                     placeholder="Enter city"
                     disabled={createMutation.isPending}
                   />
@@ -454,7 +490,9 @@ export function CreateBranchDialog({
                   <Input
                     id="area"
                     value={formData.branchLocation.area}
-                    onChange={(e) => handleChange("branchLocation.area", e.target.value)}
+                    onChange={(e) =>
+                      handleChange("branchLocation.area", e.target.value)
+                    }
                     placeholder="Enter area"
                     disabled={createMutation.isPending}
                   />
@@ -465,7 +503,9 @@ export function CreateBranchDialog({
                   <Input
                     id="street"
                     value={formData.branchLocation.street}
-                    onChange={(e) => handleChange("branchLocation.street", e.target.value)}
+                    onChange={(e) =>
+                      handleChange("branchLocation.street", e.target.value)
+                    }
                     placeholder="Enter street address"
                     disabled={createMutation.isPending}
                   />
@@ -476,7 +516,9 @@ export function CreateBranchDialog({
                   <Input
                     id="buildingNo"
                     value={formData.branchLocation.buildingNo}
-                    onChange={(e) => handleChange("branchLocation.buildingNo", e.target.value)}
+                    onChange={(e) =>
+                      handleChange("branchLocation.buildingNo", e.target.value)
+                    }
                     placeholder="Enter building number"
                     disabled={createMutation.isPending}
                   />
@@ -487,14 +529,19 @@ export function CreateBranchDialog({
                   <Input
                     id="extraAddress"
                     value={formData.branchLocation.extraAddress}
-                    onChange={(e) => handleChange("branchLocation.extraAddress", e.target.value)}
+                    onChange={(e) =>
+                      handleChange(
+                        "branchLocation.extraAddress",
+                        e.target.value,
+                      )
+                    }
                     placeholder="Additional address info (optional)"
                     disabled={createMutation.isPending}
                   />
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <div className="space-y-2">
                   <Label htmlFor="latitude">Latitude *</Label>
                   <Input
@@ -502,7 +549,12 @@ export function CreateBranchDialog({
                     type="number"
                     step="any"
                     value={formData.branchLocation.latitude}
-                    onChange={(e) => handleChange("branchLocation.latitude", parseFloat(e.target.value) || 0)}
+                    onChange={(e) =>
+                      handleChange(
+                        "branchLocation.latitude",
+                        parseFloat(e.target.value) || 0,
+                      )
+                    }
                     placeholder="Enter latitude"
                     disabled={createMutation.isPending}
                     readOnly
@@ -516,7 +568,12 @@ export function CreateBranchDialog({
                     type="number"
                     step="any"
                     value={formData.branchLocation.longitude}
-                    onChange={(e) => handleChange("branchLocation.longitude", parseFloat(e.target.value) || 0)}
+                    onChange={(e) =>
+                      handleChange(
+                        "branchLocation.longitude",
+                        parseFloat(e.target.value) || 0,
+                      )
+                    }
                     placeholder="Enter longitude"
                     disabled={createMutation.isPending}
                     readOnly
@@ -526,7 +583,7 @@ export function CreateBranchDialog({
             </div>
           </div>
 
-          <DialogFooter className="mt-6 flex-col sm:flex-row gap-2 sm:gap-0">
+          <DialogFooter className="mt-6 flex-col gap-2 sm:flex-row sm:gap-0">
             <Button
               type="button"
               variant="outline"
@@ -536,7 +593,11 @@ export function CreateBranchDialog({
             >
               Cancel
             </Button>
-            <Button type="submit" disabled={createMutation.isPending} className="w-full sm:w-auto">
+            <Button
+              type="submit"
+              disabled={createMutation.isPending}
+              className="w-full sm:w-auto"
+            >
               {createMutation.isPending ? "Creating..." : "Create Branch"}
             </Button>
           </DialogFooter>

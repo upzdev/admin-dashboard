@@ -119,13 +119,13 @@ export interface OfferFormData {
   status: number;
   voucherCount: number;
   brandId: string;
-  
+
   // Offer ID from API response (needed for subsequent steps)
   offerId?: number;
-  
+
   // Step 2: Banner
   banner?: File;
-  
+
   // Step 3: Branches
   selectedBranchIds: number[];
 }

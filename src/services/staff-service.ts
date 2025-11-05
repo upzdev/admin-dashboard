@@ -12,7 +12,12 @@ export interface ResetPasswordResponse {
   message: string;
 }
 
-export const resetStaffPassword = async (staffId: string, channel: ResetPasswordChannel): Promise<ResetPasswordResponse> => {
-  const response = await apiClient.get(`/staff/reset-password/${staffId}?channel=${channel}`);
+export const resetStaffPassword = async (
+  staffId: string,
+  channel: ResetPasswordChannel,
+): Promise<ResetPasswordResponse> => {
+  const response = await apiClient.get(
+    `/staff/reset-password/${staffId}?channel=${channel}`,
+  );
   return response.data;
 };

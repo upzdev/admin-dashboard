@@ -76,7 +76,10 @@ export function AddStaffDialog({ open, onOpenChange }: AddStaffDialogProps) {
   // Add staff mutation
   const addStaffMutation = useMutation({
     mutationFn: async (data: AddStaffRequest) => {
-      const response = await apiClient.post<AddStaffApiResponse>("/staff", data);
+      const response = await apiClient.post<AddStaffApiResponse>(
+        "/staff",
+        data,
+      );
       return response.data;
     },
     onSuccess: () => {
@@ -97,7 +100,7 @@ export function AddStaffDialog({ open, onOpenChange }: AddStaffDialogProps) {
       const newRoles = prev.includes(roleId)
         ? prev.filter((id) => id !== roleId)
         : [...prev, roleId];
-      
+
       form.setValue("roles", newRoles);
       return newRoles;
     });
@@ -123,144 +126,167 @@ export function AddStaffDialog({ open, onOpenChange }: AddStaffDialogProps) {
 
   return (
     <Dialog open={open} onOpenChange={handleDialogClose}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-hidden w-[95vw] sm:w-full">
+      <DialogContent className="max-h-[90vh] w-[95vw] max-w-2xl overflow-hidden sm:w-full">
         <DialogHeader className="space-y-2 sm:space-y-3">
-          <DialogTitle className="text-lg sm:text-xl">Add New Staff Member</DialogTitle>
+          <DialogTitle className="text-lg sm:text-xl">
+            Add New Staff Member
+          </DialogTitle>
           <DialogDescription className="text-sm sm:text-base">
-            Fill in the details below to add a new staff member to your organization.
+            Fill in the details below to add a new staff member to your
+            organization.
           </DialogDescription>
         </DialogHeader>
 
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 sm:space-y-6">
-              <div className="max-h-[50vh] sm:max-h-[60vh] overflow-y-auto pr-2 sm:pr-4">
+          <form
+            onSubmit={form.handleSubmit(onSubmit)}
+            className="space-y-4 sm:space-y-6"
+          >
+            <div className="max-h-[50vh] overflow-y-auto pr-2 sm:max-h-[60vh] sm:pr-4">
+              <div className="space-y-3 sm:space-y-4">
+                {/* Staff Details */}
                 <div className="space-y-3 sm:space-y-4">
-                  {/* Staff Details */}
-                  <div className="space-y-3 sm:space-y-4">
-                    <h3 className="text-base sm:text-lg font-medium">Staff Details</h3>
-                    
-                    <FormField
-                      control={form.control}
-                      name="staffName"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel className="text-sm sm:text-base">Staff Name</FormLabel>
-                          <FormControl>
-                            <Input 
-                              placeholder="Enter staff name" 
-                              className="h-10 sm:h-11 text-sm sm:text-base"
-                              {...field} 
-                            />
-                          </FormControl>
-                          <FormMessage className="text-xs sm:text-sm" />
-                        </FormItem>
-                      )}
-                    />
+                  <h3 className="text-base font-medium sm:text-lg">
+                    Staff Details
+                  </h3>
 
-                    <FormField
-                      control={form.control}
-                      name="email"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel className="text-sm sm:text-base">Email Address</FormLabel>
-                          <FormControl>
-                            <Input 
-                              type="email" 
-                              placeholder="Enter email address" 
-                              className="h-10 sm:h-11 text-sm sm:text-base"
-                              {...field} 
-                            />
-                          </FormControl>
-                          <FormMessage className="text-xs sm:text-sm" />
-                        </FormItem>
-                      )}
-                    />
+                  <FormField
+                    control={form.control}
+                    name="staffName"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="text-sm sm:text-base">
+                          Staff Name
+                        </FormLabel>
+                        <FormControl>
+                          <Input
+                            placeholder="Enter staff name"
+                            className="h-10 text-sm sm:h-11 sm:text-base"
+                            {...field}
+                          />
+                        </FormControl>
+                        <FormMessage className="text-xs sm:text-sm" />
+                      </FormItem>
+                    )}
+                  />
 
-                    <FormField
-                      control={form.control}
-                      name="mobile"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel className="text-sm sm:text-base">Mobile Number</FormLabel>
-                          <FormControl>
-                            <Input 
-                              placeholder="Enter mobile number" 
-                              className="h-10 sm:h-11 text-sm sm:text-base"
-                              {...field} 
-                            />
-                          </FormControl>
-                          <FormMessage className="text-xs sm:text-sm" />
-                        </FormItem>
-                      )}
-                    />
-                  </div>
+                  <FormField
+                    control={form.control}
+                    name="email"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="text-sm sm:text-base">
+                          Email Address
+                        </FormLabel>
+                        <FormControl>
+                          <Input
+                            type="email"
+                            placeholder="Enter email address"
+                            className="h-10 text-sm sm:h-11 sm:text-base"
+                            {...field}
+                          />
+                        </FormControl>
+                        <FormMessage className="text-xs sm:text-sm" />
+                      </FormItem>
+                    )}
+                  />
 
-                  <Separator />
+                  <FormField
+                    control={form.control}
+                    name="mobile"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="text-sm sm:text-base">
+                          Mobile Number
+                        </FormLabel>
+                        <FormControl>
+                          <Input
+                            placeholder="Enter mobile number"
+                            className="h-10 text-sm sm:h-11 sm:text-base"
+                            {...field}
+                          />
+                        </FormControl>
+                        <FormMessage className="text-xs sm:text-sm" />
+                      </FormItem>
+                    )}
+                  />
+                </div>
 
-                  {/* Role Selection */}
-                  <div className="space-y-3 sm:space-y-4">
-                    <h3 className="text-base sm:text-lg font-medium">Role Assignment</h3>
-                    
-                    <FormField
-                      control={form.control}
-                      name="roles"
-                      render={() => (
-                        <FormItem>
-                          <FormLabel className="text-sm sm:text-base">Select Roles</FormLabel>
-                          <FormControl>
-                            <div className="space-y-2 sm:space-y-3">
-                              {isLoading && (
-                                <div className="text-xs sm:text-sm text-muted-foreground">
-                                  Loading roles...
-                                </div>
-                              )}
-                              
-                              {hasError && (
-                                <div className="text-xs sm:text-sm text-destructive">
-                                  Failed to load roles. Please try again.
-                                </div>
-                              )}
-                              
-                              {rolesData?.data?.map((role: Role) => (
-                                <div key={role.id} className="flex items-center space-x-2 sm:space-x-3 p-2 sm:p-3 rounded-md hover:bg-muted/50">
-                                  <Checkbox
-                                    id={`role-${role.id}`}
-                                    checked={selectedRoles.includes(role.id)}
-                                    onCheckedChange={() => handleRoleToggle(role.id)}
-                                    className="h-4 w-4 sm:h-5 sm:w-5"
-                                  />
-                                  <label
-                                    htmlFor={`role-${role.id}`}
-                                    className="text-sm sm:text-base font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 cursor-pointer flex-1"
-                                  >
-                                    {role.roleName}
-                                  </label>
-                                </div>
-                              ))}
-                            </div>
-                          </FormControl>
-                          <FormMessage className="text-xs sm:text-sm" />
-                        </FormItem>
-                      )}
-                    />
-                  </div>
+                <Separator />
+
+                {/* Role Selection */}
+                <div className="space-y-3 sm:space-y-4">
+                  <h3 className="text-base font-medium sm:text-lg">
+                    Role Assignment
+                  </h3>
+
+                  <FormField
+                    control={form.control}
+                    name="roles"
+                    render={() => (
+                      <FormItem>
+                        <FormLabel className="text-sm sm:text-base">
+                          Select Roles
+                        </FormLabel>
+                        <FormControl>
+                          <div className="space-y-2 sm:space-y-3">
+                            {isLoading && (
+                              <div className="text-muted-foreground text-xs sm:text-sm">
+                                Loading roles...
+                              </div>
+                            )}
+
+                            {hasError && (
+                              <div className="text-destructive text-xs sm:text-sm">
+                                Failed to load roles. Please try again.
+                              </div>
+                            )}
+
+                            {rolesData?.data?.map((role: Role) => (
+                              <div
+                                key={role.id}
+                                className="hover:bg-muted/50 flex items-center space-x-2 rounded-md p-2 sm:space-x-3 sm:p-3"
+                              >
+                                <Checkbox
+                                  id={`role-${role.id}`}
+                                  checked={selectedRoles.includes(role.id)}
+                                  onCheckedChange={() =>
+                                    handleRoleToggle(role.id)
+                                  }
+                                  className="h-4 w-4 sm:h-5 sm:w-5"
+                                />
+                                <label
+                                  htmlFor={`role-${role.id}`}
+                                  className="flex-1 cursor-pointer text-sm leading-none font-medium peer-disabled:cursor-not-allowed peer-disabled:opacity-70 sm:text-base"
+                                >
+                                  {role.roleName}
+                                </label>
+                              </div>
+                            ))}
+                          </div>
+                        </FormControl>
+                        <FormMessage className="text-xs sm:text-sm" />
+                      </FormItem>
+                    )}
+                  />
                 </div>
               </div>
+            </div>
 
-            <DialogFooter className="flex-col-reverse sm:flex-row gap-2 sm:gap-0 pt-4 sm:pt-6">
+            <DialogFooter className="flex-col-reverse gap-2 pt-4 sm:flex-row sm:gap-0 sm:pt-6">
               <Button
                 type="button"
                 variant="outline"
                 onClick={() => handleDialogClose(false)}
                 disabled={addStaffMutation.isPending}
-                className="w-full sm:w-auto h-10 sm:h-11 text-sm sm:text-base"
+                className="h-10 w-full text-sm sm:h-11 sm:w-auto sm:text-base"
               >
                 Cancel
               </Button>
               <Button
                 type="submit"
                 disabled={addStaffMutation.isPending || isLoading || hasError}
-                className="w-full sm:w-auto h-10 sm:h-11 text-sm sm:text-base"
+                className="h-10 w-full text-sm sm:h-11 sm:w-auto sm:text-base"
               >
                 {addStaffMutation.isPending ? "Adding..." : "Add Staff Member"}
               </Button>

@@ -33,7 +33,7 @@ export function DeleteBranchDialog({
   const deleteMutation = useMutation({
     mutationFn: async (branchId: number) => {
       const response = await apiClient.delete(`/branch/${branchId}`);
-      
+
       if (response.data?.hasError === true) {
         throw new Error(
           response.data.messages?.[0] || "Failed to delete branch",

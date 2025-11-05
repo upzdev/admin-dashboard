@@ -41,7 +41,7 @@ export function RolesTable() {
         <div className="flex items-center justify-between">
           <div>
             <div className="flex items-center gap-2">
-              <Shield className="h-6 w-6 text-primary" />
+              <Shield className="text-primary h-6 w-6" />
               <h1 className="text-2xl font-bold">Roles & Permissions</h1>
             </div>
             <p className="text-muted-foreground">

@@ -46,7 +46,10 @@ interface FormData {
   modules: CreateRoleModuleRequest[];
 }
 
-export function CreateRoleDialog({ open, onOpenChange }: CreateRoleDialogProps) {
+export function CreateRoleDialog({
+  open,
+  onOpenChange,
+}: CreateRoleDialogProps) {
   const queryClient = useQueryClient();
   const [formData, setFormData] = useState<FormData>({
     roleName: "",
@@ -63,7 +66,9 @@ export function CreateRoleDialog({ open, onOpenChange }: CreateRoleDialogProps) 
   } = useQuery({
     queryKey: ["app-modules"],
     queryFn: async () => {
-      const response = await apiClient.get<AppModulesApiResponse>("/grants/app-modules");
+      const response = await apiClient.get<AppModulesApiResponse>(
+        "/grants/app-modules",
+      );
       return response.data;
     },
     enabled: open,
@@ -77,7 +82,9 @@ export function CreateRoleDialog({ open, onOpenChange }: CreateRoleDialogProps) 
   } = useQuery({
     queryKey: ["permissions"],
     queryFn: async () => {
-      const response = await apiClient.get<PermissionsApiResponse>("/grants/permissions");
+      const response = await apiClient.get<PermissionsApiResponse>(
+        "/grants/permissions",
+      );
       return response.data;
     },
     enabled: open,
@@ -94,8 +101,11 @@ export function CreateRoleDialog({ open, onOpenChange }: CreateRoleDialogProps) 
       handleOpenChange(false);
       resetForm();
     },
-    onError: (error: Error & { response?: { data?: { messages?: string[] } } }) => {
-      const errorMessage = error.response?.data?.messages?.[0] || "Failed to create role";
+    onError: (
+      error: Error & { response?: { data?: { messages?: string[] } } },
+    ) => {
+      const errorMessage =
+        error.response?.data?.messages?.[0] || "Failed to create role";
       toast.error(errorMessage);
     },
   });
@@ -133,8 +143,12 @@ export function CreateRoleDialog({ open, onOpenChange }: CreateRoleDialogProps) 
     // Validate that each module has at least one permission
     for (const moduleItem of formData.modules) {
       if (moduleItem.permissions.length === 0) {
-        const moduleName = modulesData?.data.find(m => m.id === moduleItem.id)?.moduleName || "Unknown";
-        toast.error(`Please select at least one permission for ${moduleName} module`);
+        const moduleName =
+          modulesData?.data.find((m) => m.id === moduleItem.id)?.moduleName ||
+          "Unknown";
+        toast.error(
+          `Please select at least one permission for ${moduleName} module`,
+        );
         return;
       }
     }
@@ -146,12 +160,12 @@ export function CreateRoleDialog({ open, onOpenChange }: CreateRoleDialogProps) 
   };
 
   const handleAddModule = (moduleId: number) => {
-    if (formData.modules.find(m => m.id === moduleId)) {
+    if (formData.modules.find((m) => m.id === moduleId)) {
       toast.error("Module already added");
       return;
     }
 
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
       modules: [...prev.modules, { id: moduleId, permissions: [] }],
     }));
@@ -159,16 +173,20 @@ export function CreateRoleDialog({ open, onOpenChange }: CreateRoleDialogProps) 
   };
 
   const handleRemoveModule = (moduleId: number) => {
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
-      modules: prev.modules.filter(m => m.id !== moduleId),
+      modules: prev.modules.filter((m) => m.id !== moduleId),
     }));
   };
 
-  const handlePermissionChange = (moduleId: number, permissionId: number, checked: boolean) => {
-    setFormData(prev => ({
+  const handlePermissionChange = (
+    moduleId: number,
+    permissionId: number,
+    checked: boolean,
+  ) => {
+    setFormData((prev) => ({
       ...prev,
-      modules: prev.modules.map(moduleItem => {
+      modules: prev.modules.map((moduleItem) => {
         if (moduleItem.id === moduleId) {
           if (checked) {
             return {
@@ -178,7 +196,9 @@ export function CreateRoleDialog({ open, onOpenChange }: CreateRoleDialogProps) 
           } else {
             return {
               ...moduleItem,
-              permissions: moduleItem.permissions.filter(p => p !== permissionId),
+              permissions: moduleItem.permissions.filter(
+                (p) => p !== permissionId,
+              ),
             };
           }
         }
@@ -190,27 +210,32 @@ export function CreateRoleDialog({ open, onOpenChange }: CreateRoleDialogProps) 
   const getAvailableModules = () => {
     if (!modulesData?.data) return [];
     return modulesData.data.filter(
-      module => !formData.modules.find(m => m.id === module.id)
+      (module) => !formData.modules.find((m) => m.id === module.id),
     );
   };
 
   const getModuleName = (moduleId: number) => {
-    return modulesData?.data.find(m => m.id === moduleId)?.moduleName || "Unknown";
+    return (
+      modulesData?.data.find((m) => m.id === moduleId)?.moduleName || "Unknown"
+    );
   };
 
   const getPermissionName = (permissionId: number) => {
-    return permissionsData?.data.find(p => p.id === permissionId)?.permissionName || "Unknown";
+    return (
+      permissionsData?.data.find((p) => p.id === permissionId)
+        ?.permissionName || "Unknown"
+    );
   };
 
   const isPermissionSelected = (moduleId: number, permissionId: number) => {
-    const moduleItem = formData.modules.find(m => m.id === moduleId);
+    const moduleItem = formData.modules.find((m) => m.id === moduleId);
     return moduleItem?.permissions.includes(permissionId) || false;
   };
 
   if (modulesError || permissionsError) {
     return (
       <Dialog open={open} onOpenChange={handleOpenChange}>
-        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-h-[90vh] max-w-4xl overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <Shield className="h-5 w-5" />
@@ -220,9 +245,10 @@ export function CreateRoleDialog({ open, onOpenChange }: CreateRoleDialogProps) 
               Failed to load required data. Please try again.
             </DialogDescription>
           </DialogHeader>
-          <div className="text-center py-8">
+          <div className="py-8 text-center">
             <p className="text-muted-foreground">
-              Error loading modules or permissions. Please refresh and try again.
+              Error loading modules or permissions. Please refresh and try
+              again.
             </p>
           </div>
           <DialogFooter>
@@ -237,14 +263,15 @@ export function CreateRoleDialog({ open, onOpenChange }: CreateRoleDialogProps) 
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-h-[90vh] max-w-4xl overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Shield className="h-5 w-5" />
             Create New Role
           </DialogTitle>
           <DialogDescription>
-            Create a new role by selecting modules and assigning permissions for each module.
+            Create a new role by selecting modules and assigning permissions for
+            each module.
           </DialogDescription>
         </DialogHeader>
 
@@ -255,7 +282,9 @@ export function CreateRoleDialog({ open, onOpenChange }: CreateRoleDialogProps) 
               <Label htmlFor="roleType">Role Type *</Label>
               <Select
                 value={formData.roleType}
-                onValueChange={(value: RoleType) => setFormData(prev => ({ ...prev, roleType: value }))}
+                onValueChange={(value: RoleType) =>
+                  setFormData((prev) => ({ ...prev, roleType: value }))
+                }
                 disabled={createMutation.isPending}
               >
                 <SelectTrigger className="w-full">
@@ -274,13 +303,13 @@ export function CreateRoleDialog({ open, onOpenChange }: CreateRoleDialogProps) 
               <Input
                 id="roleName"
                 value={formData.roleName}
-                onChange={(e) => setFormData(prev => ({ ...prev, roleName: e.target.value }))}
+                onChange={(e) =>
+                  setFormData((prev) => ({ ...prev, roleName: e.target.value }))
+                }
                 placeholder="Enter role name"
                 disabled={createMutation.isPending}
               />
             </div>
-
-            
 
             {/* Module Selection */}
             <div className="space-y-4">
@@ -295,7 +324,10 @@ export function CreateRoleDialog({ open, onOpenChange }: CreateRoleDialogProps) 
                       variant="outline"
                       size="sm"
                       onClick={() => setShowModuleSelect(true)}
-                      disabled={createMutation.isPending || getAvailableModules().length === 0}
+                      disabled={
+                        createMutation.isPending ||
+                        getAvailableModules().length === 0
+                      }
                       className="flex items-center gap-2"
                     >
                       <Plus className="h-4 w-4" />
@@ -318,7 +350,10 @@ export function CreateRoleDialog({ open, onOpenChange }: CreateRoleDialogProps) 
                     </SelectTrigger>
                     <SelectContent>
                       {getAvailableModules().map((module) => (
-                        <SelectItem key={module.id} value={module.id.toString()}>
+                        <SelectItem
+                          key={module.id}
+                          value={module.id.toString()}
+                        >
                           <div className="flex items-center gap-2">
                             <Settings className="h-4 w-4" />
                             {module.moduleName}
@@ -335,10 +370,12 @@ export function CreateRoleDialog({ open, onOpenChange }: CreateRoleDialogProps) 
                 {formData.modules.length === 0 ? (
                   <Card>
                     <CardContent className="pt-6">
-                      <div className="text-center text-muted-foreground">
-                        <Settings className="h-12 w-12 mx-auto mb-2 opacity-50" />
+                      <div className="text-muted-foreground text-center">
+                        <Settings className="mx-auto mb-2 h-12 w-12 opacity-50" />
                         <p>No modules selected</p>
-                        <p className="text-sm">Add modules to assign permissions</p>
+                        <p className="text-sm">
+                          Add modules to assign permissions
+                        </p>
                       </div>
                     </CardContent>
                   </Card>
@@ -347,7 +384,7 @@ export function CreateRoleDialog({ open, onOpenChange }: CreateRoleDialogProps) 
                     <Card key={module.id}>
                       <CardHeader className="pb-3">
                         <div className="flex items-center justify-between">
-                          <CardTitle className="text-lg flex items-center gap-2">
+                          <CardTitle className="flex items-center gap-2 text-lg">
                             <Settings className="h-5 w-5" />
                             {getModuleName(module.id)}
                           </CardTitle>
@@ -364,31 +401,40 @@ export function CreateRoleDialog({ open, onOpenChange }: CreateRoleDialogProps) 
                       </CardHeader>
                       <CardContent>
                         <div className="space-y-3">
-                          <Label className="text-sm font-medium">Permissions</Label>
+                          <Label className="text-sm font-medium">
+                            Permissions
+                          </Label>
                           {permissionsLoading ? (
-                            <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                            <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
                               {Array.from({ length: 6 }).map((_, i) => (
                                 <Skeleton key={i} className="h-10" />
                               ))}
                             </div>
                           ) : (
-                            <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                            <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
                               {permissionsData?.data.map((permission) => (
                                 <div
                                   key={permission.id}
-                                  className="flex items-center space-x-2 p-2 border rounded-lg hover:bg-muted/50"
+                                  className="hover:bg-muted/50 flex items-center space-x-2 rounded-lg border p-2"
                                 >
                                   <Checkbox
                                     id={`${module.id}-${permission.id}`}
-                                    checked={isPermissionSelected(module.id, permission.id)}
+                                    checked={isPermissionSelected(
+                                      module.id,
+                                      permission.id,
+                                    )}
                                     onCheckedChange={(checked) =>
-                                      handlePermissionChange(module.id, permission.id, checked as boolean)
+                                      handlePermissionChange(
+                                        module.id,
+                                        permission.id,
+                                        checked as boolean,
+                                      )
                                     }
                                     disabled={createMutation.isPending}
                                   />
                                   <Label
                                     htmlFor={`${module.id}-${permission.id}`}
-                                    className="text-sm font-medium cursor-pointer"
+                                    className="cursor-pointer text-sm font-medium"
                                   >
                                     {permission.permissionName}
                                   </Label>
@@ -398,10 +444,16 @@ export function CreateRoleDialog({ open, onOpenChange }: CreateRoleDialogProps) 
                           )}
                           {module.permissions.length > 0 && (
                             <div className="pt-2">
-                              <Label className="text-xs text-muted-foreground">Selected:</Label>
-                              <div className="flex flex-wrap gap-1 mt-1">
+                              <Label className="text-muted-foreground text-xs">
+                                Selected:
+                              </Label>
+                              <div className="mt-1 flex flex-wrap gap-1">
                                 {module.permissions.map((permissionId) => (
-                                  <Badge key={permissionId} variant="secondary" className="text-xs">
+                                  <Badge
+                                    key={permissionId}
+                                    variant="secondary"
+                                    className="text-xs"
+                                  >
                                     {getPermissionName(permissionId)}
                                   </Badge>
                                 ))}
@@ -426,7 +478,12 @@ export function CreateRoleDialog({ open, onOpenChange }: CreateRoleDialogProps) 
             >
               Cancel
             </Button>
-            <Button type="submit" disabled={createMutation.isPending || modulesLoading || permissionsLoading}>
+            <Button
+              type="submit"
+              disabled={
+                createMutation.isPending || modulesLoading || permissionsLoading
+              }
+            >
               {createMutation.isPending ? "Creating..." : "Create Role"}
             </Button>
           </DialogFooter>

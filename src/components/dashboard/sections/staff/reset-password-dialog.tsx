@@ -32,16 +32,23 @@ interface ResetPasswordDialogProps {
   staff: Staff | null;
 }
 
-export function ResetPasswordDialog({ 
-  open, 
-  onOpenChange, 
-  staff 
+export function ResetPasswordDialog({
+  open,
+  onOpenChange,
+  staff,
 }: ResetPasswordDialogProps) {
   const queryClient = useQueryClient();
-  const [selectedChannel, setSelectedChannel] = useState<ResetPasswordChannel>("Sms");
+  const [selectedChannel, setSelectedChannel] =
+    useState<ResetPasswordChannel>("Sms");
 
   const resetPasswordMutation = useMutation({
-    mutationFn: async ({ staffId, channel }: { staffId: string; channel: ResetPasswordChannel }) => {
+    mutationFn: async ({
+      staffId,
+      channel,
+    }: {
+      staffId: string;
+      channel: ResetPasswordChannel;
+    }) => {
       return await resetStaffPassword(staffId, channel);
     },
     onSuccess: () => {
@@ -90,7 +97,7 @@ export function ResetPasswordDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="w-[95vw] max-w-md mx-auto sm:w-full">
+      <DialogContent className="mx-auto w-[95vw] max-w-md sm:w-full">
         <DialogHeader className="space-y-3">
           <DialogTitle className="flex items-center gap-2 text-lg sm:text-xl">
             <KeyRound className="h-5 w-5 flex-shrink-0" />
@@ -106,19 +113,27 @@ export function ResetPasswordDialog({
 
         <div className="space-y-4 py-2">
           <div className="space-y-3">
-            <Label htmlFor="channel" className="text-sm font-medium">Delivery Method</Label>
+            <Label htmlFor="channel" className="text-sm font-medium">
+              Delivery Method
+            </Label>
             <Select
               value={selectedChannel}
-              onValueChange={(value: ResetPasswordChannel) => setSelectedChannel(value)}
+              onValueChange={(value: ResetPasswordChannel) =>
+                setSelectedChannel(value)
+              }
             >
-              <SelectTrigger className="w-full h-11">
+              <SelectTrigger className="h-11 w-full">
                 <SelectValue placeholder="Select delivery method" />
               </SelectTrigger>
               <SelectContent>
                 {channelOptions.map((option) => {
                   const IconComponent = option.icon;
                   return (
-                    <SelectItem key={option.value} value={option.value} className="py-3">
+                    <SelectItem
+                      key={option.value}
+                      value={option.value}
+                      className="py-3"
+                    >
                       <div className="flex items-center gap-3">
                         <IconComponent className="h-4 w-4 flex-shrink-0" />
                         <span className="text-sm">{option.label}</span>
@@ -138,15 +153,17 @@ export function ResetPasswordDialog({
                   const IconComponent = option.icon;
                   return (
                     <div key={option.value} className="flex items-start gap-3">
-                      <IconComponent className="h-5 w-5 text-muted-foreground mt-0.5 flex-shrink-0" />
-                      <div className="space-y-2 min-w-0 flex-1">
+                      <IconComponent className="text-muted-foreground mt-0.5 h-5 w-5 flex-shrink-0" />
+                      <div className="min-w-0 flex-1 space-y-2">
                         <p className="text-sm font-medium">{option.label}</p>
-                        <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+                        <p className="text-muted-foreground text-xs leading-relaxed sm:text-sm">
                           {option.description}
                         </p>
-                        <div className="text-xs text-muted-foreground">
+                        <div className="text-muted-foreground text-xs">
                           <span className="font-medium">Mobile:</span>{" "}
-                          <span className="break-all">{staff?.mobile || "Not available"}</span>
+                          <span className="break-all">
+                            {staff?.mobile || "Not available"}
+                          </span>
                         </div>
                       </div>
                     </div>
@@ -158,28 +175,31 @@ export function ResetPasswordDialog({
           </Card>
         </div>
 
-        <DialogFooter className="flex flex-col-reverse sm:flex-row gap-3 sm:gap-2 pt-4 sm:pt-6">
+        <DialogFooter className="flex flex-col-reverse gap-3 pt-4 sm:flex-row sm:gap-2 sm:pt-6">
           <Button
             variant="outline"
             onClick={handleClose}
             disabled={resetPasswordMutation.isPending}
-            className="w-full sm:w-auto h-10 sm:h-11 text-sm sm:text-base"
+            className="h-10 w-full text-sm sm:h-11 sm:w-auto sm:text-base"
           >
             Cancel
           </Button>
           <Button
             onClick={handleResetPassword}
             disabled={resetPasswordMutation.isPending || !staff?.mobile}
-            className="w-full sm:w-auto h-10 sm:h-11 text-sm sm:text-base"
+            className="h-10 w-full text-sm sm:h-11 sm:w-auto sm:text-base"
           >
-            {resetPasswordMutation.isPending ? "Sending..." : "Send Reset Instructions"}
+            {resetPasswordMutation.isPending
+              ? "Sending..."
+              : "Send Reset Instructions"}
           </Button>
         </DialogFooter>
 
         {!staff?.mobile && (
-          <div className="text-xs sm:text-sm text-amber-700 bg-amber-50 border border-amber-200 p-3 rounded-md mt-4">
-            <strong>Note:</strong> No mobile number available for this staff member. 
-            Please update their profile with a valid mobile number first.
+          <div className="mt-4 rounded-md border border-amber-200 bg-amber-50 p-3 text-xs text-amber-700 sm:text-sm">
+            <strong>Note:</strong> No mobile number available for this staff
+            member. Please update their profile with a valid mobile number
+            first.
           </div>
         )}
       </DialogContent>

@@ -58,16 +58,20 @@ interface ChangeBranchStatusDialogProps {
   onSuccess?: () => void;
 }
 
-const formSchema = z.object({
-  status: z.string().optional(),
-  operationalStatus: z.string().optional(),
-}).refine(
-  (data) => (data.status && data.status !== "no-change") || (data.operationalStatus && data.operationalStatus !== "no-change"),
-  {
-    message: "At least one status must be selected",
-    path: ["status"],
-  }
-);
+const formSchema = z
+  .object({
+    status: z.string().optional(),
+    operationalStatus: z.string().optional(),
+  })
+  .refine(
+    (data) =>
+      (data.status && data.status !== "no-change") ||
+      (data.operationalStatus && data.operationalStatus !== "no-change"),
+    {
+      message: "At least one status must be selected",
+      path: ["status"],
+    },
+  );
 
 type FormData = z.infer<typeof formSchema>;
 
@@ -91,20 +95,21 @@ export function ChangeBranchStatusDialog({
   });
 
   // Fetch branch statuses
-  const { data: statusesData, isLoading: statusesLoading } = useQuery<BranchStatusesResponse>({
-    queryKey: ["branch-statuses"],
-    queryFn: async () => {
-      const response = await apiClient.get("/settings/branch-statuses");
-      
-      if (response.data?.hasError === true) {
-        throw new Error(
-          response.data.messages?.[0] || "Failed to fetch branch statuses"
-        );
-      }
-      
-      return response.data;
-    },
-  });
+  const { data: statusesData, isLoading: statusesLoading } =
+    useQuery<BranchStatusesResponse>({
+      queryKey: ["branch-statuses"],
+      queryFn: async () => {
+        const response = await apiClient.get("/settings/branch-statuses");
+
+        if (response.data?.hasError === true) {
+          throw new Error(
+            response.data.messages?.[0] || "Failed to fetch branch statuses",
+          );
+        }
+
+        return response.data;
+      },
+    });
 
   // Update branch status mutation
   const updateStatusMutation = useMutation({
@@ -112,23 +117,23 @@ export function ChangeBranchStatusDialog({
       if (!branchId) throw new Error("Branch ID is required");
 
       const payload: { status?: number; operationalStatus?: number } = {};
-      
+
       if (data.status && data.status !== "no-change") {
         payload.status = parseInt(data.status);
       }
-      
+
       if (data.operationalStatus && data.operationalStatus !== "no-change") {
         payload.operationalStatus = parseInt(data.operationalStatus);
       }
 
       const response = await apiClient.put(
         `/branch/change-brand-statuses/${branchId}`,
-        payload
+        payload,
       );
 
       if (response.data?.hasError === true) {
         throw new Error(
-          response.data.messages?.[0] || "Failed to update branch status"
+          response.data.messages?.[0] || "Failed to update branch status",
         );
       }
 
@@ -136,11 +141,11 @@ export function ChangeBranchStatusDialog({
     },
     onSuccess: () => {
       toast.success("Branch status updated successfully");
-      
+
       // Invalidate relevant queries
       queryClient.invalidateQueries({ queryKey: ["branches"] });
       queryClient.invalidateQueries({ queryKey: ["branch-detail", branchId] });
-      
+
       onSuccess?.();
       onOpenChange(false);
       form.reset();
@@ -166,21 +171,24 @@ export function ChangeBranchStatusDialog({
   };
 
   const statuses = statusesData?.data || [];
-  
+
   // Get status name by code
   const getStatusName = (code: string | undefined) => {
     if (!code) return undefined;
-    const status = statuses.find(s => s.name.toLowerCase() === code.toLowerCase());
+    const status = statuses.find(
+      (s) => s.name.toLowerCase() === code.toLowerCase(),
+    );
     return status?.code.toString();
   };
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="w-[95vw] max-w-md sm:max-w-md mx-4">
+      <DialogContent className="mx-4 w-[95vw] max-w-md sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Change Branch Status</DialogTitle>
           <DialogDescription>
-            Update the status or operational status for this branch. You can change one or both statuses.
+            Update the status or operational status for this branch. You can
+            change one or both statuses.
           </DialogDescription>
         </DialogHeader>
 
@@ -196,14 +204,22 @@ export function ChangeBranchStatusDialog({
             <div className="grid gap-4">
               {/* Current Status Display */}
               {(currentStatus || currentOperationalStatus) && (
-                <div className="rounded-lg border p-3 bg-muted/50">
-                  <h4 className="text-sm font-medium mb-2">Current Status</h4>
-                  <div className="space-y-1 text-sm text-muted-foreground">
+                <div className="bg-muted/50 rounded-lg border p-3">
+                  <h4 className="mb-2 text-sm font-medium">Current Status</h4>
+                  <div className="text-muted-foreground space-y-1 text-sm">
                     {currentStatus && (
-                      <div>Status: <span className="font-medium">{currentStatus}</span></div>
+                      <div>
+                        Status:{" "}
+                        <span className="font-medium">{currentStatus}</span>
+                      </div>
                     )}
                     {currentOperationalStatus && (
-                      <div>Operational Status: <span className="font-medium">{currentOperationalStatus}</span></div>
+                      <div>
+                        Operational Status:{" "}
+                        <span className="font-medium">
+                          {currentOperationalStatus}
+                        </span>
+                      </div>
                     )}
                   </div>
                 </div>
@@ -219,7 +235,9 @@ export function ChangeBranchStatusDialog({
                     <Select
                       onValueChange={field.onChange}
                       value={field.value}
-                      disabled={statusesLoading || updateStatusMutation.isPending}
+                      disabled={
+                        statusesLoading || updateStatusMutation.isPending
+                      }
                     >
                       <FormControl>
                         <SelectTrigger className="w-full">
@@ -229,7 +247,10 @@ export function ChangeBranchStatusDialog({
                       <SelectContent>
                         <SelectItem value="no-change">No change</SelectItem>
                         {statuses.map((status) => (
-                          <SelectItem key={status.code} value={status.code.toString()}>
+                          <SelectItem
+                            key={status.code}
+                            value={status.code.toString()}
+                          >
                             {status.name}
                           </SelectItem>
                         ))}
@@ -250,7 +271,9 @@ export function ChangeBranchStatusDialog({
                     <Select
                       onValueChange={field.onChange}
                       value={field.value}
-                      disabled={statusesLoading || updateStatusMutation.isPending}
+                      disabled={
+                        statusesLoading || updateStatusMutation.isPending
+                      }
                     >
                       <FormControl>
                         <SelectTrigger className="w-full">
@@ -260,7 +283,10 @@ export function ChangeBranchStatusDialog({
                       <SelectContent>
                         <SelectItem value="no-change">No change</SelectItem>
                         {statuses.map((status) => (
-                          <SelectItem key={status.code} value={status.code.toString()}>
+                          <SelectItem
+                            key={status.code}
+                            value={status.code.toString()}
+                          >
                             {status.name}
                           </SelectItem>
                         ))}
@@ -272,7 +298,7 @@ export function ChangeBranchStatusDialog({
               />
             </div>
 
-            <DialogFooter className="flex-col sm:flex-row gap-2 sm:gap-0">
+            <DialogFooter className="flex-col gap-2 sm:flex-row sm:gap-0">
               <Button
                 type="button"
                 variant="outline"

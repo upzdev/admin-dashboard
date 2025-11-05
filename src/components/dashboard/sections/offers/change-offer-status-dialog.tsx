@@ -44,7 +44,9 @@ export function ChangeOfferStatusDialog({
   const { data: offerStatuses, isLoading: isLoadingStatuses } = useQuery({
     queryKey: ["offer-statuses"],
     queryFn: async () => {
-      const response = await apiClient.get<OfferStatusesApiResponse>("/settings/offer-statuses");
+      const response = await apiClient.get<OfferStatusesApiResponse>(
+        "/settings/offer-statuses",
+      );
       return response.data?.data || [];
     },
     enabled: open, // Only fetch when dialog is open
@@ -52,7 +54,13 @@ export function ChangeOfferStatusDialog({
 
   // Change status mutation
   const changeStatusMutation = useMutation({
-    mutationFn: async ({ offerId, status }: { offerId: number; status: number }) => {
+    mutationFn: async ({
+      offerId,
+      status,
+    }: {
+      offerId: number;
+      status: number;
+    }) => {
       const response = await apiClient.put("/offer/change-status", null, {
         params: { offerId, status },
       });
@@ -105,10 +113,11 @@ export function ChangeOfferStatusDialog({
         <DialogHeader>
           <DialogTitle>Change Offer Status</DialogTitle>
           <DialogDescription>
-            Change the status for &ldquo;{offer?.offerTitle}&rdquo;. Select a new status from the dropdown below.
+            Change the status for &ldquo;{offer?.offerTitle}&rdquo;. Select a
+            new status from the dropdown below.
           </DialogDescription>
         </DialogHeader>
-        
+
         <div className="grid gap-4 py-4">
           <div className="grid gap-2">
             <Label htmlFor="status">Status</Label>
@@ -121,13 +130,17 @@ export function ChangeOfferStatusDialog({
                 <SelectValue placeholder="Select a status" />
               </SelectTrigger>
               <SelectContent>
-                {Array.isArray(offerStatuses) && offerStatuses.map((statusItem) => (
-                  statusItem?.code !== undefined && statusItem?.name ? (
-                    <SelectItem key={statusItem.code} value={statusItem.code.toString()}>
-                      {statusItem.name}
-                    </SelectItem>
-                  ) : null
-                ))}
+                {Array.isArray(offerStatuses) &&
+                  offerStatuses.map((statusItem) =>
+                    statusItem?.code !== undefined && statusItem?.name ? (
+                      <SelectItem
+                        key={statusItem.code}
+                        value={statusItem.code.toString()}
+                      >
+                        {statusItem.name}
+                      </SelectItem>
+                    ) : null,
+                  )}
               </SelectContent>
             </Select>
           </div>
@@ -143,7 +156,11 @@ export function ChangeOfferStatusDialog({
           </Button>
           <Button
             onClick={handleSubmit}
-            disabled={!selectedStatus || changeStatusMutation.isPending || isLoadingStatuses}
+            disabled={
+              !selectedStatus ||
+              changeStatusMutation.isPending ||
+              isLoadingStatuses
+            }
           >
             {changeStatusMutation.isPending ? "Changing..." : "Change Status"}
           </Button>

@@ -138,7 +138,7 @@ export function EditCategoryDialog({
 
   const handleChange = (
     field: keyof UpdateCategoryData,
-    value: string | boolean | string[]
+    value: string | boolean | string[],
   ) => {
     setFormData((prev) => ({
       ...prev,

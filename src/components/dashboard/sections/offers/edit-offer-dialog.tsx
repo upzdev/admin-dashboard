@@ -26,7 +26,11 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Calendar } from "@/components/ui/calendar";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Skeleton } from "@/components/ui/skeleton";
 import { BrandSelector } from "../branches/brand-selector";
@@ -35,7 +39,12 @@ import { cn } from "@/lib/utils";
 import apiClient from "@/lib/axios";
 import { useAuthStore } from "@/store/auth-store";
 import { Offer } from "./offers-data-column";
-import { Branch, BranchesApiResponse, AssignedBranch, AssignedBranchesApiResponse } from "@/types/branch";
+import {
+  Branch,
+  BranchesApiResponse,
+  AssignedBranch,
+  AssignedBranchesApiResponse,
+} from "@/types/branch";
 import { OfferStatusesApiResponse } from "@/types/offer";
 
 interface EditOfferDialogProps {
@@ -98,7 +107,7 @@ export function EditOfferDialog({
   onSuccess,
 }: EditOfferDialogProps) {
   const user = useAuthStore((state) => state.user);
-  
+
   // Determine if user is super-admin
   const isSuperAdmin = useMemo(() => {
     return user?.roles.some((role) => role === "SUPER-ADMIN") || false;
@@ -121,10 +130,14 @@ export function EditOfferDialog({
   const { data: targetOptions, isLoading: isLoadingTargets } = useQuery({
     queryKey: ["target-options"],
     queryFn: async () => {
-      const response = await apiClient.get<TargetOptionsResponse>("/settings/target");
-      
+      const response =
+        await apiClient.get<TargetOptionsResponse>("/settings/target");
+
       if (response.data.hasError) {
-        throw new Error(response.data.messages?.join(", ") || "Failed to fetch target options");
+        throw new Error(
+          response.data.messages?.join(", ") ||
+            "Failed to fetch target options",
+        );
       }
 
       return response.data.data;
@@ -136,10 +149,13 @@ export function EditOfferDialog({
   const { data: offerTypes, isLoading: isLoadingOfferTypes } = useQuery({
     queryKey: ["offer-types"],
     queryFn: async () => {
-      const response = await apiClient.get<OfferTypesResponse>("/cms/offer-type");
-      
+      const response =
+        await apiClient.get<OfferTypesResponse>("/cms/offer-type");
+
       if (response.data.hasError) {
-        throw new Error(response.data.messages?.join(", ") || "Failed to fetch offer types");
+        throw new Error(
+          response.data.messages?.join(", ") || "Failed to fetch offer types",
+        );
       }
 
       return response.data.data || [];
@@ -151,7 +167,9 @@ export function EditOfferDialog({
   const { data: offerStatuses, isLoading: isLoadingStatuses } = useQuery({
     queryKey: ["offer-statuses"],
     queryFn: async () => {
-      const response = await apiClient.get<OfferStatusesApiResponse>("/settings/offer-statuses");
+      const response = await apiClient.get<OfferStatusesApiResponse>(
+        "/settings/offer-statuses",
+      );
       return response.data?.data || [];
     },
     enabled: open,
@@ -162,15 +180,16 @@ export function EditOfferDialog({
     queryKey: ["brand-info", offer?.brand],
     queryFn: async () => {
       if (!offer?.brand) return null;
-      
+
       const response = await apiClient.get("/brand/list");
       const brands = response.data?.data || [];
-      
+
       // Find the brand that matches the offer's brand name
-      const matchingBrand = brands.find((brand: { brandName: string; brandId: string }) => 
-        brand.brandName === offer.brand
+      const matchingBrand = brands.find(
+        (brand: { brandName: string; brandId: string }) =>
+          brand.brandName === offer.brand,
       );
-      
+
       return matchingBrand || null;
     },
     enabled: open && !!offer && !isSuperAdmin, // Only fetch for manager users
@@ -181,15 +200,16 @@ export function EditOfferDialog({
     queryKey: ["super-admin-brand-info", offer?.brand],
     queryFn: async () => {
       if (!offer?.brand) return null;
-      
+
       const response = await apiClient.get("/brand/list");
       const brands = response.data?.data || [];
-      
+
       // Find the brand that matches the offer's brand name
-      const matchingBrand = brands.find((brand: { brandName: string; brandId: string }) => 
-        brand.brandName === offer.brand
+      const matchingBrand = brands.find(
+        (brand: { brandName: string; brandId: string }) =>
+          brand.brandName === offer.brand,
       );
-      
+
       return matchingBrand || null;
     },
     enabled: open && !!offer && isSuperAdmin, // Only fetch for super-admin users
@@ -203,10 +223,7 @@ export function EditOfferDialog({
     return "/branch/list-branch"; // For manager, fetch all branches of their brand
   }, [isSuperAdmin, selectedBrandId]);
 
-  const {
-    data: allBranches,
-    isLoading: isLoadingAllBranches,
-  } = useQuery({
+  const { data: allBranches, isLoading: isLoadingAllBranches } = useQuery({
     queryKey: ["branches", apiUrl],
     queryFn: async () => {
       if (!apiUrl) return [];
@@ -217,23 +234,27 @@ export function EditOfferDialog({
   });
 
   // Fetch assigned branches for the offer to pre-select them
-  const { data: assignedBranches, isLoading: isLoadingAssignedBranches } = useQuery({
-    queryKey: ["offer-assigned-branches", offer?.id],
-    queryFn: async () => {
-      if (!offer) return [];
+  const { data: assignedBranches, isLoading: isLoadingAssignedBranches } =
+    useQuery({
+      queryKey: ["offer-assigned-branches", offer?.id],
+      queryFn: async () => {
+        if (!offer) return [];
 
-      const response = await apiClient.get<AssignedBranchesApiResponse>(
-        `/offer/assigned-branches?offerId=${offer.id}`,
-      );
+        const response = await apiClient.get<AssignedBranchesApiResponse>(
+          `/offer/assigned-branches?offerId=${offer.id}`,
+        );
 
-      if (response.data.hasError) {
-        throw new Error(response.data.messages?.join(", ") || "Failed to fetch assigned branches");
-      }
+        if (response.data.hasError) {
+          throw new Error(
+            response.data.messages?.join(", ") ||
+              "Failed to fetch assigned branches",
+          );
+        }
 
-      return response.data.data;
-    },
-    enabled: open && !!offer,
-  });
+        return response.data.data;
+      },
+      enabled: open && !!offer,
+    });
 
   // Initialize form with offer data
   useEffect(() => {
@@ -246,7 +267,7 @@ export function EditOfferDialog({
       setStatus(offer.status === "Active" ? 1 : 0);
       setVoucherCount(offer.remainingCount.toString());
       setSelectedBranches([]); // Will be populated from assigned branches
-      
+
       // For super-admin, initialize selectedBrandId to null (will be set when brand info loads)
       if (isSuperAdmin) {
         setSelectedBrandId(null);
@@ -264,8 +285,8 @@ export function EditOfferDialog({
   // Map offer type string to ID when offer types are loaded
   useEffect(() => {
     if (offer && offerTypes && offerTypes.length > 0) {
-      const matchingType = offerTypes.find(type => 
-        type.titleEn.toLowerCase() === offer.offerType.toLowerCase()
+      const matchingType = offerTypes.find(
+        (type) => type.titleEn.toLowerCase() === offer.offerType.toLowerCase(),
       );
       if (matchingType) {
         setOfferTypeId(matchingType.id);
@@ -279,7 +300,9 @@ export function EditOfferDialog({
       // Map assigned branch names to branch IDs
       const assignedBranchIds = assignedBranches
         .map((assignedBranch: AssignedBranch) => {
-          const branch = allBranches.find((b: Branch) => b.branchName === assignedBranch.branchName);
+          const branch = allBranches.find(
+            (b: Branch) => b.branchName === assignedBranch.branchName,
+          );
           return branch ? branch.branchId : null;
         })
         .filter((id): id is number => id !== null);
@@ -291,8 +314,9 @@ export function EditOfferDialog({
   // Map target string to code when target options are loaded
   useEffect(() => {
     if (offer && targetOptions && targetOptions.length > 0) {
-      const matchingTarget = targetOptions.find(targetOption => 
-        targetOption.name.toLowerCase() === offer.target.toLowerCase()
+      const matchingTarget = targetOptions.find(
+        (targetOption) =>
+          targetOption.name.toLowerCase() === offer.target.toLowerCase(),
       );
       if (matchingTarget) {
         setTarget(matchingTarget.code);
@@ -306,7 +330,7 @@ export function EditOfferDialog({
 
       if (response.data?.hasError === true) {
         throw new Error(
-          response.data.messages?.[0] || "Failed to update offer"
+          response.data.messages?.[0] || "Failed to update offer",
         );
       }
 
@@ -362,8 +386,8 @@ export function EditOfferDialog({
     }
 
     // For super-admin, check if we have either selectedBrandId or can resolve from superAdminBrandInfo
-    const effectiveBrandId = isSuperAdmin 
-      ? (selectedBrandId || superAdminBrandInfo?.brandId)
+    const effectiveBrandId = isSuperAdmin
+      ? selectedBrandId || superAdminBrandInfo?.brandId
       : brandInfo?.brandId;
 
     if (isSuperAdmin && !effectiveBrandId) {
@@ -388,10 +412,10 @@ export function EditOfferDialog({
     console.log("superAdminBrandInfo:", superAdminBrandInfo);
     console.log("effectiveBrandId:", effectiveBrandId);
 
-    const finalBrandId = isSuperAdmin 
-      ? String(effectiveBrandId) 
-      : brandInfo?.brandId 
-        ? String(brandInfo.brandId) 
+    const finalBrandId = isSuperAdmin
+      ? String(effectiveBrandId)
+      : brandInfo?.brandId
+        ? String(brandInfo.brandId)
         : "0";
 
     console.log("DEBUG: Final brandId:", finalBrandId);
@@ -416,237 +440,266 @@ export function EditOfferDialog({
 
   const handleBranchToggle = (branchId: number, checked: boolean) => {
     if (checked) {
-      setSelectedBranches(prev => [...prev, branchId]);
+      setSelectedBranches((prev) => [...prev, branchId]);
     } else {
-      setSelectedBranches(prev => prev.filter(id => id !== branchId));
+      setSelectedBranches((prev) => prev.filter((id) => id !== branchId));
     }
   };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[800px] max-w-[95vw] max-h-[95vh] overflow-hidden flex flex-col">
-        <form onSubmit={handleSubmit} className="flex flex-col h-full">
+      <DialogContent className="flex max-h-[95vh] max-w-[95vw] flex-col overflow-hidden sm:max-w-[800px]">
+        <form onSubmit={handleSubmit} className="flex h-full flex-col">
           <DialogHeader className="flex-shrink-0">
             <DialogTitle className="text-lg sm:text-xl">Edit Offer</DialogTitle>
-            <DialogDescription className="text-sm text-muted-foreground">
+            <DialogDescription className="text-muted-foreground text-sm">
               Update the offer information below
             </DialogDescription>
           </DialogHeader>
 
           <div className="flex-1 overflow-y-auto px-1 py-4">
             <div className="space-y-6">
-            {/* Brand Selector for Super-Admin */}
-            {isSuperAdmin && (
-              <div className="space-y-2">
-                <BrandSelector
-                  selectedBrandId={selectedBrandId}
-                  onBrandChange={setSelectedBrandId}
-                />
-              </div>
-            )}
-
-            {/* Form Fields Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
-              {/* Offer Name */}
-              <div className="space-y-2 md:col-span-2">
-                <Label htmlFor="offerName" className="text-sm font-medium">
-                  Offer Name *
-                </Label>
-                <Input
-                  id="offerName"
-                  placeholder="Buy 1 Get 1 free"
-                  value={offerName}
-                  onChange={(e) => setOfferName(e.target.value)}
-                  disabled={updateMutation.isPending}
-                  required
-                  className="h-10"
-                />
-              </div>
-
-              {/* Offer Description */}
-              <div className="space-y-2 md:col-span-2">
-                <Label htmlFor="offerDesc" className="text-sm font-medium">
-                  Offer Description *
-                </Label>
-                <Textarea
-                  id="offerDesc"
-                  placeholder="Detailed description of the offer"
-                  value={offerDesc}
-                  onChange={(e) => setOfferDesc(e.target.value)}
-                  disabled={updateMutation.isPending}
-                  required
-                  className="min-h-[80px] resize-none"
-                />
-              </div>
-
-              {/* Offer Type */}
-              <div className="space-y-2">
-                <Label className="text-sm font-medium">Offer Type *</Label>
-                {isLoadingOfferTypes ? (
-                  <Skeleton className="h-10 w-full" />
-                ) : (
-                  <Select
-                    value={offerTypeId?.toString() || ""}
-                    onValueChange={(value) => setOfferTypeId(parseInt(value))}
-                    disabled={updateMutation.isPending}
-                  >
-                    <SelectTrigger className="w-full h-10">
-                      <SelectValue placeholder="Select offer type" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {Array.isArray(offerTypes) && offerTypes.map((type) => (
-                        <SelectItem key={type.id} value={type.id.toString()}>
-                          {type.emoji && <span className="mr-2">{type.emoji}</span>}
-                          {type.titleEn}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                )}
-              </div>
-
-              {/* Expiry Date */}
-              <div className="space-y-2">
-                <Label htmlFor="expiry" className="text-sm font-medium">
-                  Expiry Date *
-                </Label>
-                <Input
-                  id="expiry"
-                  type="date"
-                  value={expiry}
-                  onChange={(e) => setExpiry(e.target.value)}
-                  disabled={updateMutation.isPending}
-                  required
-                  className="h-10"
-                />
-              </div>
-
-              {/* Target Audience */}
-              <div className="space-y-2">
-                <Label className="text-sm font-medium">Target Audience *</Label>
-                {isLoadingTargets ? (
-                  <Skeleton className="h-10 w-full" />
-                ) : (
-                  <Select
-                    value={target?.toString() || ""}
-                    onValueChange={(value) => setTarget(parseInt(value))}
-                    disabled={updateMutation.isPending}
-                  >
-                    <SelectTrigger className="w-full h-10">
-                      <SelectValue placeholder="Select target audience" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {Array.isArray(targetOptions) && targetOptions.map((option) => (
-                        <SelectItem key={option.code} value={option.code.toString()}>
-                          {option.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                )}
-              </div>
-
-              {/* Status */}
-              <div className="space-y-2">
-                <Label className="text-sm font-medium">Status *</Label>
-                {isLoadingStatuses ? (
-                  <Skeleton className="h-10 w-full" />
-                ) : (
-                  <Select
-                    value={status.toString()}
-                    onValueChange={(value) => setStatus(parseInt(value))}
-                    disabled={updateMutation.isPending}
-                  >
-                    <SelectTrigger className="w-full h-10">
-                      <SelectValue placeholder="Select status" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {Array.isArray(offerStatuses) && offerStatuses.map((statusItem) => (
-                        statusItem?.code !== undefined && statusItem?.name ? (
-                          <SelectItem key={statusItem.code} value={statusItem.code.toString()}>
-                            {statusItem.name}
-                          </SelectItem>
-                        ) : null
-                      ))}
-                    </SelectContent>
-                  </Select>
-                )}
-              </div>
-
-              {/* Voucher Count */}
-              <div className="space-y-2">
-                <Label htmlFor="voucherCount" className="text-sm font-medium">
-                  Voucher Count *
-                </Label>
-                <Input
-                  id="voucherCount"
-                  type="number"
-                  min="0"
-                  placeholder="100"
-                  value={voucherCount}
-                  onChange={(e) => setVoucherCount(e.target.value)}
-                  disabled={updateMutation.isPending}
-                  required
-                  className="h-10"
-                />
-              </div>
-            </div>
-
-            {/* Branch Selection */}
-            <div className="space-y-3">
-              <Label className="text-sm font-medium">Assigned Branches *</Label>
-              {isLoadingAllBranches ? (
+              {/* Brand Selector for Super-Admin */}
+              {isSuperAdmin && (
                 <div className="space-y-2">
-                  <Skeleton className="h-4 w-full" />
-                  <Skeleton className="h-4 w-3/4" />
-                  <Skeleton className="h-4 w-1/2" />
-                </div>
-              ) : (
-                <div className="border rounded-lg p-4 bg-muted/20">
-                  <div className="max-h-48 overflow-y-auto space-y-3">
-                    {isSuperAdmin && !selectedBrandId ? (
-                      <div className="flex items-center justify-center py-8">
-                        <p className="text-sm text-muted-foreground text-center">
-                          Please select a brand first to view available branches.
-                        </p>
-                      </div>
-                    ) : Array.isArray(allBranches) && allBranches.length > 0 ? (
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        {allBranches.map((branch: Branch) => (
-                          <div key={branch.branchId} className="flex items-center space-x-3 p-2 rounded-md hover:bg-muted/50 transition-colors">
-                            <Checkbox
-                              id={`branch-${branch.branchId}`}
-                              checked={selectedBranches.includes(branch.branchId)}
-                              onCheckedChange={(checked) =>
-                                handleBranchToggle(branch.branchId, checked as boolean)
-                              }
-                              disabled={updateMutation.isPending}
-                              className="flex-shrink-0"
-                            />
-                            <Label
-                              htmlFor={`branch-${branch.branchId}`}
-                              className="text-sm font-normal cursor-pointer flex-1 leading-5"
-                            >
-                              {branch.branchName}
-                            </Label>
-                          </div>
-                        ))}
-                      </div>
-                    ) : (
-                      <div className="flex items-center justify-center py-8">
-                        <p className="text-sm text-muted-foreground text-center">
-                          No branches available for the selected brand.
-                        </p>
-                      </div>
-                    )}
-                  </div>
+                  <BrandSelector
+                    selectedBrandId={selectedBrandId}
+                    onBrandChange={setSelectedBrandId}
+                  />
                 </div>
               )}
-            </div>
+
+              {/* Form Fields Grid */}
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-6">
+                {/* Offer Name */}
+                <div className="space-y-2 md:col-span-2">
+                  <Label htmlFor="offerName" className="text-sm font-medium">
+                    Offer Name *
+                  </Label>
+                  <Input
+                    id="offerName"
+                    placeholder="Buy 1 Get 1 free"
+                    value={offerName}
+                    onChange={(e) => setOfferName(e.target.value)}
+                    disabled={updateMutation.isPending}
+                    required
+                    className="h-10"
+                  />
+                </div>
+
+                {/* Offer Description */}
+                <div className="space-y-2 md:col-span-2">
+                  <Label htmlFor="offerDesc" className="text-sm font-medium">
+                    Offer Description *
+                  </Label>
+                  <Textarea
+                    id="offerDesc"
+                    placeholder="Detailed description of the offer"
+                    value={offerDesc}
+                    onChange={(e) => setOfferDesc(e.target.value)}
+                    disabled={updateMutation.isPending}
+                    required
+                    className="min-h-[80px] resize-none"
+                  />
+                </div>
+
+                {/* Offer Type */}
+                <div className="space-y-2">
+                  <Label className="text-sm font-medium">Offer Type *</Label>
+                  {isLoadingOfferTypes ? (
+                    <Skeleton className="h-10 w-full" />
+                  ) : (
+                    <Select
+                      value={offerTypeId?.toString() || ""}
+                      onValueChange={(value) => setOfferTypeId(parseInt(value))}
+                      disabled={updateMutation.isPending}
+                    >
+                      <SelectTrigger className="h-10 w-full">
+                        <SelectValue placeholder="Select offer type" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {Array.isArray(offerTypes) &&
+                          offerTypes.map((type) => (
+                            <SelectItem
+                              key={type.id}
+                              value={type.id.toString()}
+                            >
+                              {type.emoji && (
+                                <span className="mr-2">{type.emoji}</span>
+                              )}
+                              {type.titleEn}
+                            </SelectItem>
+                          ))}
+                      </SelectContent>
+                    </Select>
+                  )}
+                </div>
+
+                {/* Expiry Date */}
+                <div className="space-y-2">
+                  <Label htmlFor="expiry" className="text-sm font-medium">
+                    Expiry Date *
+                  </Label>
+                  <Input
+                    id="expiry"
+                    type="date"
+                    value={expiry}
+                    onChange={(e) => setExpiry(e.target.value)}
+                    disabled={updateMutation.isPending}
+                    required
+                    className="h-10"
+                  />
+                </div>
+
+                {/* Target Audience */}
+                <div className="space-y-2">
+                  <Label className="text-sm font-medium">
+                    Target Audience *
+                  </Label>
+                  {isLoadingTargets ? (
+                    <Skeleton className="h-10 w-full" />
+                  ) : (
+                    <Select
+                      value={target?.toString() || ""}
+                      onValueChange={(value) => setTarget(parseInt(value))}
+                      disabled={updateMutation.isPending}
+                    >
+                      <SelectTrigger className="h-10 w-full">
+                        <SelectValue placeholder="Select target audience" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {Array.isArray(targetOptions) &&
+                          targetOptions.map((option) => (
+                            <SelectItem
+                              key={option.code}
+                              value={option.code.toString()}
+                            >
+                              {option.name}
+                            </SelectItem>
+                          ))}
+                      </SelectContent>
+                    </Select>
+                  )}
+                </div>
+
+                {/* Status */}
+                <div className="space-y-2">
+                  <Label className="text-sm font-medium">Status *</Label>
+                  {isLoadingStatuses ? (
+                    <Skeleton className="h-10 w-full" />
+                  ) : (
+                    <Select
+                      value={status.toString()}
+                      onValueChange={(value) => setStatus(parseInt(value))}
+                      disabled={updateMutation.isPending}
+                    >
+                      <SelectTrigger className="h-10 w-full">
+                        <SelectValue placeholder="Select status" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {Array.isArray(offerStatuses) &&
+                          offerStatuses.map((statusItem) =>
+                            statusItem?.code !== undefined &&
+                            statusItem?.name ? (
+                              <SelectItem
+                                key={statusItem.code}
+                                value={statusItem.code.toString()}
+                              >
+                                {statusItem.name}
+                              </SelectItem>
+                            ) : null,
+                          )}
+                      </SelectContent>
+                    </Select>
+                  )}
+                </div>
+
+                {/* Voucher Count */}
+                <div className="space-y-2">
+                  <Label htmlFor="voucherCount" className="text-sm font-medium">
+                    Voucher Count *
+                  </Label>
+                  <Input
+                    id="voucherCount"
+                    type="number"
+                    min="0"
+                    placeholder="100"
+                    value={voucherCount}
+                    onChange={(e) => setVoucherCount(e.target.value)}
+                    disabled={updateMutation.isPending}
+                    required
+                    className="h-10"
+                  />
+                </div>
+              </div>
+
+              {/* Branch Selection */}
+              <div className="space-y-3">
+                <Label className="text-sm font-medium">
+                  Assigned Branches *
+                </Label>
+                {isLoadingAllBranches ? (
+                  <div className="space-y-2">
+                    <Skeleton className="h-4 w-full" />
+                    <Skeleton className="h-4 w-3/4" />
+                    <Skeleton className="h-4 w-1/2" />
+                  </div>
+                ) : (
+                  <div className="bg-muted/20 rounded-lg border p-4">
+                    <div className="max-h-48 space-y-3 overflow-y-auto">
+                      {isSuperAdmin && !selectedBrandId ? (
+                        <div className="flex items-center justify-center py-8">
+                          <p className="text-muted-foreground text-center text-sm">
+                            Please select a brand first to view available
+                            branches.
+                          </p>
+                        </div>
+                      ) : Array.isArray(allBranches) &&
+                        allBranches.length > 0 ? (
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                          {allBranches.map((branch: Branch) => (
+                            <div
+                              key={branch.branchId}
+                              className="hover:bg-muted/50 flex items-center space-x-3 rounded-md p-2 transition-colors"
+                            >
+                              <Checkbox
+                                id={`branch-${branch.branchId}`}
+                                checked={selectedBranches.includes(
+                                  branch.branchId,
+                                )}
+                                onCheckedChange={(checked) =>
+                                  handleBranchToggle(
+                                    branch.branchId,
+                                    checked as boolean,
+                                  )
+                                }
+                                disabled={updateMutation.isPending}
+                                className="flex-shrink-0"
+                              />
+                              <Label
+                                htmlFor={`branch-${branch.branchId}`}
+                                className="flex-1 cursor-pointer text-sm leading-5 font-normal"
+                              >
+                                {branch.branchName}
+                              </Label>
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <div className="flex items-center justify-center py-8">
+                          <p className="text-muted-foreground text-center text-sm">
+                            No branches available for the selected brand.
+                          </p>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
 
-          <DialogFooter className="flex-shrink-0 gap-2 pt-4 border-t">
+          <DialogFooter className="flex-shrink-0 gap-2 border-t pt-4">
             <Button
               type="button"
               variant="outline"
@@ -656,8 +709,8 @@ export function EditOfferDialog({
             >
               Cancel
             </Button>
-            <Button 
-              type="submit" 
+            <Button
+              type="submit"
               disabled={updateMutation.isPending}
               className="flex-1 sm:flex-none"
             >

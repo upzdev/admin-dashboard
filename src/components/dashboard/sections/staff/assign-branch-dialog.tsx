@@ -23,7 +23,10 @@ import { Loader2, MapPin, Building2 } from "lucide-react";
 import { toast } from "sonner";
 import { Staff } from "@/types/staff";
 import { Branch } from "@/types/branch";
-import { getBranchesByBrandId, assignStaffToBranch } from "@/services/branch-service";
+import {
+  getBranchesByBrandId,
+  assignStaffToBranch,
+} from "@/services/branch-service";
 
 interface AssignBranchDialogProps {
   open: boolean;
@@ -46,7 +49,9 @@ export function AssignBranchDialog({
     queryKey: ["branches", staff?.assignedBrandId],
     queryFn: async () => {
       if (!staff?.assignedBrandId) {
-        throw new Error("Staff must have an assigned brand ID to fetch branches");
+        throw new Error(
+          "Staff must have an assigned brand ID to fetch branches",
+        );
       }
       return await getBranchesByBrandId(staff.assignedBrandId);
     },
@@ -57,7 +62,13 @@ export function AssignBranchDialog({
 
   // Assign branch mutation using the new PUT endpoint
   const assignBranchMutation = useMutation({
-    mutationFn: async ({ branchId, staffId }: { branchId: number; staffId: string }) => {
+    mutationFn: async ({
+      branchId,
+      staffId,
+    }: {
+      branchId: number;
+      staffId: string;
+    }) => {
       return await assignStaffToBranch(branchId, staffId);
     },
     onSuccess: () => {
@@ -68,8 +79,10 @@ export function AssignBranchDialog({
     },
     onError: (error: unknown) => {
       let errorMessage = "Failed to assign staff to branch";
-      if (error && typeof error === 'object' && 'response' in error) {
-        const response = (error as { response?: { data?: { message?: string } } }).response;
+      if (error && typeof error === "object" && "response" in error) {
+        const response = (
+          error as { response?: { data?: { message?: string } } }
+        ).response;
         if (response?.data?.message) {
           errorMessage = response.data.message;
         }
@@ -97,55 +110,69 @@ export function AssignBranchDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="sm:max-w-[425px] w-[95vw] sm:w-full">
+      <DialogContent className="w-[95vw] sm:w-full sm:max-w-[425px]">
         <DialogHeader className="space-y-2 sm:space-y-3">
           <DialogTitle className="flex items-center gap-2 text-lg sm:text-xl">
             <Building2 className="h-4 w-4 sm:h-5 sm:w-5" />
             Assign to Branch
           </DialogTitle>
           <DialogDescription className="text-sm sm:text-base">
-            Assign {staff?.name || staff?.email} to a branch. This will give them access to branch-specific features and data.
+            Assign {staff?.name || staff?.email} to a branch. This will give
+            them access to branch-specific features and data.
           </DialogDescription>
         </DialogHeader>
 
-        <div className="grid gap-3 sm:gap-4 py-3 sm:py-4">
+        <div className="grid gap-3 py-3 sm:gap-4 sm:py-4">
           <div className="grid gap-2">
-            <Label htmlFor="branch" className="text-sm sm:text-base">Select Branch</Label>
+            <Label htmlFor="branch" className="text-sm sm:text-base">
+              Select Branch
+            </Label>
             {!staff?.assignedBrandId ? (
-              <div className="flex items-center justify-center p-4 border border-dashed rounded-lg">
+              <div className="flex items-center justify-center rounded-lg border border-dashed p-4">
                 <div className="text-center">
-                  <Building2 className="h-8 w-8 mx-auto text-muted-foreground mb-2" />
-                  <p className="text-sm text-muted-foreground">
-                    This staff member must be assigned to a brand first before selecting a branch.
+                  <Building2 className="text-muted-foreground mx-auto mb-2 h-8 w-8" />
+                  <p className="text-muted-foreground text-sm">
+                    This staff member must be assigned to a brand first before
+                    selecting a branch.
                   </p>
                 </div>
               </div>
             ) : isLoadingBranches ? (
               <div className="flex items-center justify-center p-3 sm:p-4">
                 <Loader2 className="h-4 w-4 animate-spin" />
-                <span className="ml-2 text-xs sm:text-sm text-muted-foreground">Loading branches...</span>
+                <span className="text-muted-foreground ml-2 text-xs sm:text-sm">
+                  Loading branches...
+                </span>
               </div>
             ) : branches.length === 0 ? (
-              <div className="flex items-center justify-center p-4 border border-dashed rounded-lg">
+              <div className="flex items-center justify-center rounded-lg border border-dashed p-4">
                 <div className="text-center">
-                  <MapPin className="h-8 w-8 mx-auto text-muted-foreground mb-2" />
-                  <p className="text-sm text-muted-foreground">
+                  <MapPin className="text-muted-foreground mx-auto mb-2 h-8 w-8" />
+                  <p className="text-muted-foreground text-sm">
                     No branches available for the assigned brand.
                   </p>
                 </div>
               </div>
             ) : (
-              <Select value={selectedBranchId} onValueChange={setSelectedBranchId}>
-                <SelectTrigger className="h-10 sm:h-11 text-sm sm:text-base w-full">
+              <Select
+                value={selectedBranchId}
+                onValueChange={setSelectedBranchId}
+              >
+                <SelectTrigger className="h-10 w-full text-sm sm:h-11 sm:text-base">
                   <SelectValue placeholder="Choose a branch" />
                 </SelectTrigger>
                 <SelectContent>
                   {branches.map((branch) => (
-                    <SelectItem key={branch.branchId} value={branch.branchId.toString()}>
+                    <SelectItem
+                      key={branch.branchId}
+                      value={branch.branchId.toString()}
+                    >
                       <div className="flex items-center gap-2">
-                        <MapPin className="h-3 w-3 sm:h-4 sm:w-4 text-muted-foreground" />
+                        <MapPin className="text-muted-foreground h-3 w-3 sm:h-4 sm:w-4" />
                         <div className="flex flex-col">
-                          <span className="font-medium text-sm sm:text-base">{branch.branchName}</span>
+                          <span className="text-sm font-medium sm:text-base">
+                            {branch.branchName}
+                          </span>
                           {/* <span className="text-xs sm:text-sm text-muted-foreground">
                             {branch.branchLocation.area}, {branch.branchLocation.city}
                           </span> */}
@@ -159,23 +186,28 @@ export function AssignBranchDialog({
           </div>
         </div>
 
-        <DialogFooter className="flex-col-reverse sm:flex-row gap-2 pt-4 sm:pt-6">
-          <Button 
-            variant="outline" 
-            onClick={handleClose} 
+        <DialogFooter className="flex-col-reverse gap-2 pt-4 sm:flex-row sm:pt-6">
+          <Button
+            variant="outline"
+            onClick={handleClose}
             disabled={assignBranchMutation.isPending}
-            className="w-full sm:w-auto h-10 text-sm"
+            className="h-10 w-full text-sm sm:w-auto"
           >
             Cancel
           </Button>
-          <Button 
-            onClick={handleSubmit} 
-            disabled={!staff?.assignedBrandId || !selectedBranchId || assignBranchMutation.isPending || branches.length === 0}
-            className="w-full sm:w-auto h-10 text-sm"
+          <Button
+            onClick={handleSubmit}
+            disabled={
+              !staff?.assignedBrandId ||
+              !selectedBranchId ||
+              assignBranchMutation.isPending ||
+              branches.length === 0
+            }
+            className="h-10 w-full text-sm sm:w-auto"
           >
             {assignBranchMutation.isPending ? (
               <>
-                <Loader2 className="mr-2 h-3 w-3 sm:h-4 sm:w-4 animate-spin" />
+                <Loader2 className="mr-2 h-3 w-3 animate-spin sm:h-4 sm:w-4" />
                 <span className="text-sm sm:text-base">Assigning...</span>
               </>
             ) : (

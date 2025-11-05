@@ -9,7 +9,11 @@ import { Badge } from "@/components/ui/badge";
 import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 import { toast } from "sonner";
 import { OfferFormData, OfferCreationStep } from "@/types/offer";
-import { createOffer, uploadOfferBanner, assignBranches } from "@/services/offer-service";
+import {
+  createOffer,
+  uploadOfferBanner,
+  assignBranches,
+} from "@/services/offer-service";
 import { BasicInfoStep } from "@/components/dashboard/sections/offers/add-offer/basic-info-step";
 import { BannerUploadStep } from "@/components/dashboard/sections/offers/add-offer/banner-upload-step";
 import { BranchAssignmentStep } from "@/components/dashboard/sections/offers/add-offer/branch-assignment-step";
@@ -48,7 +52,7 @@ export function AddOfferForm() {
   const [createdOfferId, setCreatedOfferId] = useState<number | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isStepValid, setIsStepValid] = useState(false);
-  
+
   const [formData, setFormData] = useState<OfferFormData>({
     offerName: "",
     offerDesc: "",
@@ -74,14 +78,20 @@ export function AddOfferForm() {
     setErrors({});
   };
 
-  const updateStepStatus = (stepId: number, isCompleted: boolean, isActive: boolean) => {
-    setSteps(prev => prev.map(step => 
-      step.id === stepId 
-        ? { ...step, isCompleted, isActive }
-        : step.id < stepId 
-          ? { ...step, isActive: false }
-          : { ...step, isActive: false }
-    ));
+  const updateStepStatus = (
+    stepId: number,
+    isCompleted: boolean,
+    isActive: boolean,
+  ) => {
+    setSteps((prev) =>
+      prev.map((step) =>
+        step.id === stepId
+          ? { ...step, isCompleted, isActive }
+          : step.id < stepId
+            ? { ...step, isActive: false }
+            : { ...step, isActive: false },
+      ),
+    );
   };
 
   const validateCurrentStep = (): boolean => {
@@ -113,7 +123,9 @@ export function AddOfferForm() {
     } else if (currentStep === 3) {
       // Branch assignment validation (optional but show warning)
       if (formData.selectedBranchIds.length === 0) {
-        toast.info("No branches selected. You can assign branches later if needed.");
+        toast.info(
+          "No branches selected. You can assign branches later if needed.",
+        );
       }
     }
 
@@ -130,7 +142,7 @@ export function AddOfferForm() {
 
     setIsLoading(true);
     clearErrors();
-    
+
     try {
       if (currentStep === 1) {
         // Create offer
@@ -146,12 +158,14 @@ export function AddOfferForm() {
         };
 
         const response = await createOffer(offerData);
-        
+
         // Check for API errors first
         if (response.hasError === true) {
-          throw new Error(response.messages?.join(", ") || "Failed to create offer");
+          throw new Error(
+            response.messages?.join(", ") || "Failed to create offer",
+          );
         }
-        
+
         if (response.success && response.data?.offerId) {
           setCreatedOfferId(response.data.offerId);
           updateStepStatus(1, true, false);
@@ -159,17 +173,25 @@ export function AddOfferForm() {
           setCurrentStep(2);
           toast.success("Offer created successfully!");
         } else {
-          throw new Error(response.messages?.join(", ") || "Failed to create offer");
+          throw new Error(
+            response.messages?.join(", ") || "Failed to create offer",
+          );
         }
       } else if (currentStep === 2) {
         // Upload banner (optional)
         if (formData.banner && createdOfferId) {
           try {
-            const response = await uploadOfferBanner(createdOfferId, formData.banner);
-            
+            const response = await uploadOfferBanner(
+              createdOfferId,
+              formData.banner,
+            );
+
             // Check for API errors first
             if (response.hasError === true) {
-              toast.error(response.messages?.join(", ") || "Failed to upload banner, but you can continue");
+              toast.error(
+                response.messages?.join(", ") ||
+                  "Failed to upload banner, but you can continue",
+              );
             } else if (response.success) {
               toast.success("Banner uploaded successfully!");
             } else {
@@ -180,7 +202,7 @@ export function AddOfferForm() {
             toast.error("Failed to upload banner, but you can continue");
           }
         }
-        
+
         updateStepStatus(2, true, false);
         updateStepStatus(3, false, true);
         setCurrentStep(3);
@@ -188,11 +210,17 @@ export function AddOfferForm() {
         // Assign branches (optional)
         if (formData.selectedBranchIds.length > 0 && createdOfferId) {
           try {
-            const response = await assignBranches(createdOfferId, formData.selectedBranchIds);
-            
+            const response = await assignBranches(
+              createdOfferId,
+              formData.selectedBranchIds,
+            );
+
             // Check for API errors first
             if (response.hasError === true) {
-              toast.error(response.messages?.join(", ") || "Failed to assign branches, but offer was created");
+              toast.error(
+                response.messages?.join(", ") ||
+                  "Failed to assign branches, but offer was created",
+              );
             } else if (response.success) {
               toast.success("Branches assigned successfully!");
             } else {
@@ -203,10 +231,10 @@ export function AddOfferForm() {
             toast.error("Failed to assign branches, but offer was created");
           }
         }
-        
+
         updateStepStatus(3, true, false);
         toast.success("Offer creation completed successfully!");
-        
+
         // Redirect to offers list
         setTimeout(() => {
           router.push(localizedOffersPath);
@@ -214,10 +242,12 @@ export function AddOfferForm() {
       }
     } catch (error: unknown) {
       console.error("Error in step:", error);
-      
+
       // Handle API errors
-      if (error && typeof error === 'object' && 'response' in error) {
-        const apiError = error as { response?: { data?: { messages?: string[] } } };
+      if (error && typeof error === "object" && "response" in error) {
+        const apiError = error as {
+          response?: { data?: { messages?: string[] } };
+        };
         if (apiError.response?.data?.messages) {
           const errorMessage = apiError.response.data.messages.join(", ");
           toast.error(errorMessage);
@@ -253,7 +283,7 @@ export function AddOfferForm() {
       currentStep,
       isStepValid,
       result,
-      formData: currentStep === 1 ? formData : "not step 1"
+      formData: currentStep === 1 ? formData : "not step 1",
     });
     return result;
   };
@@ -292,7 +322,7 @@ export function AddOfferForm() {
   };
 
   return (
-    <div className="container mx-auto py-6 space-y-8">
+    <div className="container mx-auto space-y-8 py-6">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="space-y-1">
@@ -321,12 +351,12 @@ export function AddOfferForm() {
             <div key={step.id} className="flex items-center">
               <div className="flex items-center">
                 <div
-                  className={`flex items-center justify-center w-10 h-10 rounded-full border-2 ${
+                  className={`flex h-10 w-10 items-center justify-center rounded-full border-2 ${
                     step.isCompleted
                       ? "bg-primary border-primary text-primary-foreground"
                       : step.isActive
-                      ? "border-primary text-primary"
-                      : "border-muted-foreground text-muted-foreground"
+                        ? "border-primary text-primary"
+                        : "border-muted-foreground text-muted-foreground"
                   }`}
                 >
                   {step.isCompleted ? (
@@ -343,19 +373,21 @@ export function AddOfferForm() {
                   >
                     {step.title}
                   </p>
-                  <p className="text-xs text-muted-foreground">{step.description}</p>
+                  <p className="text-muted-foreground text-xs">
+                    {step.description}
+                  </p>
                 </div>
               </div>
               {index < steps.length - 1 && (
-                <div className="flex-1 mx-4 h-px bg-muted-foreground/20" />
+                <div className="bg-muted-foreground/20 mx-4 h-px flex-1" />
               )}
             </div>
           ))}
         </div>
-        
-        <Progress 
-          value={(currentStep / steps.length) * 100} 
-          className="w-full" 
+
+        <Progress
+          value={(currentStep / steps.length) * 100}
+          className="w-full"
         />
       </div>
 
@@ -367,9 +399,7 @@ export function AddOfferForm() {
             {steps[currentStep - 1]?.description}
           </p>
         </CardHeader>
-        <CardContent className="space-y-6">
-          {renderCurrentStep()}
-        </CardContent>
+        <CardContent className="space-y-6">{renderCurrentStep()}</CardContent>
       </Card>
 
       {/* Navigation */}
