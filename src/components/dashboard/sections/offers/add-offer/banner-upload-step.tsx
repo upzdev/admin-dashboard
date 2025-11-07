@@ -10,12 +10,19 @@ import { toast } from "sonner";
 
 interface BannerUploadStepProps {
   formData: OfferFormData;
-  setFormData: (data: OfferFormData | ((prev: OfferFormData) => OfferFormData)) => void;
+  setFormData: (
+    data: OfferFormData | ((prev: OfferFormData) => OfferFormData),
+  ) => void;
   isLoading: boolean;
   existingBannerUrl?: string; // Add support for existing banner URL
 }
 
-export function BannerUploadStep({ formData, setFormData, isLoading, existingBannerUrl }: BannerUploadStepProps) {
+export function BannerUploadStep({
+  formData,
+  setFormData,
+  isLoading,
+  existingBannerUrl,
+}: BannerUploadStepProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [dragActive, setDragActive] = useState(false);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -40,7 +47,7 @@ export function BannerUploadStep({ formData, setFormData, isLoading, existingBan
     setHasNewUpload(true); // Mark that user uploaded a new banner
 
     // Update form data
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
       banner: file,
     }));
@@ -81,10 +88,10 @@ export function BannerUploadStep({ formData, setFormData, isLoading, existingBan
       URL.revokeObjectURL(previewUrl);
       setPreviewUrl(null);
     }
-    
+
     setHasNewUpload(false); // Reset new upload flag
-    
-    setFormData(prev => ({
+
+    setFormData((prev) => ({
       ...prev,
       banner: undefined,
     }));
@@ -102,15 +109,16 @@ export function BannerUploadStep({ formData, setFormData, isLoading, existingBan
     <div className="space-y-6">
       <div className="space-y-2">
         <Label>Offer Banner</Label>
-        <p className="text-sm text-muted-foreground">
-          Upload an image for your offer banner. Recommended size: 1200x600px. Max file size: 5MB.
+        <p className="text-muted-foreground text-sm">
+          Upload an image for your offer banner. Recommended size: 1200x600px.
+          Max file size: 5MB.
         </p>
       </div>
 
       {/* Upload Area */}
       {!formData.banner && !existingBannerUrl ? (
         <Card
-          className={`border-2 border-dashed transition-colors cursor-pointer ${
+          className={`cursor-pointer border-2 border-dashed transition-colors ${
             dragActive
               ? "border-primary bg-primary/5"
               : "border-muted-foreground/25 hover:border-primary/50"
@@ -123,12 +131,12 @@ export function BannerUploadStep({ formData, setFormData, isLoading, existingBan
         >
           <CardContent className="flex flex-col items-center justify-center py-12">
             <div className="flex flex-col items-center gap-4">
-              <div className="p-4 rounded-full bg-muted">
-                <Upload className="h-8 w-8 text-muted-foreground" />
+              <div className="bg-muted rounded-full p-4">
+                <Upload className="text-muted-foreground h-8 w-8" />
               </div>
               <div className="text-center">
                 <p className="text-lg font-medium">Drop your banner here</p>
-                <p className="text-sm text-muted-foreground">
+                <p className="text-muted-foreground text-sm">
                   or click to browse files
                 </p>
               </div>
@@ -157,23 +165,23 @@ export function BannerUploadStep({ formData, setFormData, isLoading, existingBan
                   Remove
                 </Button>
               </div>
-              
+
               {/* Show new uploaded banner preview */}
               {previewUrl ? (
-                <div className="relative rounded-lg overflow-hidden border">
+                <div className="relative overflow-hidden rounded-lg border">
                   <img
                     src={previewUrl}
                     alt="Banner preview"
-                    className="w-full h-48 object-cover"
+                    className="h-48 w-full object-cover"
                   />
                 </div>
               ) : formData.banner ? (
                 /* Show file info for new upload without preview */
-                <div className="flex items-center gap-3 p-4 bg-muted rounded-lg">
-                  <ImageIcon className="h-8 w-8 text-muted-foreground" />
+                <div className="bg-muted flex items-center gap-3 rounded-lg p-4">
+                  <ImageIcon className="text-muted-foreground h-8 w-8" />
                   <div>
                     <p className="font-medium">{formData.banner.name}</p>
-                    <p className="text-sm text-muted-foreground">
+                    <p className="text-muted-foreground text-sm">
                       {(formData.banner.size / 1024 / 1024).toFixed(2)} MB
                     </p>
                   </div>
@@ -181,14 +189,16 @@ export function BannerUploadStep({ formData, setFormData, isLoading, existingBan
               ) : existingBannerUrl ? (
                 /* Show existing banner from API */
                 <div className="space-y-2">
-                  <div className="relative rounded-lg overflow-hidden border">
+                  <div className="relative overflow-hidden rounded-lg border">
                     <img
                       src={existingBannerUrl}
                       alt="Current banner"
-                      className="w-full h-48 object-cover"
+                      className="h-48 w-full object-cover"
                     />
                   </div>
-                  <p className="text-sm text-muted-foreground">Current banner</p>
+                  <p className="text-muted-foreground text-sm">
+                    Current banner
+                  </p>
                 </div>
               ) : null}
 
@@ -201,7 +211,9 @@ export function BannerUploadStep({ formData, setFormData, isLoading, existingBan
                   className="flex items-center gap-2"
                 >
                   <Upload className="h-4 w-4" />
-                  {existingBannerUrl && !formData.banner ? "Change Banner" : "Change Banner"}
+                  {existingBannerUrl && !formData.banner
+                    ? "Change Banner"
+                    : "Change Banner"}
                 </Button>
               </div>
             </div>
@@ -220,12 +232,12 @@ export function BannerUploadStep({ formData, setFormData, isLoading, existingBan
       />
 
       {/* Optional note */}
-      <div className="text-sm text-muted-foreground bg-muted/50 p-4 rounded-lg">
-        <p className="font-medium mb-1">Note:</p>
+      <div className="text-muted-foreground bg-muted/50 rounded-lg p-4 text-sm">
+        <p className="mb-1 font-medium">Note:</p>
         <p>
-          The banner upload is optional. You can skip this step and add a banner later 
-          if needed. However, having an attractive banner can significantly improve 
-          your offer&apos;s visibility and engagement.
+          The banner upload is optional. You can skip this step and add a banner
+          later if needed. However, having an attractive banner can
+          significantly improve your offer&apos;s visibility and engagement.
         </p>
       </div>
     </div>

@@ -46,11 +46,13 @@ export function AssignBrandDialog({
     queryKey: ["brands"],
     queryFn: async (): Promise<BrandsResponse> => {
       const response = await apiClient.get<BrandsResponse>("/brand/list");
-      
+
       if (response.data.hasError) {
-        throw new Error(response.data.messages?.join(", ") || "Failed to fetch brands");
+        throw new Error(
+          response.data.messages?.join(", ") || "Failed to fetch brands",
+        );
       }
-      
+
       return response.data;
     },
     enabled: open,
@@ -60,19 +62,32 @@ export function AssignBrandDialog({
 
   // Assign brand mutation
   const assignBrandMutation = useMutation({
-    mutationFn: async ({ brandId, staffId }: { brandId: string; staffId: string }) => {
-      const response = await apiClient.put(`/staff/assign-to-brand/${brandId}/${staffId}`);
-      
+    mutationFn: async ({
+      brandId,
+      staffId,
+    }: {
+      brandId: string;
+      staffId: string;
+    }) => {
+      const response = await apiClient.put(
+        `/staff/assign-to-brand/${brandId}/${staffId}`,
+      );
+
       if (response.data?.hasError) {
-        throw new Error(response.data.messages?.join(", ") || "Failed to assign staff to brand");
+        throw new Error(
+          response.data.messages?.join(", ") ||
+            "Failed to assign staff to brand",
+        );
       }
-      
+
       return response.data;
     },
     onSuccess: () => {
       toast.success("Staff successfully assigned to brand");
       queryClient.invalidateQueries({ queryKey: ["staff"] });
-      queryClient.invalidateQueries({ queryKey: ["staff-details", staff?.staffId] });
+      queryClient.invalidateQueries({
+        queryKey: ["staff-details", staff?.staffId],
+      });
       onSuccess?.();
       handleClose();
     },
@@ -102,33 +117,48 @@ export function AssignBrandDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <Building2 className="h-5 w-5" />
+      <DialogContent className="w-[95vw] sm:w-full sm:max-w-md">
+        <DialogHeader className="space-y-2 sm:space-y-3">
+          <DialogTitle className="flex items-center gap-2 text-lg sm:text-xl">
+            <Building2 className="h-4 w-4 sm:h-5 sm:w-5" />
             Assign to Brand
           </DialogTitle>
-          <DialogDescription>
-            Assign <span className="font-medium">{staff.name}</span> to a brand. This will give them access to manage that brand&apos;s operations.
+          <DialogDescription className="text-sm sm:text-base">
+            Assign <span className="font-medium">{staff.name}</span> to a brand.
+            This will give them access to manage that brand&apos;s operations.
           </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-4 py-4">
+        <div className="space-y-3 py-3 sm:space-y-4 sm:py-4">
           <div className="space-y-2">
-            <Label htmlFor="brand-select">Select Brand</Label>
+            <Label htmlFor="brand-select" className="text-sm sm:text-base">
+              Select Brand
+            </Label>
             {isLoadingBrands ? (
-              <div className="flex items-center justify-center py-8">
-                <Loader2 className="h-6 w-6 animate-spin" />
-                <span className="ml-2 text-sm text-muted-foreground">Loading brands...</span>
+              <div className="flex items-center justify-center py-6 sm:py-8">
+                <Loader2 className="h-5 w-5 animate-spin sm:h-6 sm:w-6" />
+                <span className="text-muted-foreground ml-2 text-xs sm:text-sm">
+                  Loading brands...
+                </span>
               </div>
             ) : (
-              <Select value={selectedBrandId} onValueChange={setSelectedBrandId}>
-                <SelectTrigger id="brand-select" className="w-full">
+              <Select
+                value={selectedBrandId}
+                onValueChange={setSelectedBrandId}
+              >
+                <SelectTrigger
+                  id="brand-select"
+                  className="h-10 w-full text-sm sm:h-11 sm:text-base"
+                >
                   <SelectValue placeholder="Choose a brand..." />
                 </SelectTrigger>
                 <SelectContent>
                   {brands.map((brand) => (
-                    <SelectItem key={brand.brandId} value={brand.brandId}>
+                    <SelectItem
+                      key={brand.brandId}
+                      value={brand.brandId}
+                      className="text-sm sm:text-base"
+                    >
                       {brand.brandName}
                     </SelectItem>
                   ))}
@@ -138,25 +168,35 @@ export function AssignBrandDialog({
           </div>
 
           {brands.length === 0 && !isLoadingBrands && (
-            <div className="text-center py-8 text-muted-foreground">
-              <Building2 className="h-12 w-12 mx-auto mb-2 opacity-50" />
-              <p>No brands available</p>
+            <div className="text-muted-foreground py-6 text-center sm:py-8">
+              <Building2 className="mx-auto mb-2 h-10 w-10 opacity-50 sm:h-12 sm:w-12" />
+              <p className="text-sm sm:text-base">No brands available</p>
             </div>
           )}
         </div>
 
-        <DialogFooter>
-          <Button variant="outline" onClick={handleClose} disabled={assignBrandMutation.isPending}>
+        <DialogFooter className="flex-col-reverse gap-2 pt-4 sm:flex-row sm:gap-0 sm:pt-6">
+          <Button
+            variant="outline"
+            onClick={handleClose}
+            disabled={assignBrandMutation.isPending}
+            className="h-10 w-full text-sm sm:h-11 sm:w-auto sm:text-base"
+          >
             Cancel
           </Button>
-          <Button 
-            onClick={handleAssign} 
-            disabled={!selectedBrandId || assignBrandMutation.isPending || isLoadingBrands}
+          <Button
+            onClick={handleAssign}
+            disabled={
+              !selectedBrandId ||
+              assignBrandMutation.isPending ||
+              isLoadingBrands
+            }
+            className="h-10 w-full text-sm sm:h-11 sm:w-auto sm:text-base"
           >
             {assignBrandMutation.isPending ? (
               <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Assigning...
+                <Loader2 className="mr-2 h-3 w-3 animate-spin sm:h-4 sm:w-4" />
+                <span className="text-sm sm:text-base">Assigning...</span>
               </>
             ) : (
               "Assign to Brand"

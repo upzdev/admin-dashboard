@@ -59,7 +59,7 @@ apiClient.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
     // Check if the endpoint is public
     const isPublicEndpoint = PUBLIC_ENDPOINTS.some((endpoint) =>
-      config.url?.includes(endpoint)
+      config.url?.includes(endpoint),
     );
 
     // Only add Authorization header for non-public endpoints

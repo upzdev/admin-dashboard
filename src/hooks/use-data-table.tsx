@@ -54,21 +54,14 @@ export function useDataTable<TData>({
     const params = new URLSearchParams();
 
     // Pagination - Handle both 0-based and 1-based indexing
-    const pageValue = zeroBasedPagination 
-      ? pagination.pageIndex 
+    const pageValue = zeroBasedPagination
+      ? pagination.pageIndex
       : pagination.pageIndex + 1;
-    
+
     params.append("page", String(pageValue));
     params.append("pageSize", String(pagination.pageSize));
 
-    // Add debug logging
-    console.log("Query params:", {
-      reactTablePage: pagination.pageIndex,
-      apiPage: pageValue,
-      zeroBasedPagination,
-      size: pagination.pageSize,
-      fullUrl: `${apiUrl}?${params.toString()}`,
-    });
+    // Debug logging removed
 
     // Sorting
     if (sorting.length > 0) {
@@ -109,13 +102,7 @@ export function useDataTable<TData>({
         `${apiUrl}?${queryParams}`,
       );
 
-      console.log("API Response:", {
-        pageNumber: response.data.pageNumber,
-        totalPages: response.data.totalPages,
-        dataLength: response.data.data.length,
-        isFirstPage: response.data.isFirstPage,
-        isLastPage: response.data.isLastPage,
-      });
+      // Debug logging removed
 
       if (!response.data.success) {
         throw new Error(

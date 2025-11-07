@@ -48,7 +48,11 @@ interface FormData {
   modules: CreateRoleModuleRequest[];
 }
 
-export function EditRoleDialog({ open, onOpenChange, roleId }: EditRoleDialogProps) {
+export function EditRoleDialog({
+  open,
+  onOpenChange,
+  roleId,
+}: EditRoleDialogProps) {
   const queryClient = useQueryClient();
   const [formData, setFormData] = useState<FormData>({
     roleName: "",
@@ -65,7 +69,9 @@ export function EditRoleDialog({ open, onOpenChange, roleId }: EditRoleDialogPro
     queryKey: ["role", roleId],
     queryFn: async () => {
       if (!roleId) return null;
-      const response = await apiClient.get<RoleDetailApiResponse>(`/grants/role-by-id/${roleId}`);
+      const response = await apiClient.get<RoleDetailApiResponse>(
+        `/grants/role-by-id/${roleId}`,
+      );
       return response.data;
     },
     enabled: open && !!roleId,
@@ -79,7 +85,9 @@ export function EditRoleDialog({ open, onOpenChange, roleId }: EditRoleDialogPro
   } = useQuery({
     queryKey: ["app-modules"],
     queryFn: async () => {
-      const response = await apiClient.get<AppModulesApiResponse>("/grants/app-modules");
+      const response = await apiClient.get<AppModulesApiResponse>(
+        "/grants/app-modules",
+      );
       return response.data;
     },
     enabled: open,
@@ -93,7 +101,9 @@ export function EditRoleDialog({ open, onOpenChange, roleId }: EditRoleDialogPro
   } = useQuery({
     queryKey: ["permissions"],
     queryFn: async () => {
-      const response = await apiClient.get<PermissionsApiResponse>("/grants/permissions");
+      const response = await apiClient.get<PermissionsApiResponse>(
+        "/grants/permissions",
+      );
       return response.data;
     },
     enabled: open,
@@ -103,13 +113,13 @@ export function EditRoleDialog({ open, onOpenChange, roleId }: EditRoleDialogPro
   useEffect(() => {
     if (roleData?.data && open && roleId) {
       const role = roleData.data;
-      
+
       setFormData({
         roleName: role.roleName,
         roleType: "manager", // Default to manager, will be extracted from role name
-        modules: role.modules.map(module => ({
+        modules: role.modules.map((module) => ({
           id: module.id,
-          permissions: module.permissionResponse.map(p => p.id),
+          permissions: module.permissionResponse.map((p) => p.id),
         })),
       });
     }
@@ -148,46 +158,53 @@ export function EditRoleDialog({ open, onOpenChange, roleId }: EditRoleDialogPro
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!formData.roleName.trim()) {
       toast.error("Role name is required");
       return;
     }
-    
+
     if (formData.modules.length === 0) {
       toast.error("At least one module must be selected");
       return;
     }
 
     updateMutation.mutate({
-      roleName: formatRoleNameWithType(formData.roleName.trim(), formData.roleType),
+      roleName: formatRoleNameWithType(
+        formData.roleName.trim(),
+        formData.roleType,
+      ),
       modules: formData.modules,
     });
   };
 
   const handleAddModule = (moduleId: number) => {
-    if (formData.modules.find(m => m.id === moduleId)) {
+    if (formData.modules.find((m) => m.id === moduleId)) {
       toast.error("Module already added");
       return;
     }
 
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
       modules: [...prev.modules, { id: moduleId, permissions: [] }],
     }));
   };
 
   const handleRemoveModule = (moduleId: number) => {
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
-      modules: prev.modules.filter(m => m.id !== moduleId),
+      modules: prev.modules.filter((m) => m.id !== moduleId),
     }));
   };
 
-  const handlePermissionChange = (moduleId: number, permissionId: number, checked: boolean) => {
-    setFormData(prev => ({
+  const handlePermissionChange = (
+    moduleId: number,
+    permissionId: number,
+    checked: boolean,
+  ) => {
+    setFormData((prev) => ({
       ...prev,
-      modules: prev.modules.map(moduleItem => {
+      modules: prev.modules.map((moduleItem) => {
         if (moduleItem.id === moduleId) {
           if (checked) {
             return {
@@ -197,7 +214,9 @@ export function EditRoleDialog({ open, onOpenChange, roleId }: EditRoleDialogPro
           } else {
             return {
               ...moduleItem,
-              permissions: moduleItem.permissions.filter(p => p !== permissionId),
+              permissions: moduleItem.permissions.filter(
+                (p) => p !== permissionId,
+              ),
             };
           }
         }
@@ -209,16 +228,18 @@ export function EditRoleDialog({ open, onOpenChange, roleId }: EditRoleDialogPro
   const getAvailableModules = () => {
     if (!modulesData?.data) return [];
     return modulesData.data.filter(
-      module => !formData.modules.find(m => m.id === module.id)
+      (module) => !formData.modules.find((m) => m.id === module.id),
     );
   };
 
   const getModuleName = (moduleId: number) => {
-    return modulesData?.data.find(m => m.id === moduleId)?.moduleName || "Unknown";
+    return (
+      modulesData?.data.find((m) => m.id === moduleId)?.moduleName || "Unknown"
+    );
   };
 
   const isPermissionSelected = (moduleId: number, permissionId: number) => {
-    const moduleItem = formData.modules.find(m => m.id === moduleId);
+    const moduleItem = formData.modules.find((m) => m.id === moduleId);
     return moduleItem?.permissions.includes(permissionId) || false;
   };
 
@@ -227,7 +248,7 @@ export function EditRoleDialog({ open, onOpenChange, roleId }: EditRoleDialogPro
   if (hasError) {
     return (
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-h-[90vh] max-w-4xl overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <Edit className="h-5 w-5" />
@@ -237,9 +258,10 @@ export function EditRoleDialog({ open, onOpenChange, roleId }: EditRoleDialogPro
               Failed to load required data. Please try again.
             </DialogDescription>
           </DialogHeader>
-          <div className="text-center py-8">
+          <div className="py-8 text-center">
             <p className="text-muted-foreground">
-              Error loading role data, modules or permissions. Please refresh and try again.
+              Error loading role data, modules or permissions. Please refresh
+              and try again.
             </p>
           </div>
           <DialogFooter>
@@ -254,7 +276,7 @@ export function EditRoleDialog({ open, onOpenChange, roleId }: EditRoleDialogPro
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-h-[90vh] max-w-4xl overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Edit className="h-5 w-5" />
@@ -267,12 +289,14 @@ export function EditRoleDialog({ open, onOpenChange, roleId }: EditRoleDialogPro
 
         <form onSubmit={handleSubmit} className="space-y-6">
           <div className="space-y-4">
-             {/* Role Type */}
+            {/* Role Type */}
             <div className="space-y-2">
               <Label htmlFor="roleType">Role Type *</Label>
               <Select
                 value={formData.roleType}
-                onValueChange={(value: RoleType) => setFormData(prev => ({ ...prev, roleType: value }))}
+                onValueChange={(value: RoleType) =>
+                  setFormData((prev) => ({ ...prev, roleType: value }))
+                }
                 disabled={roleLoading}
               >
                 <SelectTrigger className="w-full">
@@ -291,7 +315,9 @@ export function EditRoleDialog({ open, onOpenChange, roleId }: EditRoleDialogPro
               <Input
                 id="roleName"
                 value={formData.roleName}
-                onChange={(e) => setFormData(prev => ({ ...prev, roleName: e.target.value }))}
+                onChange={(e) =>
+                  setFormData((prev) => ({ ...prev, roleName: e.target.value }))
+                }
                 placeholder="Enter role name"
                 disabled={roleLoading}
               />
@@ -300,7 +326,9 @@ export function EditRoleDialog({ open, onOpenChange, roleId }: EditRoleDialogPro
             {/* Add Module Section */}
             <div className="space-y-2">
               <Label>Add Module</Label>
-              <Select onValueChange={(value) => handleAddModule(parseInt(value))}>
+              <Select
+                onValueChange={(value) => handleAddModule(parseInt(value))}
+              >
                 <SelectTrigger className="w-full">
                   <SelectValue placeholder="Select a module to add" />
                 </SelectTrigger>
@@ -329,10 +357,12 @@ export function EditRoleDialog({ open, onOpenChange, roleId }: EditRoleDialogPro
                   <Skeleton className="h-32 w-full" />
                 </div>
               ) : formData.modules.length === 0 ? (
-                <div className="text-center py-8 border-2 border-dashed border-muted rounded-lg">
-                  <Settings className="mx-auto h-12 w-12 text-muted-foreground mb-4" />
+                <div className="border-muted rounded-lg border-2 border-dashed py-8 text-center">
+                  <Settings className="text-muted-foreground mx-auto mb-4 h-12 w-12" />
                   <p className="text-muted-foreground">No modules selected</p>
-                  <p className="text-sm text-muted-foreground">Add modules to assign permissions</p>
+                  <p className="text-muted-foreground text-sm">
+                    Add modules to assign permissions
+                  </p>
                 </div>
               ) : (
                 <div className="grid gap-4">
@@ -340,8 +370,8 @@ export function EditRoleDialog({ open, onOpenChange, roleId }: EditRoleDialogPro
                     <Card key={moduleItem.id} className="relative">
                       <CardHeader className="pb-3">
                         <div className="flex items-center justify-between">
-                          <CardTitle className="text-lg flex items-center gap-2">
-                            <Shield className="h-5 w-5 text-primary" />
+                          <CardTitle className="flex items-center gap-2 text-lg">
+                            <Shield className="text-primary h-5 w-5" />
                             {getModuleName(moduleItem.id)}
                           </CardTitle>
                           <Button
@@ -362,25 +392,35 @@ export function EditRoleDialog({ open, onOpenChange, roleId }: EditRoleDialogPro
                       </CardHeader>
                       <CardContent>
                         {permissionsLoading ? (
-                          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                             {[...Array(4)].map((_, i) => (
                               <Skeleton key={i} className="h-6 w-full" />
                             ))}
                           </div>
                         ) : (
-                          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                             {permissionsData?.data.map((permission) => (
-                              <div key={permission.id} className="flex items-center space-x-2">
+                              <div
+                                key={permission.id}
+                                className="flex items-center space-x-2"
+                              >
                                 <Checkbox
                                   id={`${moduleItem.id}-${permission.id}`}
-                                  checked={isPermissionSelected(moduleItem.id, permission.id)}
+                                  checked={isPermissionSelected(
+                                    moduleItem.id,
+                                    permission.id,
+                                  )}
                                   onCheckedChange={(checked) =>
-                                    handlePermissionChange(moduleItem.id, permission.id, checked as boolean)
+                                    handlePermissionChange(
+                                      moduleItem.id,
+                                      permission.id,
+                                      checked as boolean,
+                                    )
                                   }
                                 />
                                 <Label
                                   htmlFor={`${moduleItem.id}-${permission.id}`}
-                                  className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+                                  className="text-sm leading-none font-medium peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
                                 >
                                   {permission.permissionName}
                                 </Label>
@@ -407,7 +447,12 @@ export function EditRoleDialog({ open, onOpenChange, roleId }: EditRoleDialogPro
             </Button>
             <Button
               type="submit"
-              disabled={updateMutation.isPending || roleLoading || modulesLoading || permissionsLoading}
+              disabled={
+                updateMutation.isPending ||
+                roleLoading ||
+                modulesLoading ||
+                permissionsLoading
+              }
             >
               {updateMutation.isPending ? "Updating..." : "Update Role"}
             </Button>

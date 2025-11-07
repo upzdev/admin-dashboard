@@ -104,11 +104,11 @@ export function EditBannerDialog({
 
   const segments: Segment[] = useMemo(
     () => segmentsData?.data || [],
-    [segmentsData?.data]
+    [segmentsData?.data],
   );
   const redirectTypes: RedirectType[] = useMemo(
     () => redirectTypesData?.data || [],
-    [redirectTypesData?.data]
+    [redirectTypesData?.data],
   );
   const brands: Brand[] = brandsData?.data || [];
   const offers: Offer[] = offersData?.data || [];

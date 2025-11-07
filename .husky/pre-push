@@ -1,0 +1,2 @@
+# Build on push to catch compile errors (Husky v10 compatible)
+npm run build || exit 1

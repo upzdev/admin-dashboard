@@ -10,9 +10,14 @@ import {
 /**
  * Create a new offer (Step 1)
  */
-export const createOffer = async (data: CreateOfferRequest): Promise<CreateOfferResponse> => {
+export const createOffer = async (
+  data: CreateOfferRequest,
+): Promise<CreateOfferResponse> => {
   try {
-    const response = await apiClient.post<CreateOfferResponse>("/offer/add-offers", data);
+    const response = await apiClient.post<CreateOfferResponse>(
+      "/offer/add-offers",
+      data,
+    );
     return response.data;
   } catch (error) {
     console.error("Error creating offer:", error);
@@ -23,9 +28,14 @@ export const createOffer = async (data: CreateOfferRequest): Promise<CreateOffer
 /**
  * Edit an existing offer (Step 1)
  */
-export const editOffer = async (data: CreateOfferRequest): Promise<CreateOfferResponse> => {
+export const editOffer = async (
+  data: CreateOfferRequest,
+): Promise<CreateOfferResponse> => {
   try {
-    const response = await apiClient.post<CreateOfferResponse>("/offer/edit-offer", data);
+    const response = await apiClient.post<CreateOfferResponse>(
+      "/offer/edit-offer",
+      data,
+    );
     return response.data;
   } catch (error) {
     console.error("Error editing offer:", error);
@@ -36,7 +46,10 @@ export const editOffer = async (data: CreateOfferRequest): Promise<CreateOfferRe
 /**
  * Upload offer banner (Step 2)
  */
-export const uploadOfferBanner = async (offerId: number, banner: File): Promise<OfferBannerResponse> => {
+export const uploadOfferBanner = async (
+  offerId: number,
+  banner: File,
+): Promise<OfferBannerResponse> => {
   try {
     const formData = new FormData();
     formData.append("banner", banner);
@@ -48,7 +61,7 @@ export const uploadOfferBanner = async (offerId: number, banner: File): Promise<
         headers: {
           "Content-Type": "multipart/form-data",
         },
-      }
+      },
     );
     return response.data;
   } catch (error) {
@@ -60,11 +73,14 @@ export const uploadOfferBanner = async (offerId: number, banner: File): Promise<
 /**
  * Assign branches to offer (Step 3)
  */
-export const assignBranches = async (offerId: number, branchIds: number[]): Promise<AssignBranchesResponse> => {
+export const assignBranches = async (
+  offerId: number,
+  branchIds: number[],
+): Promise<AssignBranchesResponse> => {
   try {
     const response = await apiClient.post<AssignBranchesResponse>(
       `/offer/assign-branches/${offerId}`,
-      branchIds
+      branchIds,
     );
     return response.data;
   } catch (error) {

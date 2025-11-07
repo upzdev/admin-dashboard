@@ -53,7 +53,7 @@ export function AddressGeocoder({
   const [isLoading, setIsLoading] = useState(false);
   const [showResults, setShowResults] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  
+
   const searchTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
 
@@ -72,30 +72,30 @@ export function AddressGeocoder({
       // Using Nominatim (OpenStreetMap) geocoding service
       const response = await fetch(
         `https://nominatim.openstreetmap.org/search?` +
-        new URLSearchParams({
-          q: query,
-          format: 'json',
-          addressdetails: '1',
-          limit: '5',
-          // countrycodes can be added here to restrict to specific countries if needed
-        }).toString(),
+          new URLSearchParams({
+            q: query,
+            format: "json",
+            addressdetails: "1",
+            limit: "5",
+            // countrycodes can be added here to restrict to specific countries if needed
+          }).toString(),
         {
           headers: {
-            'User-Agent': 'UPZ-Dashboard/1.0', // Required by Nominatim
+            "User-Agent": "UPZ-Dashboard/1.0", // Required by Nominatim
           },
-        }
+        },
       );
 
       if (!response.ok) {
-        throw new Error('Geocoding service unavailable');
+        throw new Error("Geocoding service unavailable");
       }
 
       const data: GeocodingResult[] = await response.json();
       setResults(data);
       setShowResults(data.length > 0);
     } catch (err) {
-      console.error('Geocoding error:', err);
-      setError('Unable to search addresses. Please try again.');
+      console.error("Geocoding error:", err);
+      setError("Unable to search addresses. Please try again.");
       setResults([]);
       setShowResults(false);
     } finally {
@@ -106,7 +106,7 @@ export function AddressGeocoder({
   // Handle input change with debouncing
   const handleInputChange = (value: string) => {
     setSearchQuery(value);
-    
+
     // Clear previous timeout
     if (searchTimeoutRef.current) {
       clearTimeout(searchTimeoutRef.current);
@@ -125,11 +125,11 @@ export function AddressGeocoder({
 
     // Extract address components with fallbacks
     const address = result.address || {};
-    const country = address.country || '';
-    const city = address.city || address.town || address.village || '';
-    const area = address.state || '';
-    const street = address.road || '';
-    const buildingNo = address.house_number || '';
+    const country = address.country || "";
+    const city = address.city || address.town || address.village || "";
+    const area = address.state || "";
+    const street = address.road || "";
+    const buildingNo = address.house_number || "";
 
     const addressData: AddressData = {
       fullAddress: result.display_name,
@@ -149,7 +149,7 @@ export function AddressGeocoder({
 
     // Call parent callback
     onAddressSelect(addressData);
-    
+
     toast.success("Address selected successfully");
   };
 
@@ -163,13 +163,16 @@ export function AddressGeocoder({
   // Close results when clicking outside
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (resultsRef.current && !resultsRef.current.contains(event.target as Node)) {
+      if (
+        resultsRef.current &&
+        !resultsRef.current.contains(event.target as Node)
+      ) {
         setShowResults(false);
       }
     };
 
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
   // Cleanup timeout on unmount
@@ -185,11 +188,11 @@ export function AddressGeocoder({
     <div className="space-y-2">
       <Label htmlFor="address-search">
         Address Search
-        <span className="text-xs text-muted-foreground ml-2">
+        <span className="text-muted-foreground ml-2 text-xs">
           (Search to auto-fill coordinates)
         </span>
       </Label>
-      
+
       <div className="relative">
         <div className="flex gap-2">
           <div className="relative flex-1">
@@ -202,12 +205,12 @@ export function AddressGeocoder({
               className="pr-10"
             />
             {isLoading ? (
-              <Loader2 className="absolute right-3 top-1/2 transform -translate-y-1/2 h-4 w-4 animate-spin text-muted-foreground" />
+              <Loader2 className="text-muted-foreground absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 transform animate-spin" />
             ) : (
-              <MapPin className="absolute right-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <MapPin className="text-muted-foreground absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 transform" />
             )}
           </div>
-          
+
           <Button
             type="button"
             variant="outline"
@@ -225,7 +228,7 @@ export function AddressGeocoder({
 
         {/* Error message */}
         {error && (
-          <div className="flex items-center gap-2 mt-2 text-sm text-destructive">
+          <div className="text-destructive mt-2 flex items-center gap-2 text-sm">
             <AlertCircle className="h-4 w-4" />
             {error}
           </div>
@@ -233,25 +236,28 @@ export function AddressGeocoder({
 
         {/* Search results */}
         {showResults && results.length > 0 && (
-          <div ref={resultsRef} className="absolute top-full left-0 right-0 z-50 mt-1">
+          <div
+            ref={resultsRef}
+            className="absolute top-full right-0 left-0 z-50 mt-1"
+          >
             <Card className="max-h-60 overflow-y-auto border shadow-lg">
               <div className="p-2">
                 {results.map((result, index) => (
                   <button
                     key={index}
                     type="button"
-                    className="w-full text-left p-3 hover:bg-muted rounded-md transition-colors"
+                    className="hover:bg-muted w-full rounded-md p-3 text-left transition-colors"
                     onClick={() => handleAddressSelect(result)}
                   >
                     <div className="flex items-start gap-2">
-                      <MapPin className="h-4 w-4 text-muted-foreground mt-0.5 flex-shrink-0" />
+                      <MapPin className="text-muted-foreground mt-0.5 h-4 w-4 flex-shrink-0" />
                       <div className="min-w-0 flex-1">
-                        <p className="text-sm font-medium truncate">
+                        <p className="truncate text-sm font-medium">
                           {result.display_name}
                         </p>
-                        <p className="text-xs text-muted-foreground">
-                          Lat: {parseFloat(result.lat).toFixed(6)}, 
-                          Lon: {parseFloat(result.lon).toFixed(6)}
+                        <p className="text-muted-foreground text-xs">
+                          Lat: {parseFloat(result.lat).toFixed(6)}, Lon:{" "}
+                          {parseFloat(result.lon).toFixed(6)}
                         </p>
                       </div>
                     </div>
@@ -263,19 +269,23 @@ export function AddressGeocoder({
         )}
 
         {/* No results message */}
-        {showResults && results.length === 0 && !isLoading && searchQuery.length >= 3 && (
-          <div className="absolute top-full left-0 right-0 z-50 mt-1">
-            <Card className="border shadow-lg">
-              <div className="p-4 text-center text-sm text-muted-foreground">
-                No addresses found. Try a different search term.
-              </div>
-            </Card>
-          </div>
-        )}
+        {showResults &&
+          results.length === 0 &&
+          !isLoading &&
+          searchQuery.length >= 3 && (
+            <div className="absolute top-full right-0 left-0 z-50 mt-1">
+              <Card className="border shadow-lg">
+                <div className="text-muted-foreground p-4 text-center text-sm">
+                  No addresses found. Try a different search term.
+                </div>
+              </Card>
+            </div>
+          )}
       </div>
 
-      <p className="text-xs text-muted-foreground">
-        Start typing an address to search and auto-fill location details and coordinates.
+      <p className="text-muted-foreground text-xs">
+        Start typing an address to search and auto-fill location details and
+        coordinates.
       </p>
     </div>
   );

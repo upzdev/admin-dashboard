@@ -8,7 +8,9 @@ interface BranchDetailPageProps {
   }>;
 }
 
-export default async function BranchDetailPage({ params }: BranchDetailPageProps) {
+export default async function BranchDetailPage({
+  params,
+}: BranchDetailPageProps) {
   const { id } = await params;
   const branchId = parseInt(id);
 

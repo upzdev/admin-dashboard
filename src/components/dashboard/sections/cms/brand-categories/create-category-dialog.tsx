@@ -126,7 +126,7 @@ export function CreateCategoryDialog({
 
   const handleChange = (
     field: keyof CreateCategoryData,
-    value: string | boolean | File | null
+    value: string | boolean | File | null,
   ) => {
     setFormData((prev) => ({
       ...prev,

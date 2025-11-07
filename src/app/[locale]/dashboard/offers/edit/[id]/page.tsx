@@ -9,7 +9,7 @@ interface EditOfferPageProps {
 
 export default async function EditOfferPage({ params }: EditOfferPageProps) {
   const { id } = await params;
-  
+
   return (
     <div className="container mx-auto py-6">
       <div className="mb-6">

@@ -10,7 +10,13 @@ import { Plus, Building2 } from "lucide-react";
 import { usePermissions } from "@/hooks/use-auth";
 import { useAuthStore } from "@/store/auth-store";
 import { BrandSelector } from "./brand-selector";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { EditBranchDialog } from "./edit-branch-dialog";
 import { CreateBranchDialog } from "./create-branch-dialog";
@@ -32,16 +38,14 @@ export function BranchesList() {
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [changeStatusDialogOpen, setChangeStatusDialogOpen] = useState(false);
-  
+
   // Selected branch states
   const [selectedBranchId, setSelectedBranchId] = useState<number | null>(null);
   const [branchToDelete, setBranchToDelete] = useState<Branch | null>(null);
 
   // Determine if user is super-admin
   const isSuperAdmin = useMemo(() => {
-    const isAdmin = user?.roles.some(
-      (role) => role === "SUPER-ADMIN"
-    );
+    const isAdmin = user?.roles.some((role) => role === "SUPER-ADMIN");
     return isAdmin;
   }, [user?.roles]);
 
@@ -87,7 +91,7 @@ export function BranchesList() {
     handleEdit,
     handleDelete,
     handleChangeStatus,
-    isSuperAdmin // Show brand info only for super-admin
+    isSuperAdmin, // Show brand info only for super-admin
   );
 
   const filterableColumns = [
@@ -201,8 +205,10 @@ export function BranchesList() {
         onOpenChange={setEditDialogOpen}
         branchId={selectedBranchId}
         onSuccess={() => {
-          queryClient.invalidateQueries({ 
-            queryKey: isSuperAdmin ? [`branches-${selectedBrandId}`] : ["branches"] 
+          queryClient.invalidateQueries({
+            queryKey: isSuperAdmin
+              ? [`branches-${selectedBrandId}`]
+              : ["branches"],
           });
         }}
       />
@@ -212,8 +218,10 @@ export function BranchesList() {
         onOpenChange={setCreateDialogOpen}
         brandId={isSuperAdmin ? selectedBrandId || undefined : undefined}
         onSuccess={() => {
-          queryClient.invalidateQueries({ 
-            queryKey: isSuperAdmin ? [`branches-${selectedBrandId}`] : ["branches"] 
+          queryClient.invalidateQueries({
+            queryKey: isSuperAdmin
+              ? [`branches-${selectedBrandId}`]
+              : ["branches"],
           });
         }}
       />
@@ -223,8 +231,10 @@ export function BranchesList() {
         onOpenChange={setDeleteDialogOpen}
         branch={branchToDelete}
         onSuccess={() => {
-          queryClient.invalidateQueries({ 
-            queryKey: isSuperAdmin ? [`branches-${selectedBrandId}`] : ["branches"] 
+          queryClient.invalidateQueries({
+            queryKey: isSuperAdmin
+              ? [`branches-${selectedBrandId}`]
+              : ["branches"],
           });
         }}
       />
@@ -234,8 +244,10 @@ export function BranchesList() {
         onOpenChange={setChangeStatusDialogOpen}
         branchId={selectedBranchId}
         onSuccess={() => {
-          queryClient.invalidateQueries({ 
-            queryKey: isSuperAdmin ? [`branches-${selectedBrandId}`] : ["branches"] 
+          queryClient.invalidateQueries({
+            queryKey: isSuperAdmin
+              ? [`branches-${selectedBrandId}`]
+              : ["branches"],
           });
         }}
       />

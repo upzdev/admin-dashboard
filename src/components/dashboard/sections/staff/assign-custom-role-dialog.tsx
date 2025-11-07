@@ -26,10 +26,7 @@ import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import { Trash2, Shield, Settings, Plus } from "lucide-react";
 import apiClient from "@/lib/axios";
-import {
-  AppModulesApiResponse,
-  PermissionsApiResponse,
-} from "@/types/role";
+import { AppModulesApiResponse, PermissionsApiResponse } from "@/types/role";
 import {
   AssignCustomRoleRequest,
   CustomRoleModuleRequest,
@@ -47,10 +44,10 @@ interface FormData {
   modules: CustomRoleModuleRequest[];
 }
 
-export function AssignCustomRoleDialog({ 
-  open, 
-  onOpenChange, 
-  staff 
+export function AssignCustomRoleDialog({
+  open,
+  onOpenChange,
+  staff,
 }: AssignCustomRoleDialogProps) {
   const queryClient = useQueryClient();
   const [formData, setFormData] = useState<FormData>({
@@ -66,7 +63,9 @@ export function AssignCustomRoleDialog({
   } = useQuery({
     queryKey: ["app-modules"],
     queryFn: async () => {
-      const response = await apiClient.get<AppModulesApiResponse>("/grants/app-modules");
+      const response = await apiClient.get<AppModulesApiResponse>(
+        "/grants/app-modules",
+      );
       return response.data;
     },
     enabled: open,
@@ -80,7 +79,9 @@ export function AssignCustomRoleDialog({
   } = useQuery({
     queryKey: ["permissions"],
     queryFn: async () => {
-      const response = await apiClient.get<PermissionsApiResponse>("/grants/permissions");
+      const response = await apiClient.get<PermissionsApiResponse>(
+        "/grants/permissions",
+      );
       return response.data;
     },
     enabled: open,
@@ -91,19 +92,24 @@ export function AssignCustomRoleDialog({
       if (!staff) throw new Error("No staff selected");
       const response = await apiClient.post<AssignCustomRoleApiResponse>(
         `/staff/assign-custom-privileges/${staff.staffId}`,
-        data.modules
+        data.modules,
       );
       return response.data;
     },
     onSuccess: () => {
       toast.success("Custom role assigned successfully");
       queryClient.invalidateQueries({ queryKey: ["staff"] });
-      queryClient.invalidateQueries({ queryKey: ["staff-roles", staff?.staffId] });
+      queryClient.invalidateQueries({
+        queryKey: ["staff-roles", staff?.staffId],
+      });
       handleOpenChange(false);
       resetForm();
     },
-    onError: (error: Error & { response?: { data?: { messages?: string[] } } }) => {
-      const errorMessage = error.response?.data?.messages?.[0] || "Failed to assign custom role";
+    onError: (
+      error: Error & { response?: { data?: { messages?: string[] } } },
+    ) => {
+      const errorMessage =
+        error.response?.data?.messages?.[0] || "Failed to assign custom role";
       toast.error(errorMessage);
     },
   });
@@ -138,8 +144,12 @@ export function AssignCustomRoleDialog({
     // Validate that each module has at least one permission
     for (const moduleItem of formData.modules) {
       if (moduleItem.permissions.length === 0) {
-        const moduleName = modulesData?.data.find(m => m.id === moduleItem.id)?.moduleName || "Unknown";
-        toast.error(`Please select at least one permission for ${moduleName} module`);
+        const moduleName =
+          modulesData?.data.find((m) => m.id === moduleItem.id)?.moduleName ||
+          "Unknown";
+        toast.error(
+          `Please select at least one permission for ${moduleName} module`,
+        );
         return;
       }
     }
@@ -150,12 +160,12 @@ export function AssignCustomRoleDialog({
   };
 
   const handleAddModule = (moduleId: number) => {
-    if (formData.modules.find(m => m.id === moduleId)) {
+    if (formData.modules.find((m) => m.id === moduleId)) {
       toast.error("Module already added");
       return;
     }
 
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
       modules: [...prev.modules, { id: moduleId, permissions: [] }],
     }));
@@ -163,16 +173,20 @@ export function AssignCustomRoleDialog({
   };
 
   const handleRemoveModule = (moduleId: number) => {
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
-      modules: prev.modules.filter(m => m.id !== moduleId),
+      modules: prev.modules.filter((m) => m.id !== moduleId),
     }));
   };
 
-  const handlePermissionChange = (moduleId: number, permissionId: number, checked: boolean) => {
-    setFormData(prev => ({
+  const handlePermissionChange = (
+    moduleId: number,
+    permissionId: number,
+    checked: boolean,
+  ) => {
+    setFormData((prev) => ({
       ...prev,
-      modules: prev.modules.map(moduleItem => {
+      modules: prev.modules.map((moduleItem) => {
         if (moduleItem.id === moduleId) {
           if (checked) {
             return {
@@ -182,7 +196,9 @@ export function AssignCustomRoleDialog({
           } else {
             return {
               ...moduleItem,
-              permissions: moduleItem.permissions.filter(p => p !== permissionId),
+              permissions: moduleItem.permissions.filter(
+                (p) => p !== permissionId,
+              ),
             };
           }
         }
@@ -194,20 +210,25 @@ export function AssignCustomRoleDialog({
   const getAvailableModules = () => {
     if (!modulesData?.data) return [];
     return modulesData.data.filter(
-      module => !formData.modules.find(m => m.id === module.id)
+      (module) => !formData.modules.find((m) => m.id === module.id),
     );
   };
 
   const getModuleName = (moduleId: number) => {
-    return modulesData?.data.find(m => m.id === moduleId)?.moduleName || "Unknown";
+    return (
+      modulesData?.data.find((m) => m.id === moduleId)?.moduleName || "Unknown"
+    );
   };
 
   const getPermissionName = (permissionId: number) => {
-    return permissionsData?.data.find(p => p.id === permissionId)?.permissionName || "Unknown";
+    return (
+      permissionsData?.data.find((p) => p.id === permissionId)
+        ?.permissionName || "Unknown"
+    );
   };
 
   const isPermissionSelected = (moduleId: number, permissionId: number) => {
-    const moduleItem = formData.modules.find(m => m.id === moduleId);
+    const moduleItem = formData.modules.find((m) => m.id === moduleId);
     return moduleItem?.permissions.includes(permissionId) || false;
   };
 
@@ -216,28 +237,28 @@ export function AssignCustomRoleDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <Shield className="h-5 w-5" />
+      <DialogContent className="max-h-[90vh] w-[95vw] max-w-4xl overflow-y-auto sm:w-full">
+        <DialogHeader className="space-y-2 sm:space-y-3">
+          <DialogTitle className="flex items-center gap-2 text-lg sm:text-xl">
+            <Shield className="h-4 w-4 sm:h-5 sm:w-5" />
             Assign Custom Role
           </DialogTitle>
-          <DialogDescription>
-            Assign custom permissions to {staff?.name}. 
-            Select modules and their specific permissions.
+          <DialogDescription className="text-sm sm:text-base">
+            Assign custom permissions to {staff?.name}. Select modules and their
+            specific permissions.
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-6">
+        <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6">
           {isLoading && (
-            <div className="space-y-4">
+            <div className="space-y-3 sm:space-y-4">
               <Skeleton className="h-4 w-full" />
               <Skeleton className="h-32 w-full" />
             </div>
           )}
 
           {hasError && (
-            <div className="text-red-500 text-sm">
+            <div className="text-xs text-red-500 sm:text-sm">
               Failed to load modules and permissions. Please try again.
             </div>
           )}
@@ -245,31 +266,42 @@ export function AssignCustomRoleDialog({
           {!isLoading && !hasError && (
             <>
               {/* Module Selection */}
-              <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <Label className="text-base font-medium">Modules & Permissions</Label>
+              <div className="space-y-3 sm:space-y-4">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-0">
+                  <Label className="text-sm font-medium sm:text-base">
+                    Modules & Permissions
+                  </Label>
                   <div className="relative">
                     <Button
                       type="button"
                       variant="outline"
                       size="sm"
                       onClick={() => setShowModuleSelect(!showModuleSelect)}
-                      className="flex items-center gap-2"
+                      className="flex h-9 w-full items-center gap-2 text-xs sm:h-10 sm:w-auto sm:text-sm"
                     >
-                      <Plus className="h-4 w-4" />
+                      <Plus className="h-3 w-3 sm:h-4 sm:w-4" />
                       Add Module
                     </Button>
-                    
+
                     {showModuleSelect && (
-                      <div className="absolute top-full mt-2 right-0 z-50 w-64 bg-white border rounded-md shadow-lg">
-                        <Select onValueChange={(value) => handleAddModule(parseInt(value))}>
-                          <SelectTrigger className="w-full">
+                      <div className="absolute top-full right-0 z-50 mt-2 w-full rounded-md border bg-white shadow-lg sm:w-64">
+                        <Select
+                          onValueChange={(value) =>
+                            handleAddModule(parseInt(value))
+                          }
+                        >
+                          <SelectTrigger className="h-9 w-full text-xs sm:h-10 sm:text-sm">
                             <SelectValue placeholder="Select a module" />
                           </SelectTrigger>
                           <SelectContent>
                             {getAvailableModules().map((module) => (
-                              <SelectItem key={module.id} value={module.id.toString()}>
-                                {module.moduleName}
+                              <SelectItem
+                                key={module.id}
+                                value={module.id.toString()}
+                              >
+                                <span className="text-xs sm:text-sm">
+                                  {module.moduleName}
+                                </span>
                               </SelectItem>
                             ))}
                           </SelectContent>
@@ -280,48 +312,64 @@ export function AssignCustomRoleDialog({
                 </div>
 
                 {formData.modules.length === 0 && (
-                  <div className="text-center py-8 text-gray-500">
-                    No modules selected. Click &quot;Add Module&quot; to get started.
+                  <div className="py-6 text-center text-sm text-gray-500 sm:py-8 sm:text-base">
+                    No modules selected. Click &quot;Add Module&quot; to get
+                    started.
                   </div>
                 )}
 
                 {/* Selected Modules */}
-                <div className="space-y-4">
+                <div className="space-y-3 sm:space-y-4">
                   {formData.modules.map((moduleItem) => (
                     <Card key={moduleItem.id} className="border">
-                      <CardHeader className="pb-3">
+                      <CardHeader className="px-3 pt-3 pb-2 sm:px-6 sm:pt-6 sm:pb-3">
                         <div className="flex items-center justify-between">
-                          <CardTitle className="text-lg flex items-center gap-2">
-                            <Settings className="h-5 w-5" />
-                            {getModuleName(moduleItem.id)}
+                          <CardTitle className="flex items-center gap-2 text-base sm:text-lg">
+                            <Settings className="h-4 w-4 sm:h-5 sm:w-5" />
+                            <span className="truncate">
+                              {getModuleName(moduleItem.id)}
+                            </span>
                           </CardTitle>
                           <Button
                             type="button"
                             variant="ghost"
                             size="sm"
                             onClick={() => handleRemoveModule(moduleItem.id)}
-                            className="text-red-500 hover:text-red-700"
+                            className="h-8 w-8 p-0 text-red-500 hover:text-red-700 sm:h-9 sm:w-9"
                           >
-                            <Trash2 className="h-4 w-4" />
+                            <Trash2 className="h-3 w-3 sm:h-4 sm:w-4" />
                           </Button>
                         </div>
                       </CardHeader>
-                      <CardContent>
-                        <div className="space-y-3">
-                          <Label className="text-sm font-medium">Permissions</Label>
-                          <div className="grid grid-cols-2 gap-3">
+                      <CardContent className="px-3 pb-3 sm:px-6 sm:pb-6">
+                        <div className="space-y-2 sm:space-y-3">
+                          <Label className="text-xs font-medium sm:text-sm">
+                            Permissions
+                          </Label>
+                          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3">
                             {permissionsData?.data.map((permission) => (
-                              <div key={permission.id} className="flex items-center space-x-2">
+                              <div
+                                key={permission.id}
+                                className="flex items-center space-x-2"
+                              >
                                 <Checkbox
                                   id={`${moduleItem.id}-${permission.id}`}
-                                  checked={isPermissionSelected(moduleItem.id, permission.id)}
+                                  checked={isPermissionSelected(
+                                    moduleItem.id,
+                                    permission.id,
+                                  )}
                                   onCheckedChange={(checked) =>
-                                    handlePermissionChange(moduleItem.id, permission.id, !!checked)
+                                    handlePermissionChange(
+                                      moduleItem.id,
+                                      permission.id,
+                                      !!checked,
+                                    )
                                   }
+                                  className="h-4 w-4 sm:h-5 sm:w-5"
                                 />
                                 <Label
                                   htmlFor={`${moduleItem.id}-${permission.id}`}
-                                  className="text-sm font-normal cursor-pointer"
+                                  className="cursor-pointer text-xs leading-tight font-normal sm:text-sm"
                                 >
                                   {permission.permissionName}
                                 </Label>
@@ -329,9 +377,13 @@ export function AssignCustomRoleDialog({
                             ))}
                           </div>
                           {moduleItem.permissions.length > 0 && (
-                            <div className="flex flex-wrap gap-1 mt-2">
+                            <div className="mt-2 flex flex-wrap gap-1">
                               {moduleItem.permissions.map((permissionId) => (
-                                <Badge key={permissionId} variant="secondary" className="text-xs">
+                                <Badge
+                                  key={permissionId}
+                                  variant="secondary"
+                                  className="text-xs"
+                                >
                                   {getPermissionName(permissionId)}
                                 </Badge>
                               ))}
@@ -346,18 +398,20 @@ export function AssignCustomRoleDialog({
             </>
           )}
 
-          <DialogFooter>
+          <DialogFooter className="flex-col-reverse gap-2 pt-4 sm:flex-row sm:gap-0 sm:pt-6">
             <Button
               type="button"
               variant="outline"
               onClick={() => handleOpenChange(false)}
               disabled={assignMutation.isPending}
+              className="h-10 w-full text-sm sm:h-11 sm:w-auto sm:text-base"
             >
               Cancel
             </Button>
             <Button
               type="submit"
               disabled={assignMutation.isPending || isLoading || hasError}
+              className="h-10 w-full text-sm sm:h-11 sm:w-auto sm:text-base"
             >
               {assignMutation.isPending ? "Assigning..." : "Assign Custom Role"}
             </Button>

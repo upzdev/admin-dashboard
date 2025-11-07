@@ -59,8 +59,8 @@ export const createOfferColumns = (
     cell: ({ row }) => {
       const title = row.getValue("offerTitle") as string;
       return (
-        <div className="min-w-0 max-w-[250px]" title={title}>
-          <span className="font-medium truncate block">{title}</span>
+        <div className="max-w-[250px] min-w-0" title={title}>
+          <span className="block truncate font-medium">{title}</span>
         </div>
       );
     },
@@ -70,7 +70,7 @@ export const createOfferColumns = (
     header: "Status",
     cell: ({ row }) => {
       const status = row.original.status;
-      
+
       // Determine badge variant based on status
       let variant: "default" | "destructive" | "secondary" = "default";
 
@@ -82,11 +82,7 @@ export const createOfferColumns = (
         variant = "default";
       }
 
-      return (
-        <Badge variant={variant}>
-          {status}
-        </Badge>
-      );
+      return <Badge variant={variant}>{status}</Badge>;
     },
   },
   {
@@ -109,8 +105,8 @@ export const createOfferColumns = (
     cell: ({ row }) => {
       const brand = row.getValue("brandName") as string;
       return (
-        <div className="min-w-0 max-w-[120px]" title={brand}>
-          <span className="font-medium truncate block">{brand}</span>
+        <div className="max-w-[120px] min-w-0" title={brand}>
+          <span className="block truncate font-medium">{brand}</span>
         </div>
       );
     },

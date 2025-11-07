@@ -52,10 +52,10 @@ export function ViewRoleDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[900px] max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-[900px]">
         <DialogHeader className="pb-4">
           <DialogTitle className="flex items-center gap-2 text-xl">
-            <Shield className="h-5 w-5 text-primary" />
+            <Shield className="text-primary h-5 w-5" />
             Role Details
           </DialogTitle>
           <DialogDescription className="text-muted-foreground">
@@ -72,7 +72,7 @@ export function ViewRoleDialog({
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <Skeleton className="h-4 w-1/2" />
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                     <Skeleton className="h-16 w-full" />
                     <Skeleton className="h-16 w-full" />
                   </div>
@@ -107,32 +107,39 @@ export function ViewRoleDialog({
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2 text-lg">
-                    <Shield className="h-5 w-5 text-primary" />
+                    <Shield className="text-primary h-5 w-5" />
                     {role.roleName}
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div className="flex items-center gap-3 p-4 bg-muted/30 rounded-lg">
-                      <div className="p-2 bg-primary/10 rounded-full">
-                        <Users className="h-5 w-5 text-primary" />
+                  <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+                    <div className="bg-muted/30 flex items-center gap-3 rounded-lg p-4">
+                      <div className="bg-primary/10 rounded-full p-2">
+                        <Users className="text-primary h-5 w-5" />
                       </div>
                       <div>
-                        <p className="text-sm text-muted-foreground">Total Modules</p>
-                        <p className="text-2xl font-bold">{role.modules.length}</p>
+                        <p className="text-muted-foreground text-sm">
+                          Total Modules
+                        </p>
+                        <p className="text-2xl font-bold">
+                          {role.modules.length}
+                        </p>
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-3 p-4 bg-muted/30 rounded-lg">
-                      <div className="p-2 bg-primary/10 rounded-full">
-                        <Key className="h-5 w-5 text-primary" />
+                    <div className="bg-muted/30 flex items-center gap-3 rounded-lg p-4">
+                      <div className="bg-primary/10 rounded-full p-2">
+                        <Key className="text-primary h-5 w-5" />
                       </div>
                       <div>
-                        <p className="text-sm text-muted-foreground">Total Permissions</p>
+                        <p className="text-muted-foreground text-sm">
+                          Total Permissions
+                        </p>
                         <p className="text-2xl font-bold">
                           {role.modules.reduce(
-                            (total, module) => total + module.permissionResponse.length,
-                            0
+                            (total, module) =>
+                              total + module.permissionResponse.length,
+                            0,
                           )}
                         </p>
                       </div>
@@ -143,17 +150,21 @@ export function ViewRoleDialog({
 
               {/* Modules and Permissions */}
               <div className="space-y-4">
-                <div className="flex items-center gap-2 mb-4">
-                  <Lock className="h-5 w-5 text-primary" />
-                  <h3 className="text-lg font-semibold">Modules & Permissions</h3>
+                <div className="mb-4 flex items-center gap-2">
+                  <Lock className="text-primary h-5 w-5" />
+                  <h3 className="text-lg font-semibold">
+                    Modules & Permissions
+                  </h3>
                 </div>
-                
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+
+                <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
                   {role.modules.map((module) => (
                     <Card key={module.id} className="h-fit">
                       <CardHeader className="pb-3">
                         <CardTitle className="flex items-center justify-between text-base">
-                          <span className="font-medium">{module.moduleName}</span>
+                          <span className="font-medium">
+                            {module.moduleName}
+                          </span>
                           <Badge variant="outline" className="text-xs">
                             {module.permissionResponse.length} permissions
                           </Badge>
@@ -166,7 +177,7 @@ export function ViewRoleDialog({
                             <Badge
                               key={permission.id}
                               variant="secondary"
-                              className="text-xs py-1.5 px-3 justify-center text-center break-words"
+                              className="justify-center px-3 py-1.5 text-center text-xs break-words"
                             >
                               {permission.permissionName}
                             </Badge>

@@ -16,9 +16,21 @@ import apiClient from "@/lib/axios";
 import { toast } from "sonner";
 
 const STEPS = [
-  { id: 1, title: "Basic Information", description: "Offer details and settings" },
-  { id: 2, title: "Banner Upload", description: "Upload offer banner (optional)" },
-  { id: 3, title: "Branch Assignment", description: "Select branches for this offer" },
+  {
+    id: 1,
+    title: "Basic Information",
+    description: "Offer details and settings",
+  },
+  {
+    id: 2,
+    title: "Banner Upload",
+    description: "Upload offer banner (optional)",
+  },
+  {
+    id: 3,
+    title: "Branch Assignment",
+    description: "Select branches for this offer",
+  },
 ];
 
 export function AddOfferFormClient() {
@@ -27,7 +39,9 @@ export function AddOfferFormClient() {
   const [currentStep, setCurrentStep] = useState(1);
   const [isLoading, setIsLoading] = useState(false);
   const [isStepValid, setIsStepValid] = useState(false);
-  const [stepValidationTrigger, setStepValidationTrigger] = useState<(() => boolean) | null>(null);
+  const [stepValidationTrigger, setStepValidationTrigger] = useState<
+    (() => boolean) | null
+  >(null);
 
   const [formData, setFormData] = useState<OfferFormData>({
     offerName: "",
@@ -41,7 +55,10 @@ export function AddOfferFormClient() {
     status: 1,
   });
 
-  const handleStepValidation = (isValid: boolean, validationTrigger?: () => boolean) => {
+  const handleStepValidation = (
+    isValid: boolean,
+    validationTrigger?: () => boolean,
+  ) => {
     console.log("🎯 Step validation:", { currentStep, isValid });
     setIsStepValid(isValid);
     if (validationTrigger) {
@@ -65,7 +82,7 @@ export function AddOfferFormClient() {
         return; // Don't proceed if validation fails
       }
     }
-    
+
     if (!canProceed()) return;
 
     if (currentStep === 1) {
@@ -73,7 +90,7 @@ export function AddOfferFormClient() {
       setIsLoading(true);
       try {
         console.log("🚀 Creating offer with data:", formData);
-        
+
         // Transform formData to match API payload structure
         const payload = {
           offerId: 0,
@@ -90,44 +107,54 @@ export function AddOfferFormClient() {
         console.log("📤 API Payload:", payload);
 
         const response = await apiClient.post("/offer/add-offers", payload);
-        
+
         console.log("📥 API Response:", response.data);
-        
+
         // Check for API errors in response
         if (response.data.hasError || !response.data.success) {
-          const errorMessages = response.data.messages || ["Unknown error occurred"];
+          const errorMessages = response.data.messages || [
+            "Unknown error occurred",
+          ];
           console.error("❌ API returned error:", errorMessages);
           toast.error(`Failed to create offer: ${errorMessages.join(", ")}`);
           return; // Don't proceed to next step
         }
-        
+
         console.log("✅ Offer created successfully:", response.data);
         toast.success("Offer created successfully!");
-        
+
         // Store the offerId and brandId from the response for subsequent steps
         const offerData = response.data.data;
-        setFormData(prev => ({
+        setFormData((prev) => ({
           ...prev,
           offerId: offerData.id,
-          brandId: offerData.brandId // Update with the actual brandId from response
+          brandId: offerData.brandId, // Update with the actual brandId from response
         }));
-        
-        console.log("💾 Stored offer data:", { offerId: offerData.id, brandId: offerData.brandId });
-        
+
+        console.log("💾 Stored offer data:", {
+          offerId: offerData.id,
+          brandId: offerData.brandId,
+        });
+
         // Move to next step only if no errors
         setCurrentStep(currentStep + 1);
         setIsStepValid(false); // Reset validation for next step
-        
       } catch (error: unknown) {
         console.error("❌ Error creating offer:", error);
-        
+
         // Handle different types of errors
-        if (error && typeof error === 'object' && 'response' in error) {
-          const apiError = error as { response?: { data?: { message?: string; messages?: string[] } } };
+        if (error && typeof error === "object" && "response" in error) {
+          const apiError = error as {
+            response?: { data?: { message?: string; messages?: string[] } };
+          };
           if (apiError.response?.data?.message) {
-            toast.error(`Failed to create offer: ${apiError.response.data.message}`);
+            toast.error(
+              `Failed to create offer: ${apiError.response.data.message}`,
+            );
           } else if (apiError.response?.data?.messages?.length) {
-            toast.error(`Failed to create offer: ${apiError.response.data.messages.join(", ")}`);
+            toast.error(
+              `Failed to create offer: ${apiError.response.data.messages.join(", ")}`,
+            );
           } else {
             toast.error("Failed to create offer. Please try again.");
           }
@@ -146,40 +173,53 @@ export function AddOfferFormClient() {
         // Check if user uploaded a banner
         if (formData.banner && formData.offerId) {
           console.log("🖼️ Uploading banner for offer:", formData.offerId);
-          
-          const bannerResponse = await uploadOfferBanner(formData.offerId, formData.banner);
-          
+
+          const bannerResponse = await uploadOfferBanner(
+            formData.offerId,
+            formData.banner,
+          );
+
           console.log("📥 Banner Upload Response:", bannerResponse);
-          
+
           // Check for API errors in banner upload response
           if (bannerResponse.hasError || !bannerResponse.success) {
-            const errorMessages = bannerResponse.messages || ["Unknown error occurred"];
-            console.error("❌ Banner upload API returned error:", errorMessages);
+            const errorMessages = bannerResponse.messages || [
+              "Unknown error occurred",
+            ];
+            console.error(
+              "❌ Banner upload API returned error:",
+              errorMessages,
+            );
             toast.error(`Failed to upload banner: ${errorMessages.join(", ")}`);
             return; // Don't proceed to next step
           }
-          
+
           console.log("✅ Banner uploaded successfully:", bannerResponse.data);
           toast.success("Banner uploaded successfully!");
         } else {
           console.log("⏭️ Skipping banner upload - no banner selected");
           toast.info("Skipped banner upload");
         }
-        
+
         // Move to next step
         setCurrentStep(currentStep + 1);
         setIsStepValid(false); // Reset validation for next step
-        
       } catch (error: unknown) {
         console.error("❌ Error uploading banner:", error);
-        
+
         // Handle different types of errors
-        if (error && typeof error === 'object' && 'response' in error) {
-          const apiError = error as { response?: { data?: { message?: string; messages?: string[] } } };
+        if (error && typeof error === "object" && "response" in error) {
+          const apiError = error as {
+            response?: { data?: { message?: string; messages?: string[] } };
+          };
           if (apiError.response?.data?.message) {
-            toast.error(`Failed to upload banner: ${apiError.response.data.message}`);
+            toast.error(
+              `Failed to upload banner: ${apiError.response.data.message}`,
+            );
           } else if (apiError.response?.data?.messages?.length) {
-            toast.error(`Failed to upload banner: ${apiError.response.data.messages.join(", ")}`);
+            toast.error(
+              `Failed to upload banner: ${apiError.response.data.messages.join(", ")}`,
+            );
           } else {
             toast.error("Failed to upload banner. Please try again.");
           }
@@ -206,41 +246,60 @@ export function AddOfferFormClient() {
     try {
       // Check if user selected branches and we have offerId
       if (formData.selectedBranchIds.length > 0 && formData.offerId) {
-        console.log("🏢 Assigning branches to offer:", formData.offerId, formData.selectedBranchIds);
-        
-        const assignResponse = await assignBranches(formData.offerId, formData.selectedBranchIds);
-        
+        console.log(
+          "🏢 Assigning branches to offer:",
+          formData.offerId,
+          formData.selectedBranchIds,
+        );
+
+        const assignResponse = await assignBranches(
+          formData.offerId,
+          formData.selectedBranchIds,
+        );
+
         console.log("📥 Branch Assignment Response:", assignResponse);
-        
+
         // Check for API errors in branch assignment response
         if (assignResponse.hasError || !assignResponse.success) {
-          const errorMessages = assignResponse.messages || ["Unknown error occurred"];
-          console.error("❌ Branch assignment API returned error:", errorMessages);
+          const errorMessages = assignResponse.messages || [
+            "Unknown error occurred",
+          ];
+          console.error(
+            "❌ Branch assignment API returned error:",
+            errorMessages,
+          );
           toast.error(`Failed to assign branches: ${errorMessages.join(", ")}`);
           return; // Don't redirect on error
         }
-        
+
         console.log("✅ Branches assigned successfully");
-        toast.success(`Successfully assigned ${formData.selectedBranchIds.length} branch${formData.selectedBranchIds.length !== 1 ? 'es' : ''} to the offer!`);
+        toast.success(
+          `Successfully assigned ${formData.selectedBranchIds.length} branch${formData.selectedBranchIds.length !== 1 ? "es" : ""} to the offer!`,
+        );
       } else {
         console.log("⏭️ Skipping branch assignment - no branches selected");
         toast.success("Offer created successfully!");
       }
-      
+
       // Redirect to offers table
       console.log("🔄 Redirecting to offers table...");
       router.push(`/${locale}/dashboard/offers`);
-      
     } catch (error: unknown) {
       console.error("❌ Error in finish process:", error);
-      
+
       // Handle different types of errors
-      if (error && typeof error === 'object' && 'response' in error) {
-        const apiError = error as { response?: { data?: { message?: string; messages?: string[] } } };
+      if (error && typeof error === "object" && "response" in error) {
+        const apiError = error as {
+          response?: { data?: { message?: string; messages?: string[] } };
+        };
         if (apiError.response?.data?.message) {
-          toast.error(`Failed to complete offer: ${apiError.response.data.message}`);
+          toast.error(
+            `Failed to complete offer: ${apiError.response.data.message}`,
+          );
         } else if (apiError.response?.data?.messages?.length) {
-          toast.error(`Failed to complete offer: ${apiError.response.data.messages.join(", ")}`);
+          toast.error(
+            `Failed to complete offer: ${apiError.response.data.messages.join(", ")}`,
+          );
         } else {
           toast.error("Failed to complete offer. Please try again.");
         }
@@ -307,25 +366,33 @@ export function AddOfferFormClient() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
+    <div className="mx-auto max-w-4xl space-y-6">
       {/* Step Indicator */}
       <div className="flex items-center justify-between">
         {STEPS.map((step, index) => (
           <div key={step.id} className="flex items-center">
             <div className="flex items-center space-x-2">
               <Badge
-                variant={currentStep === step.id ? "default" : currentStep > step.id ? "secondary" : "outline"}
-                className="w-8 h-8 rounded-full flex items-center justify-center"
+                variant={
+                  currentStep === step.id
+                    ? "default"
+                    : currentStep > step.id
+                      ? "secondary"
+                      : "outline"
+                }
+                className="flex h-8 w-8 items-center justify-center rounded-full"
               >
                 {step.id}
               </Badge>
               <div className="hidden sm:block">
                 <p className="text-sm font-medium">{step.title}</p>
-                <p className="text-xs text-muted-foreground">{step.description}</p>
+                <p className="text-muted-foreground text-xs">
+                  {step.description}
+                </p>
               </div>
             </div>
             {index < STEPS.length - 1 && (
-              <div className="w-12 h-px bg-border mx-4" />
+              <div className="bg-border mx-4 h-px w-12" />
             )}
           </div>
         ))}
@@ -342,14 +409,14 @@ export function AddOfferFormClient() {
           {renderCurrentStep()}
 
           {/* Navigation Buttons */}
-          <div className="flex justify-between pt-6 border-t">
+          <div className="flex justify-between border-t pt-6">
             <Button
               type="button"
               variant="outline"
               onClick={handlePrevious}
               disabled={currentStep === 1}
             >
-              <ChevronLeft className="w-4 h-4 mr-2" />
+              <ChevronLeft className="mr-2 h-4 w-4" />
               Previous
             </Button>
 
@@ -359,16 +426,15 @@ export function AddOfferFormClient() {
                 onClick={handleNext}
                 disabled={isLoading || !canProceed()}
               >
-                {isLoading && currentStep === 1 ? "Creating Offer..." : 
-                 isLoading && currentStep === 2 ? "Uploading Banner..." : "Next"}
-                <ChevronRight className="w-4 h-4 ml-2" />
+                {isLoading && currentStep === 1
+                  ? "Creating Offer..."
+                  : isLoading && currentStep === 2
+                    ? "Uploading Banner..."
+                    : "Next"}
+                <ChevronRight className="ml-2 h-4 w-4" />
               </Button>
             ) : (
-              <Button
-                type="button"
-                onClick={handleNext}
-                disabled={isLoading}
-              >
+              <Button type="button" onClick={handleNext} disabled={isLoading}>
                 {isLoading ? "Finishing..." : "Finish"}
               </Button>
             )}

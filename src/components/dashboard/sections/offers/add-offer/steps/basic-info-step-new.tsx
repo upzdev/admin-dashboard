@@ -5,15 +5,29 @@ import { useQuery } from "@tanstack/react-query";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CalendarIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
-import { OfferFormData, OfferStatusItem, OfferStatusesApiResponse } from "@/types/offer";
+import {
+  OfferFormData,
+  OfferStatusItem,
+  OfferStatusesApiResponse,
+} from "@/types/offer";
 import { Brand } from "@/types/brand";
 import apiClient from "@/lib/axios";
 
@@ -63,22 +77,24 @@ interface OfferTypesResponse {
 
 interface BasicInfoStepNewProps {
   formData: OfferFormData;
-  setFormData: (data: OfferFormData | ((prev: OfferFormData) => OfferFormData)) => void;
+  setFormData: (
+    data: OfferFormData | ((prev: OfferFormData) => OfferFormData),
+  ) => void;
   isLoading: boolean;
   onValidate?: (isValid: boolean, validationTrigger?: () => boolean) => void;
 }
 
-export function BasicInfoStepNew({ 
-  formData, 
-  setFormData, 
-  isLoading, 
-  onValidate 
+export function BasicInfoStepNew({
+  formData,
+  setFormData,
+  isLoading,
+  onValidate,
 }: BasicInfoStepNewProps) {
   // Error state for individual fields
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   // Track whether validation errors should be shown
   const [showValidationErrors, setShowValidationErrors] = useState(false);
-  
+
   // Debounced validation
   const debouncedValidate = useCallback(
     (() => {
@@ -90,16 +106,19 @@ export function BasicInfoStepNew({
         }, 500); // 500ms delay
       };
     })(),
-    [formData]
+    [formData],
   );
 
   // Fetch offer types
   const { data: offerTypesResponse, isLoading: offerTypesLoading } = useQuery({
     queryKey: ["offer-types"],
     queryFn: async () => {
-      const response = await apiClient.get<OfferTypesResponse>("/cms/offer-type");
+      const response =
+        await apiClient.get<OfferTypesResponse>("/cms/offer-type");
       if (response.data.hasError) {
-        throw new Error(response.data.messages?.join(", ") || "Failed to fetch offer types");
+        throw new Error(
+          response.data.messages?.join(", ") || "Failed to fetch offer types",
+        );
       }
       return response.data;
     },
@@ -115,35 +134,49 @@ export function BasicInfoStepNew({
   });
 
   // Fetch target options
-  const { data: targetOptionsResponse, isLoading: targetOptionsLoading } = useQuery({
-    queryKey: ["target-options"],
-    queryFn: async () => {
-      const response = await apiClient.get<TargetOptionsResponse>("/settings/target");
-      
-      if (response.data.hasError) {
-        throw new Error(response.data.messages?.join(", ") || "Failed to fetch target options");
-      }
+  const { data: targetOptionsResponse, isLoading: targetOptionsLoading } =
+    useQuery({
+      queryKey: ["target-options"],
+      queryFn: async () => {
+        const response =
+          await apiClient.get<TargetOptionsResponse>("/settings/target");
 
-      return response.data;
-    }
-  });
+        if (response.data.hasError) {
+          throw new Error(
+            response.data.messages?.join(", ") ||
+              "Failed to fetch target options",
+          );
+        }
+
+        return response.data;
+      },
+    });
 
   // Fetch offer statuses
-  const { data: offerStatusesResponse, isLoading: offerStatusesLoading } = useQuery({
-    queryKey: ["offer-statuses"],
-    queryFn: async () => {
-      const response = await apiClient.get<OfferStatusesApiResponse>("/settings/offer-statuses");
-      
-      if (response.data.hasError) {
-        throw new Error(response.data.messages?.join(", ") || "Failed to fetch offer statuses");
-      }
+  const { data: offerStatusesResponse, isLoading: offerStatusesLoading } =
+    useQuery({
+      queryKey: ["offer-statuses"],
+      queryFn: async () => {
+        const response = await apiClient.get<OfferStatusesApiResponse>(
+          "/settings/offer-statuses",
+        );
 
-      return response.data;
-    }
-  });
+        if (response.data.hasError) {
+          throw new Error(
+            response.data.messages?.join(", ") ||
+              "Failed to fetch offer statuses",
+          );
+        }
 
-  const handleInputChange = (field: keyof OfferFormData, value: string | number) => {
-    setFormData(prev => ({
+        return response.data;
+      },
+    });
+
+  const handleInputChange = (
+    field: keyof OfferFormData,
+    value: string | number,
+  ) => {
+    setFormData((prev) => ({
       ...prev,
       [field]: value,
     }));
@@ -218,7 +251,7 @@ export function BasicInfoStepNew({
       const expiryDate = new Date(formData.expiry);
       const today = new Date();
       today.setHours(0, 0, 0, 0);
-      
+
       if (expiryDate <= today) {
         const error = "Expiry date must be in the future";
         errors.push(error);
@@ -275,7 +308,7 @@ export function BasicInfoStepNew({
 
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         {/* Offer Name */}
         <div className="space-y-2">
           <Label htmlFor="offerName">Offer Name *</Label>
@@ -285,13 +318,17 @@ export function BasicInfoStepNew({
             onChange={(e) => handleInputChange("offerName", e.target.value)}
             placeholder="Enter offer name"
             disabled={isLoading}
-            className={showValidationErrors && fieldErrors.offerName ? "border-red-500 focus:border-red-500" : ""}
+            className={
+              showValidationErrors && fieldErrors.offerName
+                ? "border-red-500 focus:border-red-500"
+                : ""
+            }
           />
-          <div className="flex justify-between items-center">
+          <div className="flex items-center justify-between">
             {showValidationErrors && fieldErrors.offerName && (
               <p className="text-sm text-red-600">{fieldErrors.offerName}</p>
             )}
-            <p className="text-xs text-gray-500 ml-auto">
+            <p className="ml-auto text-xs text-gray-500">
               {formData.offerName.length}/100 characters
             </p>
           </div>
@@ -304,13 +341,19 @@ export function BasicInfoStepNew({
             <Skeleton className="h-10 w-full" />
           ) : (
             <Select
-              value={formData.offerTypeId === 0 ? "" : formData.offerTypeId.toString()}
+              value={
+                formData.offerTypeId === 0
+                  ? ""
+                  : formData.offerTypeId.toString()
+              }
               onValueChange={(value) => {
                 handleInputChange("offerTypeId", parseInt(value));
               }}
               disabled={isLoading}
             >
-              <SelectTrigger className={`w-full ${showValidationErrors && fieldErrors.offerTypeId ? "border-red-500" : ""}`}>
+              <SelectTrigger
+                className={`w-full ${showValidationErrors && fieldErrors.offerTypeId ? "border-red-500" : ""}`}
+              >
                 <SelectValue placeholder="Select offer type" />
               </SelectTrigger>
               <SelectContent>
@@ -338,7 +381,9 @@ export function BasicInfoStepNew({
               onValueChange={(value) => handleInputChange("brandId", value)}
               disabled={isLoading}
             >
-              <SelectTrigger className={`w-full ${showValidationErrors && fieldErrors.brandId ? "border-red-500" : ""}`}>
+              <SelectTrigger
+                className={`w-full ${showValidationErrors && fieldErrors.brandId ? "border-red-500" : ""}`}
+              >
                 <SelectValue placeholder="Select brand" />
               </SelectTrigger>
               <SelectContent>
@@ -363,10 +408,14 @@ export function BasicInfoStepNew({
           ) : (
             <Select
               value={formData.target.toString()}
-              onValueChange={(value) => handleInputChange("target", parseInt(value))}
+              onValueChange={(value) =>
+                handleInputChange("target", parseInt(value))
+              }
               disabled={isLoading}
             >
-              <SelectTrigger className={`w-full ${showValidationErrors && fieldErrors.target ? "border-red-500" : ""}`}>
+              <SelectTrigger
+                className={`w-full ${showValidationErrors && fieldErrors.target ? "border-red-500" : ""}`}
+              >
                 <SelectValue placeholder="Select target" />
               </SelectTrigger>
               <SelectContent>
@@ -393,18 +442,24 @@ export function BasicInfoStepNew({
                 className={cn(
                   "w-full justify-start text-left font-normal",
                   !formData.expiry && "text-muted-foreground",
-                  showValidationErrors && fieldErrors.expiry && "border-red-500"
+                  showValidationErrors &&
+                    fieldErrors.expiry &&
+                    "border-red-500",
                 )}
                 disabled={isLoading}
               >
                 <CalendarIcon className="mr-2 h-4 w-4" />
-                {formData.expiry ? format(new Date(formData.expiry), "PPP") : "Pick a date"}
+                {formData.expiry
+                  ? format(new Date(formData.expiry), "PPP")
+                  : "Pick a date"}
               </Button>
             </PopoverTrigger>
             <PopoverContent className="w-auto p-0">
               <Calendar
                 mode="single"
-                selected={formData.expiry ? new Date(formData.expiry) : undefined}
+                selected={
+                  formData.expiry ? new Date(formData.expiry) : undefined
+                }
                 onSelect={handleDateSelect}
                 disabled={(date) => date < new Date()}
                 initialFocus
@@ -423,11 +478,17 @@ export function BasicInfoStepNew({
             id="voucherCount"
             type="number"
             value={formData.voucherCount}
-            onChange={(e) => handleInputChange("voucherCount", parseInt(e.target.value) || 0)}
+            onChange={(e) =>
+              handleInputChange("voucherCount", parseInt(e.target.value) || 0)
+            }
             placeholder="Enter voucher count"
             min="1"
             disabled={isLoading}
-            className={showValidationErrors && fieldErrors.voucherCount ? "border-red-500 focus:border-red-500" : ""}
+            className={
+              showValidationErrors && fieldErrors.voucherCount
+                ? "border-red-500 focus:border-red-500"
+                : ""
+            }
           />
           {showValidationErrors && fieldErrors.voucherCount && (
             <p className="text-sm text-red-600">{fieldErrors.voucherCount}</p>
@@ -436,34 +497,36 @@ export function BasicInfoStepNew({
       </div>
 
       {/* Status */}
-        <div className="space-y-2">
-          <Label htmlFor="status">Status *</Label>
-          {offerStatusesLoading ? (
-            <Skeleton className="h-10 w-full" />
-          ) : (
-            <Select
-              value={formData.status === 0 ? "" : formData.status.toString()}
-              onValueChange={(value) => {
-                handleInputChange("status", parseInt(value));
-              }}
-              disabled={isLoading}
+      <div className="space-y-2">
+        <Label htmlFor="status">Status *</Label>
+        {offerStatusesLoading ? (
+          <Skeleton className="h-10 w-full" />
+        ) : (
+          <Select
+            value={formData.status === 0 ? "" : formData.status.toString()}
+            onValueChange={(value) => {
+              handleInputChange("status", parseInt(value));
+            }}
+            disabled={isLoading}
+          >
+            <SelectTrigger
+              className={`w-full ${showValidationErrors && fieldErrors.status ? "border-red-500" : ""}`}
             >
-              <SelectTrigger className={`w-full ${showValidationErrors && fieldErrors.status ? "border-red-500" : ""}`}>
-                <SelectValue placeholder="Select status" />
-              </SelectTrigger>
-              <SelectContent>
-                {offerStatuses.map((status) => (
-                  <SelectItem key={status.code} value={status.code.toString()}>
-                    {status.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          )}
-          {showValidationErrors && fieldErrors.status && (
-            <p className="text-sm text-red-600">{fieldErrors.status}</p>
-          )}
-        </div>
+              <SelectValue placeholder="Select status" />
+            </SelectTrigger>
+            <SelectContent>
+              {offerStatuses.map((status) => (
+                <SelectItem key={status.code} value={status.code.toString()}>
+                  {status.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        )}
+        {showValidationErrors && fieldErrors.status && (
+          <p className="text-sm text-red-600">{fieldErrors.status}</p>
+        )}
+      </div>
 
       {/* Offer Description */}
       <div className="space-y-2">
@@ -475,15 +538,22 @@ export function BasicInfoStepNew({
           placeholder="Enter offer description (minimum 20 characters)"
           rows={4}
           disabled={isLoading}
-          className={showValidationErrors && fieldErrors.offerDesc ? "border-red-500 focus:border-red-500" : ""}
+          className={
+            showValidationErrors && fieldErrors.offerDesc
+              ? "border-red-500 focus:border-red-500"
+              : ""
+          }
         />
-        <div className="flex justify-between items-start">
+        <div className="flex items-start justify-between">
           <div className="flex flex-col space-y-1">
             {showValidationErrors && fieldErrors.offerDesc && (
               <p className="text-sm text-red-600">{fieldErrors.offerDesc}</p>
             )}
-            <p className={`text-xs ${formData.offerDesc.length >= 20 ? 'text-green-600' : 'text-gray-500'}`}>
-              Minimum 20 characters required ({Math.max(0, 20 - formData.offerDesc.length)} remaining)
+            <p
+              className={`text-xs ${formData.offerDesc.length >= 20 ? "text-green-600" : "text-gray-500"}`}
+            >
+              Minimum 20 characters required (
+              {Math.max(0, 20 - formData.offerDesc.length)} remaining)
             </p>
           </div>
           <p className="text-xs text-gray-500">

@@ -48,10 +48,46 @@ export const createStaffColumns = (
     cell: ({ row }) => {
       const name = row.getValue("name") as string;
       return (
-        <div className="min-w-0 max-w-[200px]" title={name || "N/A"}>
-          <span className="font-medium truncate block">
-            {name || "N/A"}
-          </span>
+        <div className="max-w-[200px] min-w-0" title={name || "N/A"}>
+          <span className="block truncate font-medium">{name || "N/A"}</span>
+        </div>
+      );
+    },
+  },
+  {
+    accessorKey: "assignedBrandId",
+    header: "Assigned Brand",
+    cell: ({ row }) => {
+      const brandId = row.getValue("assignedBrandId") as string;
+      return (
+        <div className="max-w-[150px] min-w-0">
+          {brandId ? (
+            <Badge variant="outline" className="text-xs">
+              <Building2 className="mr-1 h-3 w-3" />
+              {brandId.split("@")[0] || brandId}
+            </Badge>
+          ) : (
+            <span className="text-muted-foreground text-xs">Not assigned</span>
+          )}
+        </div>
+      );
+    },
+  },
+  {
+    accessorKey: "assignedBranchId",
+    header: "Assigned Branch",
+    cell: ({ row }) => {
+      const branchId = row.getValue("assignedBranchId") as number;
+      return (
+        <div className="max-w-[120px] min-w-0">
+          {branchId ? (
+            <Badge variant="outline" className="text-xs">
+              <MapPin className="mr-1 h-3 w-3" />
+              Branch {branchId}
+            </Badge>
+          ) : (
+            <span className="text-muted-foreground text-xs">Not assigned</span>
+          )}
         </div>
       );
     },
@@ -72,10 +108,8 @@ export const createStaffColumns = (
     cell: ({ row }) => {
       const email = row.getValue("email") as string;
       return (
-        <div className="min-w-0 max-w-[250px]" title={email}>
-          <span className="text-sm truncate block">
-            {email}
-          </span>
+        <div className="max-w-[250px] min-w-0" title={email}>
+          <span className="block truncate text-sm">{email}</span>
         </div>
       );
     },
@@ -86,9 +120,10 @@ export const createStaffColumns = (
     header: "Status",
     cell: ({ row }) => {
       const status = row.getValue("accountStatus") as string;
-      
+
       // Determine badge variant based on status
-      let variant: "default" | "destructive" | "secondary" | "outline" = "default";
+      let variant: "default" | "destructive" | "secondary" | "outline" =
+        "default";
 
       switch (status) {
         case "Active":
@@ -107,11 +142,7 @@ export const createStaffColumns = (
           variant = "outline";
       }
 
-      return (
-        <Badge variant={variant}>
-          {status}
-        </Badge>
-      );
+      return <Badge variant={variant}>{status}</Badge>;
     },
   },
   {
@@ -119,11 +150,7 @@ export const createStaffColumns = (
     header: "Mobile",
     cell: ({ row }) => {
       const mobile = row.getValue("mobile") as string;
-      return (
-        <div className="font-mono text-sm">
-          {mobile}
-        </div>
-      );
+      return <div className="font-mono text-sm">{mobile}</div>;
     },
   },
   {
@@ -141,23 +168,26 @@ export const createStaffColumns = (
     },
     cell: ({ row }) => {
       const joinDate = row.getValue("joinDate") as string;
-      
+
       try {
         // Parse the date string (format: "2025-09-09 08:36PM")
-        const dateStr = joinDate.replace(/(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2})(AM|PM)/, '$1T$2:00');
-        const date = new Date(dateStr);
-        
-        if (isNaN(date.getTime())) {
-          return <span className="text-sm text-muted-foreground">{joinDate}</span>;
-        }
-        
-        return (
-          <div className="text-sm">
-            {format(date, "MMM dd, yyyy")}
-          </div>
+        const dateStr = joinDate.replace(
+          /(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2})(AM|PM)/,
+          "$1T$2:00",
         );
+        const date = new Date(dateStr);
+
+        if (isNaN(date.getTime())) {
+          return (
+            <span className="text-muted-foreground text-sm">{joinDate}</span>
+          );
+        }
+
+        return <div className="text-sm">{format(date, "MMM dd, yyyy")}</div>;
       } catch (error) {
-        return <span className="text-sm text-muted-foreground">{joinDate}</span>;
+        return (
+          <span className="text-muted-foreground text-sm">{joinDate}</span>
+        );
       }
     },
   },
@@ -204,7 +234,7 @@ export const createStaffColumns = (
               Assign Custom Role
             </DropdownMenuItem> */}
             <DropdownMenuSeparator />
-            <DropdownMenuItem 
+            <DropdownMenuItem
               onClick={() => onResetPassword(staff)}
               className="text-orange-600 focus:text-orange-600"
             >

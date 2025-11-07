@@ -9,7 +9,14 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { ArrowUpDown, Shield, Users, MoreHorizontal, Eye, Edit } from "lucide-react";
+import {
+  ArrowUpDown,
+  Shield,
+  Users,
+  MoreHorizontal,
+  Eye,
+  Edit,
+} from "lucide-react";
 import { Role } from "@/types/role";
 
 export const createRolesColumns = (
@@ -59,7 +66,7 @@ export const createRolesColumns = (
       const modules = row.getValue("modules") as Role["modules"];
       const totalPermissions = modules.reduce(
         (total, module) => total + module.permissionResponse.length,
-        0
+        0,
       );
       return (
         <Badge variant="secondary" className="font-medium">
@@ -74,9 +81,9 @@ export const createRolesColumns = (
     cell: ({ row }) => {
       const modules = row.getValue("modules") as Role["modules"];
       const moduleNames = modules.map((module) => module.moduleName);
-      
+
       return (
-        <div className="flex flex-wrap gap-1 max-w-md">
+        <div className="flex max-w-md flex-wrap gap-1">
           {moduleNames.slice(0, 3).map((moduleName) => (
             <Badge key={moduleName} variant="outline" className="text-xs">
               {moduleName}

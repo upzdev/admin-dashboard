@@ -6,22 +6,14 @@ import { DataTable } from "@/components/ui/data-table/data-table";
 import { createStaffColumns } from "./staff-data-column";
 import { Button } from "@/components/ui/button";
 import { Plus, UserPlus } from "lucide-react";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AssignBrandDialog } from "./assign-brand-dialog";
 import { AssignBranchDialog } from "./assign-branch-dialog";
 import { AssignCustomRoleDialog } from "./assign-custom-role-dialog";
 import { AddStaffDialog } from "./add-staff-dialog";
 import { EditStaffDialog } from "./edit-staff-dialog";
+import { ResetPasswordDialog } from "./reset-password-dialog";
 import { toast } from "sonner";
 import apiClient from "@/lib/axios";
 import { Staff, StaffApiResponse } from "@/types/staff";
@@ -38,15 +30,24 @@ export function StaffTable() {
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [staffToEdit, setStaffToEdit] = useState<Staff | null>(null);
   const [updateStatusDialogOpen, setUpdateStatusDialogOpen] = useState(false);
-  const [staffToUpdateStatus, setStaffToUpdateStatus] = useState<Staff | null>(null);
+  const [staffToUpdateStatus, setStaffToUpdateStatus] = useState<Staff | null>(
+    null,
+  );
   const [assignBrandDialogOpen, setAssignBrandDialogOpen] = useState(false);
-  const [staffToAssignBrand, setStaffToAssignBrand] = useState<Staff | null>(null);
+  const [staffToAssignBrand, setStaffToAssignBrand] = useState<Staff | null>(
+    null,
+  );
   const [assignBranchDialogOpen, setAssignBranchDialogOpen] = useState(false);
-  const [staffToAssignBranch, setStaffToAssignBranch] = useState<Staff | null>(null);
-  const [assignCustomRoleDialogOpen, setAssignCustomRoleDialogOpen] = useState(false);
-  const [staffToAssignCustomRole, setStaffToAssignCustomRole] = useState<Staff | null>(null);
+  const [staffToAssignBranch, setStaffToAssignBranch] = useState<Staff | null>(
+    null,
+  );
+  const [assignCustomRoleDialogOpen, setAssignCustomRoleDialogOpen] =
+    useState(false);
+  const [staffToAssignCustomRole, setStaffToAssignCustomRole] =
+    useState<Staff | null>(null);
   const [resetPasswordDialogOpen, setResetPasswordDialogOpen] = useState(false);
-  const [staffToResetPassword, setStaffToResetPassword] = useState<Staff | null>(null);
+  const [staffToResetPassword, setStaffToResetPassword] =
+    useState<Staff | null>(null);
   const [addStaffDialogOpen, setAddStaffDialogOpen] = useState(false);
 
   // Action handlers
@@ -84,21 +85,6 @@ export function StaffTable() {
     setResetPasswordDialogOpen(true);
   };
 
-  const confirmResetPassword = async () => {
-    if (!staffToResetPassword) return;
-
-    try {
-      // TODO: Implement actual reset password API call
-      // const response = await apiClient.post(`/staff/${staffToResetPassword.staffId}/reset-password`);
-      
-      toast.success("Password reset email sent successfully");
-      setResetPasswordDialogOpen(false);
-      setStaffToResetPassword(null);
-    } catch (error) {
-      toast.error("Failed to reset password");
-    }
-  };
-
   // Create columns with action handlers
   const columns = createStaffColumns(
     handleView,
@@ -107,7 +93,7 @@ export function StaffTable() {
     handleAssignBrand,
     handleAssignBranch,
     handleResetPassword,
-    handleAssignCustomRole
+    handleAssignCustomRole,
   );
 
   return (
@@ -115,7 +101,9 @@ export function StaffTable() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight">Staff Management</h2>
+          <h2 className="text-2xl font-bold tracking-tight">
+            Staff Management
+          </h2>
           <p className="text-muted-foreground">
             Manage your staff members and their permissions
           </p>
@@ -147,9 +135,9 @@ export function StaffTable() {
       />
 
       {/* Assign Brand Dialog */}
-      <AssignBrandDialog 
-        open={assignBrandDialogOpen} 
-        onOpenChange={setAssignBrandDialogOpen} 
+      <AssignBrandDialog
+        open={assignBrandDialogOpen}
+        onOpenChange={setAssignBrandDialogOpen}
         staff={staffToAssignBrand}
         onSuccess={() => {
           // Refresh staff data after successful assignment
@@ -158,9 +146,9 @@ export function StaffTable() {
       />
 
       {/* Assign Branch Dialog */}
-      <AssignBranchDialog 
-        open={assignBranchDialogOpen} 
-        onOpenChange={setAssignBranchDialogOpen} 
+      <AssignBranchDialog
+        open={assignBranchDialogOpen}
+        onOpenChange={setAssignBranchDialogOpen}
         staff={staffToAssignBranch}
         onSuccess={() => {
           // Refresh staff data after successful assignment
@@ -169,46 +157,31 @@ export function StaffTable() {
       />
 
       {/* Assign Custom Role Dialog */}
-      <AssignCustomRoleDialog 
-        open={assignCustomRoleDialogOpen} 
-        onOpenChange={setAssignCustomRoleDialogOpen} 
+      <AssignCustomRoleDialog
+        open={assignCustomRoleDialogOpen}
+        onOpenChange={setAssignCustomRoleDialogOpen}
         staff={staffToAssignCustomRole}
       />
 
       {/* Add Staff Dialog */}
-      <AddStaffDialog 
-        open={addStaffDialogOpen} 
-        onOpenChange={setAddStaffDialogOpen} 
+      <AddStaffDialog
+        open={addStaffDialogOpen}
+        onOpenChange={setAddStaffDialogOpen}
       />
 
       {/* Edit Staff Dialog */}
-      <EditStaffDialog 
-        open={editDialogOpen} 
-        onOpenChange={setEditDialogOpen} 
+      <EditStaffDialog
+        open={editDialogOpen}
+        onOpenChange={setEditDialogOpen}
         staff={staffToEdit}
       />
 
-      {/* Reset Password Confirmation Dialog */}
-      <AlertDialog open={resetPasswordDialogOpen} onOpenChange={setResetPasswordDialogOpen}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Reset Password</AlertDialogTitle>
-            <AlertDialogDescription>
-              Are you sure you want to reset the password for{" "}
-              <span className="font-semibold">
-                {staffToResetPassword?.name || staffToResetPassword?.email}
-              </span>
-              ? A password reset email will be sent to their registered email address.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={confirmResetPassword}>
-              Send Reset Email
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      {/* Reset Password Dialog */}
+      <ResetPasswordDialog
+        open={resetPasswordDialogOpen}
+        onOpenChange={setResetPasswordDialogOpen}
+        staff={staffToResetPassword}
+      />
 
       {/* TODO: Add other dialog components for view, edit, update status, assign brand, assign branch */}
     </div>

@@ -32,7 +32,14 @@ interface EditBranchDialogProps {
   onSuccess?: () => void;
 }
 
-type DayOfWeek = "MONDAY" | "TUESDAY" | "WEDNESDAY" | "THURSDAY" | "FRIDAY" | "SATURDAY" | "SUNDAY";
+type DayOfWeek =
+  | "MONDAY"
+  | "TUESDAY"
+  | "WEDNESDAY"
+  | "THURSDAY"
+  | "FRIDAY"
+  | "SATURDAY"
+  | "SUNDAY";
 
 interface WorkingPeriod {
   dayOfWeek: DayOfWeek;
@@ -63,7 +70,13 @@ interface BranchResponse {
 }
 
 const DAYS_OF_WEEK: DayOfWeek[] = [
-  "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"
+  "MONDAY",
+  "TUESDAY",
+  "WEDNESDAY",
+  "THURSDAY",
+  "FRIDAY",
+  "SATURDAY",
+  "SUNDAY",
 ];
 
 export function EditBranchDialog({
@@ -99,7 +112,7 @@ export function EditBranchDialog({
     queryFn: async () => {
       if (!branchId) return null;
       const response = await apiClient.get<BranchResponse>(
-        `/branch/${branchId}`
+        `/branch/${branchId}`,
       );
       return response.data;
     },
@@ -140,7 +153,7 @@ export function EditBranchDialog({
 
       if (response.data?.hasError === true) {
         throw new Error(
-          response.data.messages?.[0] || "Failed to update branch"
+          response.data.messages?.[0] || "Failed to update branch",
         );
       }
 
@@ -236,18 +249,22 @@ export function EditBranchDialog({
     }));
   };
 
-  const updateWorkingPeriod = (index: number, field: keyof WorkingPeriod, value: string) => {
+  const updateWorkingPeriod = (
+    index: number,
+    field: keyof WorkingPeriod,
+    value: string,
+  ) => {
     setFormData((prev) => ({
       ...prev,
       workingPeriods: prev.workingPeriods.map((period, i) =>
-        i === index ? { ...period, [field]: value } : period
+        i === index ? { ...period, [field]: value } : period,
       ),
     }));
   };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="w-[95vw] max-w-2xl sm:max-w-2xl max-h-[90vh] overflow-y-auto mx-4">
+      <DialogContent className="mx-4 max-h-[90vh] w-[95vw] max-w-2xl overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>Edit Branch</DialogTitle>
           <DialogDescription>
@@ -269,7 +286,7 @@ export function EditBranchDialog({
               {/* Basic Information */}
               <div className="space-y-4">
                 <h4 className="font-medium">Basic Information</h4>
-                
+
                 <div className="space-y-2">
                   <Label htmlFor="branchName">Branch Name *</Label>
                   <Input
@@ -280,7 +297,6 @@ export function EditBranchDialog({
                     disabled={updateMutation.isPending}
                   />
                 </div>
-
               </div>
 
               {/* Working Periods */}
@@ -294,18 +310,27 @@ export function EditBranchDialog({
                     onClick={addWorkingPeriod}
                     disabled={updateMutation.isPending}
                   >
-                    <Plus className="h-4 w-4 mr-2" />
+                    <Plus className="mr-2 h-4 w-4" />
                     Add Period
                   </Button>
                 </div>
 
                 {formData.workingPeriods.map((period, index) => (
-                  <div key={index} className="flex flex-col sm:flex-row sm:items-end gap-4 p-4 border rounded-lg">
+                  <div
+                    key={index}
+                    className="flex flex-col gap-4 rounded-lg border p-4 sm:flex-row sm:items-end"
+                  >
                     <div className="flex-1">
                       <Label className="mb-2">Day of Week</Label>
                       <Select
                         value={period.dayOfWeek}
-                        onValueChange={(value) => updateWorkingPeriod(index, "dayOfWeek", value as DayOfWeek)}
+                        onValueChange={(value) =>
+                          updateWorkingPeriod(
+                            index,
+                            "dayOfWeek",
+                            value as DayOfWeek,
+                          )
+                        }
                         disabled={updateMutation.isPending}
                       >
                         <SelectTrigger>
@@ -326,7 +351,9 @@ export function EditBranchDialog({
                       <Input
                         type="time"
                         value={period.timeFrom}
-                        onChange={(e) => updateWorkingPeriod(index, "timeFrom", e.target.value)}
+                        onChange={(e) =>
+                          updateWorkingPeriod(index, "timeFrom", e.target.value)
+                        }
                         disabled={updateMutation.isPending}
                       />
                     </div>
@@ -336,7 +363,9 @@ export function EditBranchDialog({
                       <Input
                         type="time"
                         value={period.timeTo}
-                        onChange={(e) => updateWorkingPeriod(index, "timeTo", e.target.value)}
+                        onChange={(e) =>
+                          updateWorkingPeriod(index, "timeTo", e.target.value)
+                        }
                         disabled={updateMutation.isPending}
                       />
                     </div>
@@ -348,9 +377,9 @@ export function EditBranchDialog({
                         size="sm"
                         onClick={() => removeWorkingPeriod(index)}
                         disabled={updateMutation.isPending}
-                        className="sm:mt-0 mt-2 w-full sm:w-auto"
+                        className="mt-2 w-full sm:mt-0 sm:w-auto"
                       >
-                        <Trash2 className="h-4 w-4 sm:mr-0 mr-2" />
+                        <Trash2 className="mr-2 h-4 w-4 sm:mr-0" />
                         <span className="sm:hidden">Remove Period</span>
                       </Button>
                     )}
@@ -361,7 +390,7 @@ export function EditBranchDialog({
               {/* Location Information */}
               <div className="space-y-4">
                 <h4 className="font-medium">Location Information</h4>
-                
+
                 {/* Address Geocoder */}
                 <AddressGeocoder
                   onAddressSelect={(addressData) => {
@@ -382,14 +411,16 @@ export function EditBranchDialog({
                   disabled={updateMutation.isPending}
                   placeholder="Search for branch address..."
                 />
-                
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                   <div className="space-y-2">
                     <Label htmlFor="country">Country *</Label>
                     <Input
                       id="country"
                       value={formData.branchLocation.country}
-                      onChange={(e) => handleChange("branchLocation.country", e.target.value)}
+                      onChange={(e) =>
+                        handleChange("branchLocation.country", e.target.value)
+                      }
                       placeholder="Enter country"
                       disabled={updateMutation.isPending}
                     />
@@ -400,7 +431,9 @@ export function EditBranchDialog({
                     <Input
                       id="city"
                       value={formData.branchLocation.city}
-                      onChange={(e) => handleChange("branchLocation.city", e.target.value)}
+                      onChange={(e) =>
+                        handleChange("branchLocation.city", e.target.value)
+                      }
                       placeholder="Enter city"
                       disabled={updateMutation.isPending}
                     />
@@ -411,7 +444,9 @@ export function EditBranchDialog({
                     <Input
                       id="area"
                       value={formData.branchLocation.area}
-                      onChange={(e) => handleChange("branchLocation.area", e.target.value)}
+                      onChange={(e) =>
+                        handleChange("branchLocation.area", e.target.value)
+                      }
                       placeholder="Enter area"
                       disabled={updateMutation.isPending}
                     />
@@ -422,7 +457,9 @@ export function EditBranchDialog({
                     <Input
                       id="street"
                       value={formData.branchLocation.street}
-                      onChange={(e) => handleChange("branchLocation.street", e.target.value)}
+                      onChange={(e) =>
+                        handleChange("branchLocation.street", e.target.value)
+                      }
                       placeholder="Enter street address"
                       disabled={updateMutation.isPending}
                     />
@@ -433,7 +470,12 @@ export function EditBranchDialog({
                     <Input
                       id="buildingNo"
                       value={formData.branchLocation.buildingNo}
-                      onChange={(e) => handleChange("branchLocation.buildingNo", e.target.value)}
+                      onChange={(e) =>
+                        handleChange(
+                          "branchLocation.buildingNo",
+                          e.target.value,
+                        )
+                      }
                       placeholder="Enter building number"
                       disabled={updateMutation.isPending}
                     />
@@ -444,14 +486,19 @@ export function EditBranchDialog({
                     <Input
                       id="extraAddress"
                       value={formData.branchLocation.extraAddress}
-                      onChange={(e) => handleChange("branchLocation.extraAddress", e.target.value)}
+                      onChange={(e) =>
+                        handleChange(
+                          "branchLocation.extraAddress",
+                          e.target.value,
+                        )
+                      }
                       placeholder="Additional address info (optional)"
                       disabled={updateMutation.isPending}
                     />
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                   <div className="space-y-2">
                     <Label htmlFor="latitude">Latitude *</Label>
                     <Input
@@ -459,7 +506,12 @@ export function EditBranchDialog({
                       type="number"
                       step="any"
                       value={formData.branchLocation.latitude}
-                      onChange={(e) => handleChange("branchLocation.latitude", parseFloat(e.target.value) || 0)}
+                      onChange={(e) =>
+                        handleChange(
+                          "branchLocation.latitude",
+                          parseFloat(e.target.value) || 0,
+                        )
+                      }
                       placeholder="Enter latitude"
                       disabled={updateMutation.isPending}
                       readOnly
@@ -473,7 +525,12 @@ export function EditBranchDialog({
                       type="number"
                       step="any"
                       value={formData.branchLocation.longitude}
-                      onChange={(e) => handleChange("branchLocation.longitude", parseFloat(e.target.value) || 0)}
+                      onChange={(e) =>
+                        handleChange(
+                          "branchLocation.longitude",
+                          parseFloat(e.target.value) || 0,
+                        )
+                      }
                       placeholder="Enter longitude"
                       disabled={updateMutation.isPending}
                       readOnly
@@ -484,7 +541,7 @@ export function EditBranchDialog({
             </div>
           )}
 
-          <DialogFooter className="mt-6 flex-col sm:flex-row gap-2 sm:gap-0">
+          <DialogFooter className="mt-6 flex-col gap-2 sm:flex-row sm:gap-0">
             <Button
               type="button"
               variant="outline"

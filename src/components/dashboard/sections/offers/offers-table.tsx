@@ -64,8 +64,10 @@ export function OffersTable() {
   const { data: offerStatuses } = useQuery({
     queryKey: ["offer-statuses"],
     queryFn: async () => {
-      const response = await apiClient.get<OfferStatusesApiResponse>("/settings/offer-statuses");
-      return response.data?.data?.map(item => item.name) || [];
+      const response = await apiClient.get<OfferStatusesApiResponse>(
+        "/settings/offer-statuses",
+      );
+      return response.data?.data?.map((item) => item.name) || [];
     },
   });
 
@@ -75,7 +77,9 @@ export function OffersTable() {
     queryFn: async () => {
       const response = await apiClient.get("/cms/offer-type");
       if (response.data.hasError) {
-        throw new Error(response.data.messages?.join(", ") || "Failed to fetch offer types");
+        throw new Error(
+          response.data.messages?.join(", ") || "Failed to fetch offer types",
+        );
       }
       return response.data.data || [];
     },
@@ -87,7 +91,10 @@ export function OffersTable() {
     queryFn: async () => {
       const response = await apiClient.get("/settings/target");
       if (response.data.hasError) {
-        throw new Error(response.data.messages?.join(", ") || "Failed to fetch target options");
+        throw new Error(
+          response.data.messages?.join(", ") ||
+            "Failed to fetch target options",
+        );
       }
       return response.data.data || [];
     },
@@ -111,7 +118,9 @@ export function OffersTable() {
 
   // Change status dialog state
   const [changeStatusDialogOpen, setChangeStatusDialogOpen] = useState(false);
-  const [offerToChangeStatus, setOfferToChangeStatus] = useState<Offer | null>(null);
+  const [offerToChangeStatus, setOfferToChangeStatus] = useState<Offer | null>(
+    null,
+  );
 
   const deleteMutation = useMutation({
     mutationFn: async (offer: Offer) => {
@@ -212,7 +221,9 @@ export function OffersTable() {
               id: "status",
               title: "Status",
               options:
-                Array.from(new Set(Array.isArray(offerStatuses) ? offerStatuses : []))?.map((status: string) => ({
+                Array.from(
+                  new Set(Array.isArray(offerStatuses) ? offerStatuses : []),
+                )?.map((status: string) => ({
                   label: status,
                   value: status,
                 })) || [],
@@ -221,19 +232,23 @@ export function OffersTable() {
               id: "offerType",
               title: "Type",
               options:
-                (Array.isArray(offerTypes) ? offerTypes : [])?.map((type: OfferType) => ({
-                  label: type.titleEn,
-                  value: type.titleEn,
-                })) || [],
+                (Array.isArray(offerTypes) ? offerTypes : [])?.map(
+                  (type: OfferType) => ({
+                    label: type.titleEn,
+                    value: type.titleEn,
+                  }),
+                ) || [],
             },
             {
               id: "target",
               title: "Target",
               options:
-                (Array.isArray(targetOptions) ? targetOptions : [])?.map((target: TargetOption) => ({
-                  label: target.name,
-                  value: target.name,
-                })) || [],
+                (Array.isArray(targetOptions) ? targetOptions : [])?.map(
+                  (target: TargetOption) => ({
+                    label: target.name,
+                    value: target.name,
+                  }),
+                ) || [],
             },
           ]}
         />

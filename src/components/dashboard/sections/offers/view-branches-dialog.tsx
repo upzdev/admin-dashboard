@@ -38,7 +38,8 @@ export function ViewBranchesDialog({
 
       if (response.data.hasError) {
         const errorMessage =
-          response.data.messages?.join(", ") || "Failed to fetch assigned branches";
+          response.data.messages?.join(", ") ||
+          "Failed to fetch assigned branches";
         throw new Error(errorMessage);
       }
 
@@ -104,7 +105,11 @@ export function ViewBranchesDialog({
                       )}
                     </div>
                   </div>
-                  <Badge variant={branch.status === "Active" ? "default" : "secondary"}>
+                  <Badge
+                    variant={
+                      branch.status === "Active" ? "default" : "secondary"
+                    }
+                  >
                     {branch.status}
                   </Badge>
                 </div>
@@ -116,9 +121,7 @@ export function ViewBranchesDialog({
             <div className="bg-muted mt-4 rounded-lg p-3">
               <p className="text-muted-foreground text-sm">
                 Total assigned branches:{" "}
-                <span className="font-medium">
-                  {data.data.length}
-                </span>
+                <span className="font-medium">{data.data.length}</span>
               </p>
             </div>
           )}

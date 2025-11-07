@@ -124,7 +124,7 @@ export function CreateSubcategoryDialog({
 
   const handleChange = (
     field: keyof CreateSubcategoryData,
-    value: string | number
+    value: string | number,
   ) => {
     setFormData((prev) => ({
       ...prev,
