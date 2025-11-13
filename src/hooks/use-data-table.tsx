@@ -98,8 +98,9 @@ export function useDataTable<TData>({
   const { data, isLoading, error, refetch, isFetching } = useQuery({
     queryKey: [queryKey, queryParams],
     queryFn: async () => {
+      const separator = apiUrl.includes("?") ? "&" : "?";
       const response = await apiClient.get<ApiResponse<TData>>(
-        `${apiUrl}?${queryParams}`,
+        `${apiUrl}${separator}${queryParams}`,
       );
 
       // Debug logging removed

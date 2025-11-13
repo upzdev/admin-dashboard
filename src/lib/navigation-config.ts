@@ -74,6 +74,24 @@ export const navConfig: NavItem[] = [
     module: "BRANCHES",
   },
   {
+    title: "Menu",
+    href: "#",
+    icon: Building2,
+    module: "BRAND",
+    children: [
+      {
+        title: "Menu Category",
+        href: "/dashboard/menu/categories",
+        module: "BRAND",
+      },
+      {
+        title: "Add-On Groups",
+        href: "/dashboard/menu/add-on-groups",
+        module: "BRAND",
+      },
+    ],
+  },
+  {
     title: "Orders",
     href: "/dashboard/orders",
     icon: ShoppingCart,
