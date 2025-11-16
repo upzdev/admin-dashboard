@@ -12,6 +12,7 @@ import {
   FileDown,
   Trash2,
   Edit,
+  Package,
   LucideIcon,
 } from "lucide-react";
 import { PermissionAction } from "@/types/auth";
@@ -90,6 +91,12 @@ export const navConfig: NavItem[] = [
         module: "BRAND",
       },
     ],
+  },
+  {
+    title: "Products",
+    href: "/dashboard/products",
+    icon: Package,
+    module: "BRAND",
   },
   {
     title: "Orders",
