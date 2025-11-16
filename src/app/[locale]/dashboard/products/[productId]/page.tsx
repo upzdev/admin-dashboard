@@ -1,12 +1,14 @@
 import { PermissionGuard } from "@/components/dashboard/auth/permission-guard";
 import ProductDetail from "@/components/dashboard/sections/products/product-detail";
 
-export default function ProductDetailsPage({
+interface ProductDetailsPageProps {
+  params: Promise<{ productId: string; locale: string }>;
+}
+
+export default async function ProductDetailsPage({
   params,
-}: {
-  params: { productId: string; locale: string };
-}) {
-  const { productId } = params;
+}: ProductDetailsPageProps) {
+  const { productId } = await params;
   return (
     <PermissionGuard module="BRAND" action="READ">
       <ProductDetail productId={productId} />
