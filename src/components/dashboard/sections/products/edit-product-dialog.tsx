@@ -64,6 +64,48 @@ export function EditProductDialog({
     return brandId ? `/add-on/groups?brandId=${brandId}` : "/add-on/groups";
   }, [brandId]);
 
+  // Fetch product details for accurate prefill
+  interface ProductDetails {
+    id: number;
+    productName: string;
+    imageUrl?: string;
+    status?: string;
+    addOnGroupId?: number | number[];
+    menuCategoryId?: number;
+    menuCategoryName?: string;
+    basePriceDesc?: string;
+    basePrice?: number;
+    addonCount?: number;
+    optionsCount?: number;
+  }
+
+  interface ProductDetailsResponse {
+    data: ProductDetails;
+    timestamp: string;
+    success: boolean;
+    hasError: boolean;
+    messages?: string[];
+    code: number;
+    paginated: boolean;
+  }
+
+  const sanitizeUrl = (url?: string) =>
+    url ? url.replace(/`/g, "").trim() : undefined;
+
+  const {
+    data: detailsResponse,
+    isLoading: detailsLoading,
+    isError: detailsError,
+  } = useQuery<ProductDetailsResponse>({
+    queryKey: ["product-details-for-edit", product?.id],
+    queryFn: async () => {
+      const res = await apiClient.get(`/product/product-details/${product.id}`);
+      return res.data as ProductDetailsResponse;
+    },
+    enabled: open && Boolean(product?.id),
+    staleTime: 5 * 60 * 1000,
+  });
+
   const {
     data: categoriesResponse,
     isLoading: categoriesLoading,
@@ -94,19 +136,39 @@ export function EditProductDialog({
   });
   const groups = groupsResponse?.data ?? [];
 
-  // Initialize the form when opening with existing product
+  // Initialize the form when opening by fetching latest product details
   useEffect(() => {
-    if (open && product) {
-      setProductName(product.productName || "");
-      setPrice(product.basePrice != null ? String(product.basePrice) : "");
-      setMenuCategoryId(
-        product.menuCategoryId != null ? String(product.menuCategoryId) : "",
-      );
-      // If product has a single add-on group id in the shape, preselect it; otherwise empty
-      setSelectedGroupIds([]);
-      setImage(null);
-      setInitialPreview(product.imageUrl || null);
-      setImagePreview(product.imageUrl || null);
+    if (open) {
+      const d = detailsResponse?.data;
+      if (d) {
+        setProductName(d.productName || "");
+        setPrice(d.basePrice != null ? String(d.basePrice) : "");
+        setMenuCategoryId(
+          d.menuCategoryId != null ? String(d.menuCategoryId) : "",
+        );
+        const groupIds = Array.isArray(d.addOnGroupId)
+          ? d.addOnGroupId
+          : d.addOnGroupId != null
+            ? [d.addOnGroupId]
+            : [];
+        setSelectedGroupIds(groupIds);
+        setImage(null);
+        const preview = sanitizeUrl(d.imageUrl) || null;
+        setInitialPreview(preview);
+        setImagePreview(preview);
+      } else if (product) {
+        // Fallback to provided product prop if details aren't available yet
+        setProductName(product.productName || "");
+        setPrice(product.basePrice != null ? String(product.basePrice) : "");
+        setMenuCategoryId(
+          product.menuCategoryId != null ? String(product.menuCategoryId) : "",
+        );
+        setSelectedGroupIds([]);
+        setImage(null);
+        const preview = sanitizeUrl(product.imageUrl) || null;
+        setInitialPreview(preview);
+        setImagePreview(preview);
+      }
     }
     if (!open) {
       setProductName("");
@@ -117,7 +179,7 @@ export function EditProductDialog({
       setInitialPreview(null);
       setImagePreview(null);
     }
-  }, [open, product]);
+  }, [open, detailsResponse, product]);
 
   // Handle preview for newly selected image file
   useEffect(() => {
@@ -250,7 +312,7 @@ export function EditProductDialog({
               id="edit-product-name"
               value={productName}
               onChange={(e) => setProductName(e.target.value)}
-              disabled={editMutation.isPending}
+              disabled={editMutation.isPending || detailsLoading}
             />
           </div>
 
@@ -262,7 +324,7 @@ export function EditProductDialog({
               step="0.01"
               value={price}
               onChange={(e) => setPrice(e.target.value)}
-              disabled={editMutation.isPending}
+              disabled={editMutation.isPending || detailsLoading}
             />
           </div>
 
@@ -274,7 +336,9 @@ export function EditProductDialog({
               <Select
                 value={menuCategoryId}
                 onValueChange={(value) => setMenuCategoryId(value)}
-                disabled={categoriesError || editMutation.isPending}
+                disabled={
+                  categoriesError || editMutation.isPending || detailsLoading
+                }
               >
                 <SelectTrigger className="w-full">
                   <SelectValue
@@ -315,6 +379,7 @@ export function EditProductDialog({
                         onCheckedChange={(val) =>
                           toggleGroup(g.id, Boolean(val))
                         }
+                        disabled={editMutation.isPending || detailsLoading}
                       />
                       <span>{g.nameEn || g.nameAr || `Group ${g.id}`}</span>
                     </label>

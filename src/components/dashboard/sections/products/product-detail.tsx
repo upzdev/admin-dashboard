@@ -60,7 +60,8 @@ interface AddonItem {
 interface LegacyProductData {
   productDetails: ProductDetails;
   addOnOptions?: {
-    Addons: AddonItem[];
+    Addons?: AddonItem[];
+    Options?: AddonItem[];
   };
 }
 
@@ -76,7 +77,8 @@ interface ProductAddOnsOptionsResponse {
 // Explicit response shape for add-ons endpoint: /product/product-add-ons-options/{productId}
 interface AddOnsOptionsResponse {
   data: {
-    Addons: AddonItem[];
+    Addons?: AddonItem[];
+    Options?: AddonItem[];
   };
   success: boolean;
   hasError: boolean;
@@ -164,8 +166,17 @@ export default function ProductDetail({ productId }: { productId: string }) {
   });
 
   const endpointAddons: AddonItem[] = addonsResponse?.data?.Addons ?? [];
+  const endpointOptions: AddonItem[] = addonsResponse?.data?.Options ?? [];
+
+  const legacyAddons: AddonItem[] =
+    raw && isLegacyData(raw) ? (raw.addOnOptions?.Addons ?? []) : [];
+  const legacyOptions: AddonItem[] =
+    raw && isLegacyData(raw) ? (raw.addOnOptions?.Options ?? []) : [];
+
   const allAddons: AddonItem[] =
-    endpointAddons.length > 0 ? endpointAddons : addons;
+    endpointAddons.length > 0 ? endpointAddons : legacyAddons;
+  const allOptions: AddonItem[] =
+    endpointOptions.length > 0 ? endpointOptions : legacyOptions;
 
   if (isLoading) {
     return (
@@ -295,51 +306,108 @@ export default function ProductDetail({ productId }: { productId: string }) {
               <Skeleton className="h-10 w-full" />
               <Skeleton className="h-10 w-full" />
             </div>
-          ) : allAddons.length === 0 ? (
-            <div className="text-muted-foreground">No add-ons found.</div>
+          ) : allAddons.length === 0 && allOptions.length === 0 ? (
+            <div className="text-muted-foreground">
+              No add-ons or options found.
+            </div>
           ) : (
-            <div className="space-y-3">
-              {allAddons.map((addon) => (
-                <div
-                  key={addon.id}
-                  className="flex items-center justify-between rounded-lg border p-3"
-                >
-                  <div className="flex items-center gap-3">
-                    <Avatar className="h-8 w-8">
-                      <AvatarImage
-                        src={sanitizeUrl(addon.brandLogo) || undefined}
-                        alt={addon.brandName || addon.nameEn}
-                      />
-                      <AvatarFallback>
-                        {(addon.nameEn || "-").slice(0, 2).toUpperCase()}
-                      </AvatarFallback>
-                    </Avatar>
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="font-medium">
-                          {locale === "ar" && addon.nameAr
-                            ? addon.nameAr
-                            : addon.nameEn}
-                        </span>
-                        <Badge variant={statusBadgeVariant(addon.status)}>
-                          {addon.status}
-                        </Badge>
+            <div className="space-y-6">
+              {allAddons.length > 0 && (
+                <div className="space-y-3">
+                  <p className="text-sm font-medium">Add-ons</p>
+                  {allAddons.map((addon) => (
+                    <div
+                      key={`addon-${addon.id}`}
+                      className="flex items-center justify-between rounded-lg border p-3"
+                    >
+                      <div className="flex items-center gap-3">
+                        <Avatar className="h-8 w-8">
+                          <AvatarImage
+                            src={sanitizeUrl(addon.brandLogo) || undefined}
+                            alt={addon.brandName || addon.nameEn}
+                          />
+                          <AvatarFallback>
+                            {(addon.nameEn || "-").slice(0, 2).toUpperCase()}
+                          </AvatarFallback>
+                        </Avatar>
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <span className="font-medium">
+                              {locale === "ar" && addon.nameAr
+                                ? addon.nameAr
+                                : addon.nameEn}
+                            </span>
+                            <Badge variant={statusBadgeVariant(addon.status)}>
+                              {addon.status}
+                            </Badge>
+                          </div>
+                          <div className="text-muted-foreground text-sm">
+                            {addon.groupName || "-"}
+                            {addon.hasPriceImpact &&
+                            addon.price !== undefined ? (
+                              <span> · Price impact: {addon.price}</span>
+                            ) : null}
+                          </div>
+                        </div>
                       </div>
-                      <div className="text-muted-foreground text-sm">
-                        {addon.groupName || "-"}
-                        {addon.hasPriceImpact && addon.price !== undefined ? (
-                          <span> · Price impact: {addon.price}</span>
-                        ) : null}
+                      <div className="text-sm">
+                        <span className="inline-flex items-center gap-1">
+                          <ListChecks className="h-4 w-4" /> {addon.productType}
+                        </span>
                       </div>
                     </div>
-                  </div>
-                  <div className="text-sm">
-                    <span className="inline-flex items-center gap-1">
-                      <ListChecks className="h-4 w-4" /> {addon.productType}
-                    </span>
-                  </div>
+                  ))}
                 </div>
-              ))}
+              )}
+
+              {allOptions.length > 0 && (
+                <div className="space-y-3">
+                  <p className="text-sm font-medium">Options</p>
+                  {allOptions.map((option) => (
+                    <div
+                      key={`option-${option.id}`}
+                      className="flex items-center justify-between rounded-lg border p-3"
+                    >
+                      <div className="flex items-center gap-3">
+                        <Avatar className="h-8 w-8">
+                          <AvatarImage
+                            src={sanitizeUrl(option.brandLogo) || undefined}
+                            alt={option.brandName || option.nameEn}
+                          />
+                          <AvatarFallback>
+                            {(option.nameEn || "-").slice(0, 2).toUpperCase()}
+                          </AvatarFallback>
+                        </Avatar>
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <span className="font-medium">
+                              {locale === "ar" && option.nameAr
+                                ? option.nameAr
+                                : option.nameEn}
+                            </span>
+                            <Badge variant={statusBadgeVariant(option.status)}>
+                              {option.status}
+                            </Badge>
+                          </div>
+                          <div className="text-muted-foreground text-sm">
+                            {option.groupName || "-"}
+                            {option.hasPriceImpact &&
+                            option.price !== undefined ? (
+                              <span> · Price impact: {option.price}</span>
+                            ) : null}
+                          </div>
+                        </div>
+                      </div>
+                      <div className="text-sm">
+                        <span className="inline-flex items-center gap-1">
+                          <ListChecks className="h-4 w-4" />{" "}
+                          {option.productType}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           )}
         </CardContent>
