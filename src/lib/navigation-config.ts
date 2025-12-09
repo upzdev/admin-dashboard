@@ -66,6 +66,11 @@ export const navConfig: NavItem[] = [
         href: "/dashboard/brands/requests",
         module: "BRAND",
       },
+      {
+        title: "Manage Subcriptions",
+        href: "/dashboard/brands/subscriptions",
+        module: "BRAND",
+      },
     ],
   },
   {

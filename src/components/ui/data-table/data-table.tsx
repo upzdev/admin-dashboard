@@ -33,6 +33,7 @@ interface DataTableProps<TData, TValue> {
   dateRangeColumn?: string;
   actions?: React.ReactNode;
   zeroBasedPagination?: boolean; // Pass through to useDataTable hook
+  emptyState?: React.ReactNode;
 }
 
 export function DataTable<TData, TValue>({
@@ -44,6 +45,7 @@ export function DataTable<TData, TValue>({
   dateRangeColumn,
   actions,
   zeroBasedPagination = false,
+  emptyState,
 }: DataTableProps<TData, TValue>) {
   const {
     data,
@@ -186,7 +188,7 @@ export function DataTable<TData, TValue>({
                     colSpan={columns.length}
                     className="h-24 text-center"
                   >
-                    No results.
+                    {emptyState || "No results."}
                   </TableCell>
                 </TableRow>
               )}

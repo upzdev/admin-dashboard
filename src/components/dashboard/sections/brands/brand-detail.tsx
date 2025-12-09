@@ -22,12 +22,17 @@ import {
   FileText,
   FileCheck,
   ExternalLink,
+  CreditCard,
+  Sparkles,
 } from "lucide-react";
 import { toast } from "sonner";
 import apiClient from "@/lib/axios";
 import { handleApiError } from "@/lib/error-handler";
 import Image from "next/image";
 import BrandMetrics from "./brand-detail-metrics";
+import { SubscriptionHistoryTable } from "./subscription-history-table";
+import { SubscriptionStatus } from "./subscription-status";
+import { SubscriptionModal } from "./subscription-modal";
 
 interface ContactInfo {
   contactName: string;
@@ -97,6 +102,7 @@ export default function BrandDetail({ brandId }: BrandDetailViewProps) {
     null,
   );
   const [contactInfo, setContactInfo] = useState<ContactInfo | null>(null);
+  const [isSubscriptionModalOpen, setIsSubscriptionModalOpen] = useState(false);
 
   useEffect(() => {
     if (brandId) {
@@ -208,6 +214,14 @@ export default function BrandDetail({ brandId }: BrandDetailViewProps) {
             {brandInfo.accountStatus}
           </Badge>
           <Button
+            size="sm"
+            className="bg-amber-600 text-white hover:bg-amber-700"
+            onClick={() => setIsSubscriptionModalOpen(true)}
+          >
+            <Sparkles className="mr-2 h-4 w-4" />
+            Upgrade
+          </Button>
+          <Button
             onClick={() =>
               router.push(`/${locale}/dashboard/brands/${brandId}/edit`)
             }
@@ -223,7 +237,7 @@ export default function BrandDetail({ brandId }: BrandDetailViewProps) {
 
       {/* Tabs */}
       <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <TabsList className="grid w-full grid-cols-3">
+        <TabsList className="grid w-full grid-cols-4">
           <TabsTrigger value="brand-info" className="flex items-center gap-2">
             <Building className="h-4 w-4" />
             Brand Info
@@ -238,6 +252,13 @@ export default function BrandDetail({ brandId }: BrandDetailViewProps) {
           <TabsTrigger value="contact-info" className="flex items-center gap-2">
             <Phone className="h-4 w-4" />
             Contact Info
+          </TabsTrigger>
+          <TabsTrigger
+            value="subscription-history"
+            className="flex items-center gap-2"
+          >
+            <CreditCard className="h-4 w-4" />
+            Subscription
           </TabsTrigger>
         </TabsList>
 
@@ -566,7 +587,22 @@ export default function BrandDetail({ brandId }: BrandDetailViewProps) {
             </CardContent>
           </Card>
         </TabsContent>
+
+        {/* Subscription History Tab */}
+        <TabsContent value="subscription-history" className="space-y-6">
+          <SubscriptionStatus brandId={brandId} />
+          <SubscriptionHistoryTable
+            brandId={brandId}
+            onAddSubscription={() => setIsSubscriptionModalOpen(true)}
+          />
+        </TabsContent>
       </Tabs>
+
+      <SubscriptionModal
+        brandId={brandId}
+        isOpen={isSubscriptionModalOpen}
+        onClose={() => setIsSubscriptionModalOpen(false)}
+      />
     </div>
   );
 }
